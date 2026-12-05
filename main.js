@@ -78,7 +78,9 @@ function openSheet(sheet) {
     backdrop.classList.add('is-open')
   })
   const focusable = sheet.querySelector('input, select, button:not(.sheet-close)')
-  if (focusable) focusable.focus({ preventScroll: true })
+  if (focusable) {
+  focusable.focus()
+  focusable.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 
 function closeSheets() {
