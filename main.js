@@ -1,5 +1,5 @@
 import './style.css'
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
+import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
 
 const installButton = document.querySelector('#install-button')
 const installStatus = document.querySelector('#install-status')
