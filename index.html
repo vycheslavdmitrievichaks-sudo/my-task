@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>My Tasks</title>
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <h1>My Tasks</h1>
+        <p class="app-subtitle">Личные задачи — просто и быстро</p>
+      </header>
+
+      <div class="form-slot" id="form-slot-top">
+        <form class="task-form" id="task-form">
+          <div class="task-form-row">
+            <input
+              type="text"
+              id="task-input"
+              class="task-input"
+              placeholder="Новая задача..."
+              autocomplete="off"
+              maxlength="200"
+            />
+            <button type="submit" class="btn-add">Добавить</button>
+          </div>
+          <div class="task-form-options">
+            <label class="form-field form-field-due">
+              <span>Срок</span>
+              <input type="datetime-local" id="task-due" />
+            </label>
+            <label class="form-field">
+              <span>Категория</span>
+              <select id="task-category"></select>
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <div class="toolbar">
+        <div class="filters" id="filters" role="tablist" aria-label="Фильтры задач">
+          <button class="filter-btn is-active" data-filter="all">Все</button>
+          <button class="filter-btn" data-filter="active">Активные</button>
+          <button class="filter-btn" data-filter="done">Выполненные</button>
+        </div>
+        <label class="sort-field">
+          <span>Сортировка</span>
+          <select id="sort-select"></select>
+        </label>
+      </div>
+
+      <ul class="task-list" id="task-list"></ul>
+
+      <p class="empty-state" id="empty-state" hidden>
+        Здесь пока пусто. Добавьте первую задачу!
+      </p>
+
+      <div class="footer-slot" id="footer-slot">
+        <footer class="app-footer" id="app-footer">
+          <span id="counter-total">Всего: 0</span>
+          <span id="counter-done">Выполнено: 0</span>
+          <button class="btn-clear" id="btn-clear" type="button">
+            Удалить выполненные
+          </button>
+        </footer>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Навигация по задачам">
+      <button class="nav-btn" data-filter="all" type="button">Все</button>
+      <button class="nav-btn" data-filter="active" type="button">Активные</button>
+      <button class="nav-btn nav-add" id="nav-add" type="button" aria-label="Добавить задачу">+</button>
+      <button class="nav-btn" data-filter="done" type="button">Готово</button>
+      <button class="nav-btn" id="nav-more" type="button">Ещё</button>
+    </nav>
+
+    <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+    <section class="sheet" id="add-sheet" hidden aria-label="Новая задача">
+      <div class="sheet-head">
+        <h2>Новая задача</h2>
+        <button class="sheet-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body" id="add-sheet-body"></div>
+    </section>
+
+    <section class="sheet" id="more-sheet" hidden aria-label="Дополнительно">
+      <div class="sheet-head">
+        <h2>Ещё</h2>
+        <button class="sheet-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body" id="more-sheet-body"></div>
+    </section>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
