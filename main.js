@@ -1,31 +1,38 @@
 import './style.css'
+import { Capacitor } from '@capacitor/core'
 import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
 
 const installButton = document.querySelector('#install-button')
 const installStatus = document.querySelector('#install-status')
+const installCard = document.querySelector('.install-card')
+const isNativeApp = Capacitor.isNativePlatform()
 let deferredInstallPrompt = null
 
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault()
-  deferredInstallPrompt = event
-  installButton.hidden = false
-})
-
-installButton.addEventListener('click', async () => {
-  if (!deferredInstallPrompt) return
-  deferredInstallPrompt.prompt()
-  const { outcome } = await deferredInstallPrompt.userChoice
-  deferredInstallPrompt = null
-  installButton.hidden = true
-  if (outcome === 'accepted') installStatus.textContent = 'Приложение установлено. Ищи My Tasks на главном экране.'
-})
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
-      console.error('Не удалось включить режим приложения:', error)
-    })
+if (isNativeApp) {
+  installCard.hidden = true
+} else {
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault()
+    deferredInstallPrompt = event
+    installButton.hidden = false
   })
+
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return
+    deferredInstallPrompt.prompt()
+    const { outcome } = await deferredInstallPrompt.userChoice
+    deferredInstallPrompt = null
+    installButton.hidden = true
+    if (outcome === 'accepted') installStatus.textContent = 'Приложение установлено. Ищи My Tasks на главном экране.'
+  })
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
+        console.error('Не удалось включить режим приложения:', error)
+      })
+    })
+  }
 }
 
 import {
