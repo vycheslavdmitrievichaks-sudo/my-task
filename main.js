@@ -1,4 +1,5 @@
 import './style.css'
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase-config.js'
 import {
   PRIORITIES,
   CATEGORIES,
@@ -16,12 +17,17 @@ import {
 
 const STORAGE_KEY = 'my-tasks'
 const SORT_KEY = 'my-tasks-sort'
+const SESSION_KEY = 'my-tasks-session'
+const PENDING_SYNC_KEY = 'my-tasks-pending-sync'
 
 /** @type {{ id: string, text: string, done: boolean, createdAt: number, due: number|null, priority: string, category: string }[]} */
 let tasks = loadTasks()
 let filter = 'all'
 let sort = loadSort()
 let editingId = null
+let syncSession = loadSession()
+let syncBusy = false
+let syncQueued = false
 
 const form = document.querySelector('#task-form')
 const formSlotTop = document.querySelector('#form-slot-top')
@@ -44,9 +50,29 @@ const addSheetBody = document.querySelector('#add-sheet-body')
 const moreSheet = document.querySelector('#more-sheet')
 const moreSheetBody = document.querySelector('#more-sheet-body')
 const footerSlot = document.querySelector('#footer-slot')
+const syncStatus = document.querySelector('#sync-status')
+const syncIndicator = document.querySelector('#sync-indicator')
+const syncForm = document.querySelector('#sync-form')
+const syncEmail = document.querySelector('#sync-email')
+const syncPassword = document.querySelector('#sync-password')
+const syncSignup = document.querySelector('#sync-signup')
+const syncLogout = document.querySelector('#sync-logout')
+const homeTotal = document.querySelector('#home-total')
+const homeDone = document.querySelector('#home-done')
+const homeActive = document.querySelector('#home-active')
+const homeUpcoming = document.querySelector('#home-upcoming')
+const homeEmpty = document.querySelector('#home-empty')
+const calendarList = document.querySelector('#calendar-list')
+const calendarEmpty = document.querySelector('#calendar-empty')
+let activePage = 'home'
 
 function isMobile() {
   return window.matchMedia('(max-width: 767px)').matches
+}
+
+function createTaskId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
+  return `task-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
 }
 
 function moveFormToSheet() {
@@ -79,8 +105,9 @@ function openSheet(sheet) {
   })
   const focusable = sheet.querySelector('input, select, button:not(.sheet-close)')
   if (focusable) {
-  focusable.focus()
-  focusable.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    focusable.focus()
+    focusable.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 }
 
 function closeSheets() {
@@ -109,11 +136,63 @@ window.addEventListener('resize', () => {
   moveFooter()
 })
 
+syncForm.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  await authenticate('password')
+})
+
+syncSignup.addEventListener('click', async () => {
+  if (!syncForm.reportValidity()) return
+  await authenticate('signup')
+})
+
+syncLogout.addEventListener('click', () => {
+  syncSession = null
+  localStorage.removeItem(SESSION_KEY)
+  updateSyncUI('Вышли из аккаунта. Данные на этом устройстве сохранены.', false)
+})
+
 bottomNav.addEventListener('click', (event) => {
   const btn = event.target.closest('.nav-btn')
   if (!btn || btn === navAdd || btn === navMore) return
-  filter = btn.dataset.filter
-  render()
+  if (btn.dataset.page) setPage(btn.dataset.page)
+})
+
+document.querySelector('#section-nav').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-page]')
+  if (btn) setPage(btn.dataset.page)
+})
+
+document.querySelectorAll('[data-open-tasks]').forEach((button) => {
+  button.addEventListener('click', () => setPage('tasks'))
+})
+document.querySelectorAll('[data-open-calendar]').forEach((button) => {
+  button.addEventListener('click', () => setPage('calendar'))
+})
+
+document.querySelector('.more-links').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-open-page]')
+  if (!button) return
+  const page = button.dataset.openPage
+  const labels = {
+    nutrition: ['Питание', 'Дневник питания и учёт КБЖУ.'],
+    training: ['Тренировки', 'План занятий и отслеживание прогресса.'],
+    analytics: ['Аналитика', 'Сводка по задачам, привычкам и целям.'],
+    goals: ['Цели', 'Долгосрочные планы и следующие шаги.'],
+  }
+  const [title, description] = labels[page]
+  let view = document.querySelector(`[data-page-content="${page}"]`)
+  if (!view) {
+    view = document.createElement('section')
+    view.className = 'page-section module-page'
+    view.dataset.pageContent = page
+    view.innerHTML = `<div class="page-heading"><p class="eyebrow">MY TASKS</p><h2></h2><p></p></div><article class="panel-card module-empty"><span class="module-icon">✦</span><h3>Раздел готов к наполнению</h3><p>Сначала соберём удобную основу и синхронизацию, затем подключим данные этого раздела.</p></article>`
+    view.querySelector('h2').textContent = title
+    view.querySelector('.page-heading > p:last-child').textContent = description
+    document.querySelector('.app').append(view)
+  }
+  closeSheets()
+  setPage(page)
 })
 
 form.addEventListener('submit', (event) => {
@@ -121,7 +200,7 @@ form.addEventListener('submit', (event) => {
   const text = input.value.trim()
   if (!text) return
   tasks.unshift({
-    id: crypto.randomUUID(),
+    id: createTaskId(),
     text,
     done: false,
     createdAt: Date.now(),
@@ -204,7 +283,7 @@ function loadTasks() {
     return parsed
       .filter((t) => t && typeof t.text === 'string' && t.text.trim())
       .map((t) => ({
-        id: typeof t.id === 'string' ? t.id : crypto.randomUUID(),
+        id: typeof t.id === 'string' ? t.id : createTaskId(),
         text: t.text.trim(),
         done: t.done === true,
         createdAt:
@@ -229,6 +308,165 @@ function saveTasks() {
   } catch {
     // Хранилище недоступно (например, приватный режим) — приложение продолжит работать без сохранения
   }
+  if (syncSession && configured()) localStorage.setItem(PENDING_SYNC_KEY, '1')
+  void pushTasks()
+}
+
+function loadSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')
+    return saved && typeof saved.access_token === 'string' ? saved : null
+  } catch {
+    return null
+  }
+}
+
+function configured() {
+  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
+}
+
+function updateSyncUI(message, connected = Boolean(syncSession)) {
+  syncStatus.textContent = message
+  syncIndicator.classList.toggle('is-connected', connected)
+  syncLogout.hidden = !syncSession
+  syncEmail.disabled = Boolean(syncSession)
+  syncPassword.disabled = Boolean(syncSession)
+  syncForm.querySelector('button[type="submit"]').hidden = Boolean(syncSession)
+  syncSignup.hidden = Boolean(syncSession)
+}
+
+async function authenticate(mode) {
+  if (!configured()) {
+    updateSyncUI('Сначала настройте URL и публичный ключ Supabase в supabase-config.js.', false)
+    return
+  }
+  const endpoint = mode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password'
+  try {
+    updateSyncUI(mode === 'signup' ? 'Создаём аккаунт…' : 'Входим…', false)
+    const response = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+      body: JSON.stringify({ email: syncEmail.value.trim(), password: syncPassword.value }),
+    })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.msg || result.message || result.error_description || 'Не удалось войти')
+    if (!result.access_token) {
+      updateSyncUI('Проверьте почту и подтвердите регистрацию, затем войдите.', false)
+      return
+    }
+    syncSession = {
+      access_token: result.access_token,
+      refresh_token: result.refresh_token,
+      expires_at: Date.now() + (result.expires_in || 3600) * 1000,
+      user: result.user,
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
+    await pullTasks()
+  } catch (error) {
+    updateSyncUI(error.message || 'Ошибка подключения к Supabase.', false)
+  }
+}
+
+async function refreshSession() {
+  if (!syncSession?.refresh_token) return false
+  if (syncSession.expires_at > Date.now() + 60_000) return true
+  const response = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+    body: JSON.stringify({ refresh_token: syncSession.refresh_token }),
+  })
+  const result = await response.json()
+  if (!response.ok || !result.access_token) {
+    syncSession = null
+    localStorage.removeItem(SESSION_KEY)
+    return false
+  }
+  syncSession = {
+    ...syncSession,
+    access_token: result.access_token,
+    refresh_token: result.refresh_token,
+    expires_at: Date.now() + (result.expires_in || 3600) * 1000,
+    user: result.user || syncSession.user,
+  }
+  localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
+  return true
+}
+
+async function supabaseRequest(path, options = {}) {
+  if (!await refreshSession()) throw new Error('Войдите в аккаунт для синхронизации.')
+  return fetch(`${SUPABASE_URL.replace(/\/$/, '')}${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${syncSession.access_token}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {}),
+    },
+  })
+}
+
+async function pullTasks() {
+  if (!syncSession || !configured() || syncBusy) return
+  syncBusy = true
+  try {
+    updateSyncUI('Загружаем задачи из облака…', false)
+    const response = await supabaseRequest(`/rest/v1/my_tasks_data?select=payload&user_id=eq.${encodeURIComponent(syncSession.user.id)}&limit=1`)
+    const rows = await response.json()
+    if (!response.ok) throw new Error(rows.message || 'Не удалось загрузить задачи')
+    if (localStorage.getItem(PENDING_SYNC_KEY) === '1') {
+      await writeTasks()
+    } else if (rows.length && Array.isArray(rows[0].payload)) {
+      tasks = rows[0].payload
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
+      render()
+    } else {
+      await writeTasks()
+    }
+    updateSyncUI('Синхронизация включена', true)
+  } catch (error) {
+    updateSyncUI(error.message || 'Ошибка синхронизации.', false)
+  } finally {
+    syncBusy = false
+    drainQueuedSync()
+  }
+}
+
+async function writeTasks() {
+  const response = await supabaseRequest('/rest/v1/my_tasks_data?on_conflict=user_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ user_id: syncSession.user.id, payload: tasks, updated_at: new Date().toISOString() }),
+  })
+  if (!response.ok) {
+    const result = await response.json()
+    throw new Error(result.message || 'Не удалось сохранить задачи в облако')
+  }
+  localStorage.removeItem(PENDING_SYNC_KEY)
+}
+
+async function pushTasks() {
+  if (!syncSession || !configured()) return
+  if (syncBusy) {
+    syncQueued = true
+    return
+  }
+  syncBusy = true
+  updateSyncUI('Сохраняем изменения…', false)
+  try {
+    await writeTasks()
+    updateSyncUI('Синхронизация включена', true)
+  } catch (error) {
+    updateSyncUI(error.message || 'Ошибка синхронизации.', false)
+  } finally {
+    syncBusy = false
+    drainQueuedSync()
+  }
+}
+
+function drainQueuedSync() {
+  if (!syncQueued || !syncSession) return
+  syncQueued = false
+  void pushTasks()
 }
 
 function loadSort() {
@@ -294,11 +532,76 @@ function render() {
   counterDone.textContent = `Выполнено: ${doneCount}`
   btnClear.disabled = doneCount === 0
 
+  renderDashboard()
+  renderCalendar()
+
   for (const btn of filtersEl.querySelectorAll('.filter-btn')) {
     btn.classList.toggle('is-active', btn.dataset.filter === filter)
   }
   for (const btn of bottomNav.querySelectorAll('.nav-btn[data-filter]')) {
     btn.classList.toggle('is-active', btn.dataset.filter === filter)
+  }
+}
+
+function setPage(page) {
+  if (page === 'more') {
+    openSheet(moreSheet)
+    return
+  }
+  activePage = page
+  for (const view of document.querySelectorAll('[data-page-content]')) {
+    const active = view.dataset.pageContent === page
+    view.hidden = !active
+    view.classList.toggle('is-active', active)
+  }
+  for (const btn of document.querySelectorAll('[data-page]')) {
+    btn.classList.toggle('is-active', btn.dataset.page === page)
+  }
+  closeSheets()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+function renderDashboard() {
+  const done = tasks.filter((task) => task.done).length
+  homeTotal.textContent = String(tasks.length)
+  homeDone.textContent = String(done)
+  homeActive.textContent = String(tasks.length - done)
+  const upcoming = tasks
+    .filter((task) => !task.done && task.due !== null)
+    .sort((a, b) => a.due - b.due)
+    .slice(0, 5)
+  homeUpcoming.innerHTML = ''
+  homeEmpty.hidden = upcoming.length > 0
+  for (const task of upcoming) {
+    const item = document.createElement('li')
+    const title = document.createElement('span')
+    const due = document.createElement('time')
+    title.textContent = task.text
+    due.textContent = formatDateTime(task.due)
+    item.append(title, due)
+    homeUpcoming.append(item)
+  }
+}
+
+function renderCalendar() {
+  const dueTasks = tasks
+    .filter((task) => task.due !== null)
+    .sort((a, b) => a.due - b.due)
+  calendarList.innerHTML = ''
+  calendarEmpty.hidden = dueTasks.length > 0
+  for (const task of dueTasks) {
+    const item = document.createElement('li')
+    item.className = 'calendar-item' + (task.done ? ' is-done' : '')
+    const date = document.createElement('time')
+    const content = document.createElement('div')
+    const title = document.createElement('strong')
+    const meta = document.createElement('span')
+    date.textContent = new Date(task.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+    title.textContent = task.text
+    meta.textContent = `${new Date(task.due).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · ${task.done ? 'Выполнена' : 'Запланирована'}`
+    content.append(title, meta)
+    item.append(date, content)
+    calendarList.append(item)
   }
 }
 
@@ -471,3 +774,18 @@ sortSelect.value = sort
 moveFormToSheet()
 moveFooter()
 render()
+if (!configured()) {
+  updateSyncUI('Синхронизация пока не настроена. Пока задачи хранятся на этом устройстве.', false)
+} else if (syncSession) {
+  void pullTasks()
+} else {
+  updateSyncUI('Войдите или создайте аккаунт, чтобы включить синхронизацию.', false)
+}
+
+window.addEventListener('focus', () => {
+  if (syncSession && !syncBusy) void pullTasks()
+})
+
+window.setInterval(() => {
+  if (syncSession && !syncBusy) void pullTasks()
+}, 30_000)

@@ -14,8 +14,81 @@
       <header class="app-header">
         <h1>My Tasks</h1>
         <p class="app-subtitle">Личные задачи — просто и быстро</p>
+        <details class="sync-card">
+          <summary>Синхронизация между устройствами</summary>
+          <div class="sync-status-row">
+            <span class="sync-indicator" id="sync-indicator" aria-hidden="true"></span>
+            <span id="sync-status">Проверяем синхронизацию…</span>
+          </div>
+          <form class="sync-form" id="sync-form">
+            <label class="sync-field">
+              <span>Электронная почта</span>
+              <input id="sync-email" type="email" autocomplete="username" required />
+            </label>
+            <label class="sync-field">
+              <span>Пароль</span>
+              <input id="sync-password" type="password" autocomplete="current-password" minlength="6" required />
+            </label>
+            <div class="sync-actions">
+              <button type="submit" class="sync-login">Войти</button>
+              <button type="button" class="sync-signup" id="sync-signup">Создать аккаунт</button>
+              <button type="button" class="sync-logout" id="sync-logout" hidden>Выйти</button>
+            </div>
+          </form>
+        </details>
       </header>
 
+      <nav class="section-nav" id="section-nav" aria-label="Разделы приложения">
+        <button type="button" data-page="home" class="is-active">Обзор</button>
+        <button type="button" data-page="tasks">Задачи</button>
+        <button type="button" data-page="calendar">Календарь</button>
+        <button type="button" data-page="finance">Финансы</button>
+        <button type="button" data-page="habits">Привычки</button>
+        <button type="button" data-page="more">Ещё</button>
+      </nav>
+
+      <section class="page-section home-page is-active" data-page-content="home">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">ТВОЙ ПЛАН НА СЕГОДНЯ</p>
+            <h2>Всё важное — перед глазами</h2>
+          </div>
+          <button type="button" class="primary-action" data-open-tasks>К задачам</button>
+        </div>
+        <div class="summary-grid">
+          <article class="summary-card"><span>Всего задач</span><strong id="home-total">0</strong></article>
+          <article class="summary-card"><span>Выполнено</span><strong id="home-done">0</strong></article>
+          <article class="summary-card"><span>Осталось</span><strong id="home-active">0</strong></article>
+        </div>
+        <article class="panel-card">
+          <div class="panel-heading"><div><p class="eyebrow">БЛИЖАЙШИЕ ДЕЛА</p><h3>Задачи со сроком</h3></div><button type="button" class="text-action" data-open-calendar>Открыть календарь</button></div>
+          <ul class="preview-list" id="home-upcoming"></ul>
+          <p class="empty-state" id="home-empty">Добавь срок к задаче — она появится здесь.</p>
+        </article>
+      </section>
+
+      <section class="page-section" data-page-content="calendar" hidden>
+        <div class="page-heading"><p class="eyebrow">ПЛАНИРОВАНИЕ</p><h2>Календарь задач</h2><p>Все сроки в одном списке, от ближайших к более поздним.</p></div>
+        <ul class="calendar-list" id="calendar-list"></ul>
+        <p class="empty-state" id="calendar-empty" hidden>Задач со сроком пока нет.</p>
+      </section>
+
+      <section class="page-section" data-page-content="finance" hidden>
+        <div class="page-heading"><p class="eyebrow">ДЕНЬГИ</p><h2>Финансы</h2><p>Платежи и доходы можно будет связать с общим календарём.</p></div>
+        <div class="finance-grid">
+          <article class="summary-card finance-card"><span>Доходы за месяц</span><strong>—</strong><small>Пока не заполнено</small></article>
+          <article class="summary-card finance-card"><span>Расходы за месяц</span><strong>—</strong><small>Пока не заполнено</small></article>
+          <article class="summary-card finance-card"><span>Ближайшие платежи</span><strong>—</strong><small>Добавим даты и суммы</small></article>
+        </div>
+        <article class="panel-card finance-note"><h3>План на месяц</h3><p>Здесь появятся доходы, расходы, даты платежей и расчёт необходимого дохода.</p></article>
+      </section>
+
+      <section class="page-section" data-page-content="habits" hidden>
+        <div class="page-heading"><p class="eyebrow">РЕГУЛЯРНОСТЬ</p><h2>Привычки</h2><p>Отдельный экран для ежедневных действий и серий выполнения.</p></div>
+        <article class="panel-card module-empty"><span class="module-icon">↻</span><h3>Начнём с простого</h3><p>Раздел подготовлен. После календаря добавим привычки и отметки по дням.</p></article>
+      </section>
+
+      <section class="page-section" data-page-content="tasks" hidden>
       <div class="form-slot" id="form-slot-top">
         <form class="task-form" id="task-form">
           <div class="task-form-row">
@@ -69,13 +142,14 @@
           </button>
         </footer>
       </div>
+      </section>
     </main>
 
     <nav class="bottom-nav" id="bottom-nav" aria-label="Навигация по задачам">
-      <button class="nav-btn" data-filter="all" type="button">Все</button>
-      <button class="nav-btn" data-filter="active" type="button">Активные</button>
+      <button class="nav-btn" data-page="home" type="button">Обзор</button>
+      <button class="nav-btn" data-page="calendar" type="button">Календарь</button>
       <button class="nav-btn nav-add" id="nav-add" type="button" aria-label="Добавить задачу">+</button>
-      <button class="nav-btn" data-filter="done" type="button">Готово</button>
+      <button class="nav-btn" data-page="finance" type="button">Финансы</button>
       <button class="nav-btn" id="nav-more" type="button">Ещё</button>
     </nav>
 
@@ -94,6 +168,12 @@
         <h2>Ещё</h2>
         <button class="sheet-close" type="button" aria-label="Закрыть">×</button>
       </div>
+      <nav class="more-links" aria-label="Другие разделы">
+        <button type="button" data-open-page="nutrition">Питание <span>КБЖУ и дневник</span></button>
+        <button type="button" data-open-page="training">Тренировки <span>Занятия и прогресс</span></button>
+        <button type="button" data-open-page="analytics">Аналитика <span>Результаты и регулярность</span></button>
+        <button type="button" data-open-page="goals">Цели <span>Долгосрочные планы</span></button>
+      </nav>
       <div class="sheet-body" id="more-sheet-body"></div>
     </section>
 
