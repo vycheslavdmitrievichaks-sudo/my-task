@@ -44,6 +44,49 @@ body {
   margin-bottom: 18px;
 }
 
+.install-card {
+  max-width: 460px;
+  margin: 10px auto 0;
+  padding: 10px 13px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.install-card summary {
+  cursor: pointer;
+}
+
+.install-content {
+  padding-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.install-content p {
+  margin: 7px 0;
+}
+
+.install-button {
+  min-height: 40px;
+  padding: 8px 13px;
+  color: #fff;
+  font: inherit;
+  background: var(--accent);
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.install-button[hidden] {
+  display: none;
+}
+
+.install-help {
+  font-size: 0.8rem;
+}
+
 .section-nav {
   display: none;
 }

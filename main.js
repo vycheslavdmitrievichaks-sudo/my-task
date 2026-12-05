@@ -1,5 +1,33 @@
 import './style.css'
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './supabase-config.js'
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
+
+const installButton = document.querySelector('#install-button')
+const installStatus = document.querySelector('#install-status')
+let deferredInstallPrompt = null
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault()
+  deferredInstallPrompt = event
+  installButton.hidden = false
+})
+
+installButton.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return
+  deferredInstallPrompt.prompt()
+  const { outcome } = await deferredInstallPrompt.userChoice
+  deferredInstallPrompt = null
+  installButton.hidden = true
+  if (outcome === 'accepted') installStatus.textContent = 'Приложение установлено. Ищи My Tasks на главном экране.'
+})
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
+      console.error('Не удалось включить режим приложения:', error)
+    })
+  })
+}
+
 import {
   PRIORITIES,
   CATEGORIES,
@@ -322,7 +350,7 @@ function loadSession() {
 }
 
 function configured() {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
+  return Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY)
 }
 
 function updateSyncUI(message, connected = Boolean(syncSession)) {
@@ -345,7 +373,7 @@ async function authenticate(mode) {
     updateSyncUI(mode === 'signup' ? 'Создаём аккаунт…' : 'Входим…', false)
     const response = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}${endpoint}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLISHABLE_KEY },
       body: JSON.stringify({ email: syncEmail.value.trim(), password: syncPassword.value }),
     })
     const result = await response.json()
@@ -372,7 +400,7 @@ async function refreshSession() {
   if (syncSession.expires_at > Date.now() + 60_000) return true
   const response = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/auth/v1/token?grant_type=refresh_token`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY },
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLISHABLE_KEY },
     body: JSON.stringify({ refresh_token: syncSession.refresh_token }),
   })
   const result = await response.json()
@@ -397,7 +425,7 @@ async function supabaseRequest(path, options = {}) {
   return fetch(`${SUPABASE_URL.replace(/\/$/, '')}${path}`, {
     ...options,
     headers: {
-      apikey: SUPABASE_ANON_KEY,
+      apikey: SUPABASE_PUBLISHABLE_KEY,
       Authorization: `Bearer ${syncSession.access_token}`,
       'Content-Type': 'application/json',
       ...(options.headers || {}),
