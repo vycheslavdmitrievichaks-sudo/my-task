@@ -469,7 +469,6 @@ export function initNutrition() {
           $('#nutrition-food-protein').value = round(macros.protein)
           $('#nutrition-food-fat').value = round(macros.fat)
           $('#nutrition-food-carbs').value = round(macros.carbs)
-          $('#nutrition-food-grams').value = 100
                     $('#nutrition-food-name').focus()
         })
         results.append(item)
