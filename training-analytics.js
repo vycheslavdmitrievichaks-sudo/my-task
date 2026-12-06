@@ -5,7 +5,7 @@ const $=(s,r)=>r.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 export function initTrainingAnalytics(root){
  if(root.dataset.trainingAnalyticsReady==='1')return;root.dataset.trainingAnalyticsReady='1';
- let data={};try{data=JSON.parse(localStorage.getItem(storageKey())||'{}')||{}}catch{}
+ let data={};try{let raw=localStorage.getItem(storageKey());if(raw===null&&accountId()===':local'){raw=localStorage.getItem(KEY);if(raw!==null)localStorage.setItem(storageKey(),raw)}data=JSON.parse(raw||'{}')||{}}catch{}
  data.measurements=Array.isArray(data.measurements)?data.measurements:[];data.workouts=Array.isArray(data.workouts)?data.workouts:[];
  const save=()=>{
   let latest={};try{latest=JSON.parse(localStorage.getItem(storageKey())||'{}')||{}}catch{}
