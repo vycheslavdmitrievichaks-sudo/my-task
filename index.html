@@ -18,48 +18,13 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
     <aside class="sidebar" id="sidebar" aria-label="Основное меню">
-      <details class="account-menu">
-        <summary class="sidebar-profile" aria-label="Открыть аккаунт и синхронизацию">
-          <span class="profile-avatar" id="profile-avatar" aria-hidden="true">П</span>
-          <span class="profile-info">
-            <span class="profile-name" id="profile-name">Пользователь</span>
-            <span class="profile-status" id="profile-status">Локальный режим</span>
-          </span>
-        </summary>
-        <div class="sync-card account-panel">
-          <div class="panel-heading account-panel-heading">
-            <div>
-              <p class="eyebrow">АККАУНТ</p>
-              <h3>Синхронизация</h3>
-            </div>
-            <span class="sync-indicator" id="sync-indicator" aria-hidden="true"></span>
-          </div>
-          <form class="profile-name-form" id="profile-name-form">
-            <label class="sync-field">
-              <span>Имя аккаунта</span>
-              <input id="profile-name-input" type="text" maxlength="40" placeholder="Как к тебе обращаться" autocomplete="nickname" />
-            </label>
-            <button type="submit" class="profile-name-save">Сохранить имя</button>
-            <p class="profile-name-feedback" id="profile-name-feedback" aria-live="polite"></p>
-          </form>
-          <p class="account-sync-status" id="sync-status">Проверяем синхронизацию…</p>
-          <form class="sync-form" id="sync-form">
-            <label class="sync-field">
-              <span>Электронная почта</span>
-              <input id="sync-email" type="email" autocomplete="username" required />
-            </label>
-            <label class="sync-field">
-              <span>Пароль</span>
-              <input id="sync-password" type="password" autocomplete="current-password" minlength="6" required />
-            </label>
-            <div class="sync-actions">
-              <button type="submit" class="sync-login">Войти</button>
-              <button type="button" class="sync-signup" id="sync-signup">Создать аккаунт</button>
-              <button type="button" class="sync-logout" id="sync-logout" hidden>Выйти</button>
-            </div>
-          </form>
-        </div>
-      </details>
+      <button type="button" class="sidebar-profile" id="sidebar-profile" aria-label="Открыть профиль">
+        <span class="profile-avatar" id="profile-avatar" aria-hidden="true">П</span>
+        <span class="profile-info">
+          <span class="profile-name" id="profile-name">Пользователь</span>
+          <span class="profile-status" id="profile-status">Локальный режим</span>
+        </span>
+      </button>
 
       <nav class="sidebar-nav" id="sidebar-nav">
         <button type="button" data-page="home" class="is-active" aria-label="Обзор" data-tooltip="Обзор">
@@ -169,6 +134,47 @@
             </label>
           </article>
         </div>
+      </section>
+
+      <section class="page-section profile-page" data-page-content="profile" hidden>
+        <div class="page-heading">
+          <p class="eyebrow">MY TASKS</p>
+          <h2>Профиль</h2>
+          <p>Личные данные и параметры учётной записи.</p>
+        </div>
+        <form class="panel-card profile-details-form" id="profile-details-form">
+          <div class="panel-heading"><div><p class="eyebrow">ЛИЧНАЯ ИНФОРМАЦИЯ</p><h3>Мои данные</h3></div></div>
+          <div class="profile-fields-grid">
+            <label><span>Имя</span><input id="profile-first-name" type="text" maxlength="60" autocomplete="given-name" placeholder="Имя"></label>
+            <label><span>Фамилия</span><input id="profile-last-name" type="text" maxlength="60" autocomplete="family-name" placeholder="Фамилия"></label>
+            <label><span>Дата рождения</span><input id="profile-birth-date" type="date" autocomplete="bday"></label>
+            <label><span>Рост, см</span><input id="profile-height" type="number" min="50" max="250" step="1" inputmode="numeric" placeholder="Например, 176"></label>
+            <label><span>Вес, кг</span><input id="profile-weight" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="Например, 70"></label>
+          </div>
+          <button type="submit" class="primary-action">Сохранить данные</button>
+          <p class="profile-feedback" id="profile-feedback" aria-live="polite"></p>
+        </form>
+        <article class="panel-card profile-account-card">
+          <div class="panel-heading"><div><p class="eyebrow">УЧЁТНАЯ ЗАПИСЬ</p><h3>Аккаунт</h3></div><span class="sync-indicator" id="sync-indicator" aria-hidden="true"></span></div>
+          <p class="account-sync-status" id="sync-status">Проверяем синхронизацию…</p>
+          <label class="profile-email-field"><span>Почта аккаунта</span><input id="profile-account-email" type="email" readonly placeholder="Аккаунт не подключён"></label>
+          <form class="sync-form" id="sync-form">
+            <label class="sync-field"><span>Электронная почта</span><input id="sync-email" type="email" autocomplete="username" required /></label>
+            <label class="sync-field"><span>Пароль</span><input id="sync-password" type="password" autocomplete="current-password" minlength="6" required /></label>
+            <div class="sync-actions">
+              <button type="submit" class="sync-login">Войти</button>
+              <button type="button" class="sync-signup" id="sync-signup">Создать аккаунт</button>
+              <button type="button" class="sync-logout" id="sync-logout" hidden>Выйти</button>
+            </div>
+          </form>
+          <form class="profile-password-form" id="profile-password-form" hidden>
+            <h3>Смена пароля</h3>
+            <label><span>Новый пароль</span><input id="profile-new-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Не менее 6 символов"></label>
+            <label><span>Повтори новый пароль</span><input id="profile-confirm-password" type="password" minlength="6" autocomplete="new-password" required placeholder="Повтори пароль"></label>
+            <button type="submit" class="primary-action">Изменить пароль</button>
+            <p class="profile-password-feedback" id="profile-password-feedback" aria-live="polite"></p>
+          </form>
+        </article>
       </section>
 
       <section class="page-section home-page is-active" data-page-content="home">
