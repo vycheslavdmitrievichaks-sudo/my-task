@@ -81,9 +81,56 @@
       </section>
 
       <section class="page-section" data-page-content="calendar" hidden>
-        <div class="page-heading"><p class="eyebrow">ПЛАНИРОВАНИЕ</p><h2>Календарь задач</h2><p>Все сроки в одном списке, от ближайших к более поздним.</p></div>
-        <ul class="calendar-list" id="calendar-list"></ul>
-        <p class="empty-state" id="calendar-empty" hidden>Задач со сроком пока нет.</p>
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">ПЛАНИРОВАНИЕ</p>
+            <h2>Календарь</h2>
+          </div>
+          <button type="button" class="primary-action" id="cal-add">+ Задача</button>
+        </div>
+        <div class="cal-toolbar">
+          <div class="cal-nav">
+            <button type="button" id="cal-prev" aria-label="Предыдущий период">‹</button>
+            <button type="button" id="cal-next" aria-label="Следующий период">›</button>
+            <button type="button" id="cal-today">Сегодня</button>
+          </div>
+          <div class="cal-title" id="cal-title">—</div>
+          <div class="cal-modes" id="cal-modes" role="tablist" aria-label="Режим календаря">
+            <button type="button" data-cal-view="month" class="is-active">Месяц</button>
+            <button type="button" data-cal-view="week">Неделя</button>
+            <button type="button" data-cal-view="day">День</button>
+          </div>
+        </div>
+        <div class="calendar-layout">
+          <article class="panel-card calendar-main">
+            <div class="cal-weekdays" id="cal-weekdays"></div>
+            <div class="cal-grid" id="cal-grid"></div>
+            <div class="cal-week-list" id="cal-week-list" hidden></div>
+            <div class="cal-day-view" id="cal-day-view" hidden></div>
+          </article>
+          <aside class="calendar-side">
+            <article class="panel-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow">ВЫБРАННЫЙ ДЕНЬ</p><h3 id="cal-stats-date">—</h3></div>
+              </div>
+              <div class="cal-stats-grid">
+                <div class="cal-stat"><span>Всего</span><strong id="cal-stat-total">0</strong></div>
+                <div class="cal-stat"><span>Активные</span><strong id="cal-stat-active">0</strong></div>
+                <div class="cal-stat"><span>Готово</span><strong id="cal-stat-done">0</strong></div>
+                <div class="cal-stat"><span>Просрочено</span><strong id="cal-stat-overdue">0</strong></div>
+              </div>
+              <ul class="cal-week-tasks cal-day-tasks" id="cal-day-tasks"></ul>
+              <p class="empty-state" id="cal-day-empty">Нет задач на этот день.</p>
+            </article>
+            <article class="panel-card">
+              <div class="panel-heading">
+                <div><p class="eyebrow">ВПЕРЁДИ</p><h3>Ближайшие задачи</h3></div>
+              </div>
+              <ul class="cal-upcoming" id="cal-upcoming"></ul>
+              <p class="empty-state" id="cal-upcoming-empty">Нет предстоящих задач.</p>
+            </article>
+          </aside>
+        </div>
       </section>
 
       <section class="page-section" data-page-content="finance" hidden>

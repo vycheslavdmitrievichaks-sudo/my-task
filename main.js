@@ -97,9 +97,53 @@ const homeDone = document.querySelector('#home-done')
 const homeActive = document.querySelector('#home-active')
 const homeUpcoming = document.querySelector('#home-upcoming')
 const homeEmpty = document.querySelector('#home-empty')
-const calendarList = document.querySelector('#calendar-list')
-const calendarEmpty = document.querySelector('#calendar-empty')
+const calendarGrid = document.querySelector('#cal-grid')
+const calendarWeekdays = document.querySelector('#cal-weekdays')
+const calendarWeekList = document.querySelector('#cal-week-list')
+const calendarDayView = document.querySelector('#cal-day-view')
+const calendarTitle = document.querySelector('#cal-title')
+const calendarModes = document.querySelector('#cal-modes')
+const calendarStatsDate = document.querySelector('#cal-stats-date')
+const calendarStatTotal = document.querySelector('#cal-stat-total')
+const calendarStatActive = document.querySelector('#cal-stat-active')
+const calendarStatDone = document.querySelector('#cal-stat-done')
+const calendarStatOverdue = document.querySelector('#cal-stat-overdue')
+const calendarDayTasks = document.querySelector('#cal-day-tasks')
+const calendarDayEmpty = document.querySelector('#cal-day-empty')
+const calendarUpcoming = document.querySelector('#cal-upcoming')
+const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
 let activePage = 'home'
+
+const CAL_WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+const CAL_MONTHS = [
+  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
+]
+const calToday = startOfDay(Date.now())
+let calView = 'month'
+let calCursor = new Date(calToday)
+let calSelected = calToday
+
+function startOfDay(timestamp) {
+  const d = new Date(timestamp)
+  d.setHours(0, 0, 0, 0)
+  return d.getTime()
+}
+
+function addDays(timestamp, days) {
+  const d = new Date(timestamp)
+  d.setDate(d.getDate() + days)
+  return d.getTime()
+}
+
+function mondayOf(timestamp) {
+  const d = new Date(timestamp)
+  return addDays(startOfDay(timestamp), -((d.getDay() + 6) % 7))
+}
+
+function tasksForDay(dayStart) {
+  return tasks.filter((t) => t.due !== null && startOfDay(t.due) === dayStart)
+}
 
 function isMobile() {
   return window.matchMedia('(max-width: 767px)').matches
@@ -619,26 +663,323 @@ function renderDashboard() {
 }
 
 function renderCalendar() {
-  const dueTasks = tasks
-    .filter((task) => task.due !== null)
-    .sort((a, b) => a.due - b.due)
-  calendarList.innerHTML = ''
-  calendarEmpty.hidden = dueTasks.length > 0
-  for (const task of dueTasks) {
-    const item = document.createElement('li')
-    item.className = 'calendar-item' + (task.done ? ' is-done' : '')
-    const date = document.createElement('time')
-    const content = document.createElement('div')
-    const title = document.createElement('strong')
-    const meta = document.createElement('span')
-    date.textContent = new Date(task.due).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
-    title.textContent = task.text
-    meta.textContent = `${new Date(task.due).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} · ${task.done ? 'Выполнена' : 'Запланирована'}`
-    content.append(title, meta)
-    item.append(date, content)
-    calendarList.append(item)
+  renderCalendarHeader()
+  renderCalendarSide()
+  if (calView === 'month') {
+    calendarGrid.hidden = false
+    calendarWeekdays.hidden = false
+    calendarWeekList.hidden = true
+    calendarDayView.hidden = true
+    renderCalendarMonth()
+  } else if (calView === 'week') {
+    calendarGrid.hidden = true
+    calendarWeekdays.hidden = false
+    calendarWeekList.hidden = false
+    calendarDayView.hidden = true
+    renderCalendarWeek()
+  } else {
+    calendarGrid.hidden = true
+    calendarWeekdays.hidden = true
+    calendarWeekList.hidden = true
+    calendarDayView.hidden = false
+    renderCalendarDay()
   }
 }
+
+function renderCalendarHeader() {
+  if (calView === 'month') {
+    calendarTitle.textContent = `${CAL_MONTHS[calCursor.getMonth()]} ${calCursor.getFullYear()}`
+  } else if (calView === 'week') {
+    const start = mondayOf(calCursor)
+    const end = addDays(start, 6)
+    const sameMonth = new Date(start).getMonth() === new Date(end).getMonth()
+    calendarTitle.textContent = sameMonth
+      ? `${new Date(start).getDate()}–${new Date(end).getDate()} ${CAL_MONTHS[new Date(end).getMonth()].toLowerCase()} ${new Date(end).getFullYear()}`
+      : `${new Date(start).getDate()} ${CAL_MONTHS[new Date(start).getMonth()].toLowerCase()} – ${new Date(end).getDate()} ${CAL_MONTHS[new Date(end).getMonth()].toLowerCase()}`
+  } else {
+    calendarTitle.textContent = new Date(calSelected).toLocaleDateString('ru-RU', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    })
+  }
+  for (const btn of calendarModes.querySelectorAll('button')) {
+    btn.classList.toggle('is-active', btn.dataset.calView === calView)
+  }
+}
+
+function taskDotClass(task) {
+  const priority = PRIORITY_BY_VALUE.get(task.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
+  return priority.className
+}
+
+function renderCalendarMonth() {
+  calendarWeekdays.innerHTML = ''
+  for (const name of CAL_WEEKDAYS) {
+    const cell = document.createElement('div')
+    cell.className = 'cal-weekday'
+    cell.textContent = name
+    calendarWeekdays.append(cell)
+  }
+
+  calendarGrid.innerHTML = ''
+  const monthStart = new Date(calCursor.getFullYear(), calCursor.getMonth(), 1)
+  const gridStart = mondayOf(monthStart)
+  for (let i = 0; i < 42; i++) {
+    const dayStart = addDays(gridStart, i)
+    appendDayCell(calendarGrid, dayStart, { compact: true })
+  }
+}
+
+function renderCalendarWeek() {
+  calendarWeekdays.innerHTML = ''
+  for (const name of CAL_WEEKDAYS) {
+    const cell = document.createElement('div')
+    cell.className = 'cal-weekday'
+    cell.textContent = name
+    calendarWeekdays.append(cell)
+  }
+
+  calendarWeekList.innerHTML = ''
+  const weekStart = mondayOf(calCursor)
+  for (let i = 0; i < 7; i++) {
+    const dayStart = addDays(weekStart, i)
+    const dayTasks = tasksForDay(dayStart)
+    const row = document.createElement('div')
+    row.className = 'cal-week-row'
+    if (dayStart === calToday) row.classList.add('is-today')
+    if (dayStart === calSelected) row.classList.add('is-selected')
+
+    const head = document.createElement('button')
+    head.type = 'button'
+    head.className = 'cal-week-head'
+    const date = new Date(dayStart)
+    head.innerHTML = `<span class="cal-week-daynum"></span><span class="cal-week-name"></span><span class="cal-week-count"></span>`
+    head.querySelector('.cal-week-daynum').textContent = date.getDate()
+    head.querySelector('.cal-week-name').textContent = `${CAL_WEEKDAYS[i]}, ${date.toLocaleDateString('ru-RU', { month: 'short' })}`
+    head.querySelector('.cal-week-count').textContent = dayTasks.length ? `${dayTasks.length}` : ''
+    head.addEventListener('click', () => {
+      calSelected = dayStart
+      renderCalendar()
+    })
+    row.append(head)
+
+    const body = document.createElement('div')
+    body.className = 'cal-week-body'
+    for (const task of dayTasks.sort((a, b) => (a.due ?? 0) - (b.due ?? 0))) {
+      body.append(buildTaskChip(task))
+    }
+    row.append(body)
+    calendarWeekList.append(row)
+  }
+}
+
+function renderCalendarDay() {
+  calendarDayView.innerHTML = ''
+
+  const info = document.createElement('div')
+  info.className = 'cal-day-info'
+  const date = new Date(calSelected)
+  const weekday = CAL_WEEKDAYS[(date.getDay() + 6) % 7]
+  info.textContent = `${weekday}, ${date.getDate()} ${CAL_MONTHS[date.getMonth()].toLowerCase()}`
+  calendarDayView.append(info)
+
+  const dayTasks = tasksForDay(calSelected).sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
+  if (!dayTasks.length) {
+    const empty = document.createElement('p')
+    empty.className = 'empty-state'
+    empty.textContent = 'Нет задач на этот день.'
+    calendarDayView.append(empty)
+    return
+  }
+  for (const task of dayTasks) {
+    calendarDayView.append(buildTaskChip(task, { detailed: true }))
+  }
+}
+
+function buildTaskChip(task, { detailed = false } = {}) {
+  const priority = PRIORITY_BY_VALUE.get(task.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
+  const chip = document.createElement('div')
+  chip.setAttribute('role', 'button')
+  chip.tabIndex = 0
+  chip.className = `cal-task ${priority.className}` + (task.done ? ' is-done' : '') + (isOverdue(task) ? ' is-overdue' : '')
+  chip.dataset.id = task.id
+
+  const time = document.createElement('span')
+  time.className = 'cal-task-time'
+  time.textContent = task.due !== null
+    ? new Date(task.due).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    : '—'
+
+  const text = document.createElement('span')
+  text.className = 'cal-task-text'
+  text.textContent = task.text
+
+  chip.append(time, text)
+
+  if (detailed) {
+    const category = CATEGORY_BY_VALUE.get(task.category) ?? CATEGORY_BY_VALUE.get(DEFAULT_CATEGORY)
+    const cat = document.createElement('span')
+    cat.className = `badge cat ${category.className}`
+    cat.textContent = category.label
+    const prio = document.createElement('span')
+    prio.className = `badge prio ${priority.className}`
+    prio.textContent = priority.label
+    chip.append(cat, prio)
+  }
+  chip.addEventListener('click', () => toggleTaskDone(task))
+  chip.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      toggleTaskDone(task)
+    }
+  })
+  return chip
+}
+
+function toggleTaskDone(task) {
+  if (task.done) return
+  task.done = true
+  saveTasks()
+  render()
+}
+
+function appendDayCell(grid, dayStart, { compact = false } = {}) {
+  const cell = document.createElement('button')
+  cell.type = 'button'
+  cell.className = 'cal-day'
+  const date = new Date(dayStart)
+  const inMonth = date.getMonth() === calCursor.getMonth()
+  if (!inMonth) cell.classList.add('is-outside')
+  if (dayStart === calToday) cell.classList.add('is-today')
+  if (dayStart === calSelected) cell.classList.add('is-selected')
+
+  const num = document.createElement('span')
+  num.className = 'cal-day-num'
+  num.textContent = String(date.getDate())
+  cell.append(num)
+
+  const dayTasks = tasksForDay(dayStart)
+  if (dayTasks.length) {
+    if (compact) {
+      const dots = document.createElement('span')
+      dots.className = 'cal-dots'
+      const byPriority = { high: 0, medium: 0, low: 0 }
+      for (const t of dayTasks) {
+        if (t.done) continue
+        const p = PRIORITY_BY_VALUE.get(t.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
+        if (byPriority[p.value] !== undefined) byPriority[p.value]++
+      }
+      for (const value of ['high', 'medium', 'low']) {
+        if (byPriority[value] > 0) {
+          const dot = document.createElement('i')
+          dot.className = `cal-dot prio-${value}`
+          dots.append(dot)
+        }
+      }
+      cell.append(dots)
+    } else {
+      const chips = document.createElement('div')
+      chips.className = 'cal-chips'
+      for (const task of dayTasks.slice(0, 3)) chips.append(buildTaskChip(task))
+      if (dayTasks.length > 3) {
+        const more = document.createElement('span')
+        more.className = 'cal-more'
+        more.textContent = `+${dayTasks.length - 3}`
+        chips.append(more)
+      }
+      cell.append(chips)
+    }
+  }
+  cell.addEventListener('click', () => {
+    calSelected = dayStart
+    calCursor = new Date(dayStart)
+    renderCalendar()
+  })
+  grid.append(cell)
+}
+
+function renderCalendarSide() {
+  const dayTasks = tasksForDay(calSelected)
+  const date = new Date(calSelected)
+  calendarStatsDate.textContent = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+
+  const overdue = dayTasks.filter((t) => isOverdue(t)).length
+  calendarStatTotal.textContent = String(dayTasks.length)
+  calendarStatActive.textContent = String(dayTasks.filter((t) => !t.done).length)
+  calendarStatDone.textContent = String(dayTasks.filter((t) => t.done).length)
+  calendarStatOverdue.textContent = String(overdue)
+
+  calendarDayTasks.innerHTML = ''
+  for (const task of dayTasks.sort((a, b) => (a.due ?? 0) - (b.due ?? 0))) {
+    calendarDayTasks.append(buildTaskChip(task, { detailed: true }))
+  }
+  calendarDayTasks.hidden = dayTasks.length === 0
+  calendarDayEmpty.hidden = dayTasks.length > 0
+
+  const upcoming = tasks
+    .filter((t) => !t.done && t.due !== null && startOfDay(t.due) >= calToday)
+    .sort((a, b) => a.due - b.due)
+    .slice(0, 5)
+  calendarUpcoming.innerHTML = ''
+  for (const task of upcoming) {
+    const item = document.createElement('li')
+    item.className = 'cal-upcoming-item' + (task.done ? ' is-done' : '')
+
+    const dot = document.createElement('i')
+    dot.className = 'cal-dot ' + taskDotClass(task)
+
+    const text = document.createElement('span')
+    text.className = 'cal-upcoming-text'
+    text.textContent = task.text
+
+    const time = document.createElement('time')
+    time.textContent = formatDateTime(task.due)
+
+    item.append(dot, text, time)
+    calendarUpcoming.append(item)
+  }
+  calendarUpcomingEmpty.hidden = upcoming.length > 0
+}
+
+document.querySelector('#cal-prev').addEventListener('click', () => {
+  if (calView === 'month') calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1)
+  else if (calView === 'week') calCursor = new Date(addDays(calCursor.getTime(), -7))
+  else calSelected = addDays(calSelected, -1)
+  renderCalendar()
+})
+
+document.querySelector('#cal-next').addEventListener('click', () => {
+  if (calView === 'month') calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1)
+  else if (calView === 'week') calCursor = new Date(addDays(calCursor.getTime(), 7))
+  else calSelected = addDays(calSelected, 1)
+  renderCalendar()
+})
+
+document.querySelector('#cal-today').addEventListener('click', () => {
+  calCursor = new Date(calToday)
+  calSelected = calToday
+  renderCalendar()
+})
+
+calendarModes.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-cal-view]')
+  if (!btn || btn.dataset.calView === calView) return
+  calView = btn.dataset.calView
+  if (calView === 'week') calCursor = new Date(calSelected)
+  renderCalendar()
+})
+
+document.querySelector('#cal-add').addEventListener('click', () => {
+  const date = new Date(calSelected)
+  const pad = (n) => String(n).padStart(2, '0')
+  dueInput.value = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T09:00`
+  if (isMobile()) {
+    moveFormToSheet()
+    openSheet(addSheet)
+  } else {
+    setPage('tasks')
+    input.focus()
+  }
+})
 
 function renderView(item, body, task) {
   const priority = PRIORITY_BY_VALUE.get(task.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
