@@ -403,6 +403,7 @@ list.addEventListener('click', (event) => {
     saveTasks()
     render()
   } else if (event.target.closest('.task-edit')) {
+    reminderEditingId = null
     editingId = id
     render()
   } else if (event.target.closest('.task-save')) {
@@ -1392,11 +1393,16 @@ function normalizeReminder(reminder) {
   const modes = ['daily', 'week', 'day', 'hour']
   if (!modes.includes(reminder.mode)) return null
   if (reminder.mode === 'daily') {
-    if (typeof reminder.startDate !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(reminder.startDate)) return null
-    const time = typeof reminder.time === 'string' && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(reminder.time) ? reminder.time : '09:00'
+    if (typeof reminder.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(reminder.startDate)) return null
+    const time = typeof reminder.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(reminder.time) ? reminder.time : '09:00'
     return { mode: 'daily', startDate: reminder.startDate, time }
   }
   return { mode: reminder.mode }
+}
+
+function localDateInputValue(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
 function describeReminder(reminder) {
@@ -1443,7 +1449,7 @@ function renderReminderEditor(body, task) {
   const date = document.createElement('input')
   date.type = 'date'
   date.className = 'reminder-start'
-  date.value = task.reminder?.mode === 'daily' ? task.reminder.startDate : new Date().toLocaleDateString('en-CA')
+  date.value = task.reminder?.mode === 'daily' ? task.reminder.startDate : localDateInputValue()
   dateLabel.append(dateCaption, date)
   const timeLabel = document.createElement('label')
   timeLabel.className = 'reminder-field'
@@ -1574,6 +1580,7 @@ function checkTaskReminders() {
 }
 
 function finishEditing(id) {
+  reminderEditingId = null
   const scope = list.querySelector(`[data-id="${CSS.escape(id)}"]`)
   const inputEl = scope?.querySelector('.task-edit-input')
   const dueEl = scope?.querySelector('.task-edit-due')
