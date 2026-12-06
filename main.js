@@ -1220,8 +1220,9 @@ function renderDashboard() {
 
   // Критический приоритет (красный, уровень 5) всегда виден на обзоре,
   // независимо от даты и наличия срока. Выполненные задачи не показываем.
+  const todayTaskIds = new Set(todayTasks.map((task) => task.id))
   const criticalTasks = tasks
-    .filter((task) => !task.done && String(task.priority) === '5')
+    .filter((task) => !task.done && String(task.priority) === '5' && !todayTaskIds.has(task.id))
     .sort((a, b) => {
       if (a.due === null && b.due !== null) return 1
       if (a.due !== null && b.due === null) return -1
