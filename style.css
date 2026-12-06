@@ -2859,3 +2859,27 @@ html[data-theme="light"][data-sidebar-color] .sidebar-nav button.is-active { bac
   .calendar-color-options { flex: 1 1 100%; order: 3; }
   .cal-day-color-clear { margin-left: auto; }
 }
+
+
+/* Calendar event creation dialog: centered on desktop, bottom sheet on phones. */
+@media (min-width: 768px) {
+  .sheet {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(560px, calc(100vw - 48px));
+    max-height: min(86vh, 760px);
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+    transform: translate(-50%, calc(-50% + 18px));
+    opacity: 0;
+  }
+
+  .sheet.is-open {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+}
