@@ -2357,3 +2357,85 @@ html[data-theme="light"] textarea {
   .settings-card { align-items: stretch; flex-direction: column; }
   .settings-control { flex-basis: auto; width: 100%; }
 }
+
+
+/* Напоминания в карточках задач */
+.task-reminder-open {
+  min-height: 30px;
+  padding: 5px 9px;
+  color: var(--accent);
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.task-reminder-info {
+  margin: 7px 0 0;
+  color: var(--text-muted);
+  font-size: .76rem;
+}
+.task-reminder-editor {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 13px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.reminder-field {
+  display: grid;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: .78rem;
+}
+.reminder-field select,
+.reminder-field input {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 9px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.reminder-daily-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.reminder-hint,
+.reminder-feedback {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .76rem;
+  line-height: 1.4;
+}
+.reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.reminder-actions button {
+  min-height: 34px;
+  padding: 6px 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: .78rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.reminder-actions .task-reminder-save {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+@media (max-width: 420px) {
+  .reminder-daily-fields { grid-template-columns: 1fr; }
+}
