@@ -2191,3 +2191,113 @@ body {
   color: #c4b5fd;
   background: rgba(139, 92, 246, 0.16);
 }
+
+
+/* Имя аккаунта в профиле */
+.profile-name-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-name-form .sync-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.profile-name-form input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  color: var(--text);
+  font: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.profile-name-save {
+  min-height: 38px;
+  color: #fff;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--accent);
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.profile-name-feedback {
+  min-height: 1em;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+@media (min-width: 768px) {
+  body.sidebar-collapsed .sidebar {
+    width: 72px;
+  }
+
+  body.sidebar-collapsed .sidebar:hover,
+  body.sidebar-collapsed .sidebar:focus-within {
+    width: 264px;
+    padding: 22px 16px;
+    box-shadow: 12px 0 32px rgba(0, 0, 0, 0.28);
+  }
+
+  body.sidebar-collapsed .sidebar:hover .sidebar-nav button span,
+  body.sidebar-collapsed .sidebar:hover .sidebar-settings span,
+  body.sidebar-collapsed .sidebar:hover .profile-info,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-nav button span,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-settings span,
+  body.sidebar-collapsed .sidebar:focus-within .profile-info {
+    display: block;
+  }
+
+  body.sidebar-collapsed .sidebar:hover .sidebar-nav button,
+  body.sidebar-collapsed .sidebar:hover .sidebar-settings,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-nav button,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-settings {
+    justify-content: flex-start;
+    padding: 11px 13px;
+  }
+
+  body.sidebar-collapsed .sidebar:hover .sidebar-profile,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-profile {
+    justify-content: flex-start;
+    padding: 10px 8px 18px;
+  }
+
+  body.sidebar-collapsed .sidebar:hover .sidebar-bottom,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-bottom {
+    flex-direction: row;
+  }
+
+  body.sidebar-collapsed .sidebar:hover .sidebar-collapse svg,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-collapse svg {
+    transform: none;
+  }
+
+  body.sidebar-collapsed .sidebar:hover .sidebar-nav button::after,
+  body.sidebar-collapsed .sidebar:hover .sidebar-settings::after,
+  body.sidebar-collapsed .sidebar:hover .sidebar-collapse::after,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-nav button::after,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-settings::after,
+  body.sidebar-collapsed .sidebar:focus-within .sidebar-collapse::after {
+    display: none;
+  }
+}
+
+@media (hover: none) and (min-width: 768px) {
+  body.sidebar-collapsed .sidebar {
+    width: 72px;
+  }
+}
