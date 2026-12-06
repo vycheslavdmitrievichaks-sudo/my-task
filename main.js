@@ -60,6 +60,7 @@ let tasks = loadTasks()
 let filter = 'all'
 let sort = loadSort()
 let editingId = null
+let reminderEditingId = null
 let syncSession = loadSession()
 let syncBusy = false
 let syncQueued = false
@@ -381,12 +382,28 @@ list.addEventListener('click', (event) => {
   if (!item) return
   const id = item.dataset.id
 
-  if (event.target.closest('.task-check')) {
+  if (event.target.closest('.task-reminder-open')) {
+    reminderEditingId = id
+    editingId = null
+    render()
+  } else if (event.target.closest('.task-reminder-save')) {
+    saveTaskReminder(id)
+  } else if (event.target.closest('.task-reminder-cancel')) {
+    reminderEditingId = null
+    render()
+  } else if (event.target.closest('.task-reminder-disable')) {
+    const task = tasks.find((t) => t.id === id)
+    if (task) task.reminder = null
+    reminderEditingId = null
+    saveTasks()
+    render()
+  } else if (event.target.closest('.task-check')) {
     const task = tasks.find((t) => t.id === id)
     if (task) task.done = !task.done
     saveTasks()
     render()
   } else if (event.target.closest('.task-edit')) {
+    reminderEditingId = null
     editingId = id
     render()
   } else if (event.target.closest('.task-save')) {
@@ -456,6 +473,7 @@ function loadTasks() {
               : new Date(t.due).getTime() || null,
         priority: PRIORITY_BY_VALUE.has(t.priority) ? t.priority : DEFAULT_PRIORITY,
         category: CATEGORY_BY_VALUE.has(t.category) ? t.category : DEFAULT_CATEGORY,
+        reminder: normalizeReminder(t.reminder),
       }))
   } catch {
     return []
@@ -1288,9 +1306,21 @@ function renderView(item, body, task) {
   del.setAttribute('aria-label', 'Удалить задачу')
   del.textContent = '×'
 
-  actions.append(edit, del)
+  const reminder = document.createElement('button')
+  reminder.className = 'task-reminder-open'
+  reminder.type = 'button'
+  reminder.textContent = task.reminder ? 'Напоминание настроено' : 'Напомнить'
+  reminder.setAttribute('aria-label', 'Настроить напоминание')
+  actions.append(reminder, edit, del)
 
   body.append(top, meta, created, actions)
+  if (task.reminder) {
+    const reminderInfo = document.createElement('p')
+    reminderInfo.className = 'task-reminder-info'
+    reminderInfo.textContent = describeReminder(task.reminder)
+    body.append(reminderInfo)
+  }
+  if (reminderEditingId === task.id) renderReminderEditor(body, task)
 }
 
 function renderEditing(item, body, task) {
@@ -1357,7 +1387,200 @@ function wrapWithLabel(select, label) {
   return wrapper
 }
 
+
+function normalizeReminder(reminder) {
+  if (!reminder || typeof reminder !== 'object') return null
+  const modes = ['daily', 'week', 'day', 'hour']
+  if (!modes.includes(reminder.mode)) return null
+  if (reminder.mode === 'daily') {
+    if (typeof reminder.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(reminder.startDate)) return null
+    const time = typeof reminder.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(reminder.time) ? reminder.time : '09:00'
+    return { mode: 'daily', startDate: reminder.startDate, time }
+  }
+  return { mode: reminder.mode }
+}
+
+function localDateInputValue(date = new Date()) {
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function describeReminder(reminder) {
+  if (reminder.mode === 'daily') return `Каждый день с ${reminder.startDate}, в ${reminder.time}`
+  const labels = { week: 'За неделю до срока', day: 'За день до срока', hour: 'За час до срока' }
+  return labels[reminder.mode] || 'Напоминание'
+}
+
+function renderReminderEditor(body, task) {
+  const panel = document.createElement('div')
+  panel.className = 'task-reminder-editor'
+
+  const title = document.createElement('strong')
+  title.textContent = 'Напоминание'
+  panel.append(title)
+
+  const modeLabel = document.createElement('label')
+  modeLabel.className = 'reminder-field'
+  const modeCaption = document.createElement('span')
+  modeCaption.textContent = 'Когда напоминать'
+  const mode = document.createElement('select')
+  mode.className = 'reminder-mode'
+  for (const [value, label] of [
+    ['daily', 'Каждый день'],
+    ['week', 'За неделю до события'],
+    ['day', 'За день до события'],
+    ['hour', 'За час до события'],
+  ]) {
+    const option = document.createElement('option')
+    option.value = value
+    option.textContent = label
+    mode.append(option)
+  }
+  mode.value = task.reminder?.mode || 'daily'
+  modeLabel.append(modeCaption, mode)
+  panel.append(modeLabel)
+
+  const dailyFields = document.createElement('div')
+  dailyFields.className = 'reminder-daily-fields'
+  const dateLabel = document.createElement('label')
+  dateLabel.className = 'reminder-field'
+  const dateCaption = document.createElement('span')
+  dateCaption.textContent = 'Начать напоминать с'
+  const date = document.createElement('input')
+  date.type = 'date'
+  date.className = 'reminder-start'
+  date.value = task.reminder?.mode === 'daily' ? task.reminder.startDate : localDateInputValue()
+  dateLabel.append(dateCaption, date)
+  const timeLabel = document.createElement('label')
+  timeLabel.className = 'reminder-field'
+  const timeCaption = document.createElement('span')
+  timeCaption.textContent = 'Время'
+  const time = document.createElement('input')
+  time.type = 'time'
+  time.className = 'reminder-time'
+  time.value = task.reminder?.mode === 'daily' ? task.reminder.time : '09:00'
+  timeLabel.append(timeCaption, time)
+  dailyFields.append(dateLabel, timeLabel)
+  panel.append(dailyFields)
+
+  const hint = document.createElement('p')
+  hint.className = 'reminder-hint'
+  hint.textContent = 'Для напоминания за неделю, день или час у задачи должен быть установлен срок.'
+  panel.append(hint)
+
+  const feedback = document.createElement('p')
+  feedback.className = 'reminder-feedback'
+  feedback.setAttribute('aria-live', 'polite')
+  panel.append(feedback)
+
+  const actions = document.createElement('div')
+  actions.className = 'reminder-actions'
+  const save = document.createElement('button')
+  save.type = 'button'
+  save.className = 'task-reminder-save'
+  save.textContent = 'Сохранить'
+  const cancel = document.createElement('button')
+  cancel.type = 'button'
+  cancel.className = 'task-reminder-cancel'
+  cancel.textContent = 'Отмена'
+  actions.append(save, cancel)
+  if (task.reminder) {
+    const disable = document.createElement('button')
+    disable.type = 'button'
+    disable.className = 'task-reminder-disable'
+    disable.textContent = 'Отключить'
+    actions.append(disable)
+  }
+  panel.append(actions)
+
+  const updateFields = () => {
+    dailyFields.hidden = mode.value !== 'daily'
+    hint.hidden = mode.value === 'daily'
+  }
+  mode.addEventListener('change', updateFields)
+  updateFields()
+  body.append(panel)
+}
+
+function saveTaskReminder(id) {
+  const task = tasks.find((item) => item.id === id)
+  const scope = list.querySelector(`[data-id="${CSS.escape(id)}"]`)
+  const mode = scope?.querySelector('.reminder-mode')?.value
+  const startDate = scope?.querySelector('.reminder-start')?.value
+  const time = scope?.querySelector('.reminder-time')?.value || '09:00'
+  const feedback = scope?.querySelector('.reminder-feedback')
+  if (!task || !mode) return
+  if (mode === 'daily') {
+    if (!startDate) {
+      if (feedback) feedback.textContent = 'Укажи дату начала ежедневных напоминаний.'
+      return
+    }
+    task.reminder = { mode, startDate, time }
+  } else {
+    if (task.due === null) {
+      if (feedback) feedback.textContent = 'Сначала укажи срок выполнения задачи.'
+      return
+    }
+    task.reminder = { mode }
+  }
+  reminderEditingId = null
+  saveTasks()
+  render()
+  void requestReminderPermission()
+}
+
+async function requestReminderPermission() {
+  if (!('Notification' in window)) return
+  if (Notification.permission === 'default') {
+    try { await Notification.requestPermission() } catch (error) { console.warn('Не удалось запросить разрешение на уведомления:', error) }
+  }
+  if (Notification.permission !== 'granted') {
+    console.info('Разрешение на уведомления не выдано. Напоминания сохраняются, но показываться не будут.')
+  }
+}
+
+const REMINDER_SENT_KEY = 'my-tasks-reminders-sent'
+function readReminderSent() {
+  try { return JSON.parse(localStorage.getItem(REMINDER_SENT_KEY) || '{}') } catch { return {} }
+}
+function sendTaskReminder(task, key) {
+  const sent = readReminderSent()
+  if (sent[key]) return
+  sent[key] = Date.now()
+  try { localStorage.setItem(REMINDER_SENT_KEY, JSON.stringify(sent)) } catch {}
+  const options = { body: task.text, tag: `task-reminder-${task.id}` }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.ready
+      .then((registration) => registration.showNotification('Напоминание о задаче', options))
+      .catch(() => new Notification('Напоминание о задаче', options))
+  } else {
+    new Notification('Напоминание о задаче', options)
+  }
+}
+function checkTaskReminders() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return
+  const now = new Date()
+  const today = now.toLocaleDateString('en-CA')
+  for (const task of tasks) {
+    if (task.done || !task.reminder) continue
+    const reminder = normalizeReminder(task.reminder)
+    if (!reminder) continue
+    if (reminder.mode === 'daily') {
+      if (today < reminder.startDate) continue
+      const scheduled = new Date(`${today}T${reminder.time}:00`)
+      const key = `${task.id}:daily:${today}`
+      if (now >= scheduled) sendTaskReminder(task, key)
+    } else if (task.due !== null) {
+      const offsets = { week: 7 * 86400000, day: 86400000, hour: 3600000 }
+      const target = task.due - offsets[reminder.mode]
+      const key = `${task.id}:${reminder.mode}:${task.due}`
+      if (now.getTime() >= target) sendTaskReminder(task, key)
+    }
+  }
+}
+
 function finishEditing(id) {
+  reminderEditingId = null
   const scope = list.querySelector(`[data-id="${CSS.escape(id)}"]`)
   const inputEl = scope?.querySelector('.task-edit-input')
   const dueEl = scope?.querySelector('.task-edit-due')
@@ -1419,8 +1642,13 @@ if (!configured()) {
 
 window.addEventListener('focus', () => {
   if (syncSession && !syncBusy) void pullTasks()
+  checkTaskReminders()
 })
-
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) checkTaskReminders()
+})
+checkTaskReminders()
 window.setInterval(() => {
+  checkTaskReminders()
   if (syncSession && !syncBusy) void pullTasks()
 }, 30_000)
