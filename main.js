@@ -96,6 +96,7 @@ const profileAvatar = document.querySelector('#profile-avatar')
 const profileFirstName = document.querySelector('#profile-first-name')
 const profileLastName = document.querySelector('#profile-last-name')
 const profileBirthDate = document.querySelector('#profile-birth-date')
+const profileSex = document.querySelector('#profile-sex')
 const profileHeight = document.querySelector('#profile-height')
 const profileWeight = document.querySelector('#profile-weight')
 const profileDetailsForm = document.querySelector('#profile-details-form')
@@ -920,6 +921,7 @@ function renderProfileData() {
   profileFirstName.value = data.firstName || ''
   profileLastName.value = data.lastName || ''
   profileBirthDate.value = data.birthDate || ''
+  profileSex.value = data.sex || ''
   profileHeight.value = data.height ?? ''
   profileWeight.value = data.weight ?? ''
   profilePasswordForm.hidden = !syncSession
@@ -932,6 +934,7 @@ profileDetailsForm.addEventListener('submit', async (event) => {
     firstName: profileFirstName.value.trim(),
     lastName: profileLastName.value.trim(),
     birthDate: profileBirthDate.value,
+    sex: profileSex.value,
     height: profileHeight.value ? Number(profileHeight.value) : '',
     weight: profileWeight.value ? Number(profileWeight.value) : '',
   }
