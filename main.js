@@ -1509,6 +1509,7 @@ function renderCalendarWeek() {
   for (let i = 0; i < 7; i++) {
     const dayStart = addDays(weekStart, i)
     const dayTasks = tasksForDay(dayStart).sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
+    const dayPayments = paymentsForDay(dayStart)
     const col = document.createElement('div')
     col.className = 'cal-week-col'
     if (dayStart === calToday) col.classList.add('is-today')
@@ -1535,13 +1536,20 @@ function renderCalendarWeek() {
 
     const body = document.createElement('div')
     body.className = 'cal-week-col-body'
-    if (!dayTasks.length) {
+    if (!dayTasks.length && !dayPayments.length) {
       const empty = document.createElement('span')
       empty.className = 'cal-week-empty'
-      empty.textContent = 'Нет задач'
+      empty.textContent = 'Нет событий'
       body.append(empty)
     } else {
       for (const task of dayTasks) body.append(buildTaskChip(task))
+      for (const payment of dayPayments) {
+        const marker = document.createElement('div')
+        marker.className = 'cal-task cal-payment-chip'
+        marker.textContent = '💸 ' + payment.name
+        marker.title = formatMoney(payment.amount) + ' · ' + ({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority] || 'Важный')
+        body.append(marker)
+      }
     }
     col.append(body)
     calendarWeekList.append(col)
@@ -1559,10 +1567,11 @@ function renderCalendarDay() {
   calendarDayView.append(title)
 
   const dayTasks = tasksForDay(calSelected).sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
-  if (!dayTasks.length) {
+  const dayPayments = paymentsForDay(calSelected)
+  if (!dayTasks.length && !dayPayments.length) {
     const empty = document.createElement('p')
     empty.className = 'empty-state'
-    empty.textContent = 'Нет задач на этот день.'
+    empty.textContent = 'Нет событий на этот день.'
     calendarDayView.append(empty)
     return
   }
@@ -1570,6 +1579,16 @@ function renderCalendarDay() {
   const listEl = document.createElement('ul')
   listEl.className = 'cal-day-list'
   for (const task of dayTasks) listEl.append(buildDayTaskCard(task))
+  for (const payment of dayPayments) {
+    const item = document.createElement('li')
+    item.className = 'task-item cal-day-card cal-payment-card'
+    const icon = document.createElement('span'); icon.className = 'task-check'; icon.textContent = '💸'
+    const body = document.createElement('div'); body.className = 'task-body'
+    const title = document.createElement('strong'); title.textContent = payment.name
+    const meta = document.createElement('div'); meta.className = 'task-meta'
+    meta.textContent = formatMoney(payment.amount) + ' · ' + ({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority] || 'Важный')
+    body.append(title,meta); item.append(icon,body); listEl.append(item)
+  }
   calendarDayView.append(listEl)
 }
 
