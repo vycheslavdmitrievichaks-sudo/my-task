@@ -100,6 +100,18 @@
         </button>
       </nav>
 
+      <details class="sidebar-install">
+        <summary aria-label="Как установить приложение">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3M9 18h6"/></svg>
+          <span>Установить приложение</span>
+        </summary>
+        <div class="sidebar-install-content">
+          <p id="install-status">Добавь My Tasks на главный экран, чтобы запускать его отдельно от браузера.</p>
+          <button type="button" class="install-button" id="install-button" hidden>Установить My Tasks</button>
+          <p class="install-help">Android: меню браузера → «Установить приложение» или «Добавить на главный экран».<br />iPhone: Safari → «Поделиться» → «На экран Домой».</p>
+        </div>
+      </details>
+
       <div class="sidebar-bottom">
         <button type="button" class="sidebar-settings" id="sidebar-settings" aria-label="Настройки" data-tooltip="Настройки">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
@@ -118,14 +130,7 @@
       <header class="app-header">
         <h1>My Tasks</h1>
         <p class="app-subtitle">Личные задачи — просто и быстро</p>
-        <details class="install-card">
-          <summary>Установить приложение</summary>
-          <div class="install-content">
-            <p id="install-status">Добавь My Tasks на главный экран, чтобы запускать его отдельно от браузера.</p>
-            <button type="button" class="install-button" id="install-button" hidden>Установить My Tasks</button>
-            <p class="install-help">Android: меню браузера → «Установить приложение» или «Добавить на главный экран».<br />iPhone: Safari → «Поделиться» → «На экран Домой».</p>
-          </div>
-        </details>
+
       </header>
 
       <section class="page-section settings-page" data-page-content="settings" hidden>

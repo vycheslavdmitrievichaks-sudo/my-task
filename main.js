@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_PUBLISHABLE_KEY } from './s
 
 const installButton = document.querySelector('#install-button')
 const installStatus = document.querySelector('#install-status')
-const installCard = document.querySelector('.install-card')
+const installCard = document.querySelector('.sidebar-install')
 const isNativeApp = Capacitor.isNativePlatform()
 let deferredInstallPrompt = null
 
@@ -509,6 +509,9 @@ function updateSyncUI(message, connected = Boolean(syncSession)) {
   syncLogout.hidden = !syncSession
   syncEmail.disabled = Boolean(syncSession)
   syncPassword.disabled = Boolean(syncSession)
+  syncForm.querySelectorAll('.sync-field').forEach((field) => {
+    field.hidden = Boolean(syncSession)
+  })
   syncForm.querySelector('button[type="submit"]').hidden = Boolean(syncSession)
   syncSignup.hidden = Boolean(syncSession)
   updateProfileUI(message, connected)
