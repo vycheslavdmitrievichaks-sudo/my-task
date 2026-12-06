@@ -4466,3 +4466,15 @@ input[type="number"]::-webkit-outer-spin-button {
 .training-strength-row{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--border);font-size:.82rem}
 .training-strength-row span{color:var(--muted)}
 @media(max-width:700px){.training-measurement-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.training-measurement-chart{grid-template-columns:1fr}.training-strength-row{grid-template-columns:1fr 1fr}.training-measurement-row{display:grid}}
+
+.training-shortcut-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.training-shortcut-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:145px;padding:17px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer;transition:border-color .15s,transform .15s}
+.training-shortcut-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.training-shortcut-icon{font-size:1.35rem}
+.training-shortcut-card strong{font-size:.96rem}
+.training-shortcut-card small{font-size:.78rem;color:var(--muted);line-height:1.4}
+.training-shortcut-arrow{margin-top:auto;color:var(--accent);font-size:.82rem}
+.training-list-dialog{width:min(720px,calc(100% - 24px));max-width:720px;max-height:min(82vh,760px);overflow:auto}
+.training-list-dialog .training-dialog-form{max-height:none;overflow:visible}
+.training-list-dialog .training-week,.training-list-dialog .training-plans,.training-list-dialog .training-history{margin-top:8px}
+@media(max-width:700px){.training-shortcut-grid{grid-template-columns:1fr}.training-shortcut-card{min-height:unset;display:grid;grid-template-columns:32px 1fr;column-gap:10px;align-items:center}.training-shortcut-icon{grid-row:span 3}.training-shortcut-card small,.training-shortcut-arrow{grid-column:2}}
