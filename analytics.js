@@ -19,8 +19,8 @@ export function initAnalytics(root){
  <article class="summary-card"><span>Всего дней с записями</span><strong data-kpi="nutrition">0</strong><small>За выбранный период</small></article>
  </div>
  <div class="analytics-grid">
- <section class="panel-card analytics-panel analytics-hover-card"><div class="panel-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3>Активность по дням</h3></div></div><div class="analytics-chart" data-chart></div></section>
- <section class="panel-card analytics-panel analytics-hover-card"><div class="panel-heading"><div><p class="eyebrow">РЕЗУЛЬТАТЫ</p><h3>Что сделано</h3></div></div><div class="analytics-breakdown" data-breakdown></div></section>
+ <section class="panel-card analytics-panel analytics-hover-tab"><div class="panel-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3>Активность по дням</h3></div></div><div class="analytics-chart" data-chart></div></section>
+ <section class="panel-card analytics-panel analytics-hover-tab"><div class="panel-heading"><div><p class="eyebrow">РЕЗУЛЬТАТЫ</p><h3>Что сделано</h3></div></div><div class="analytics-breakdown" data-breakdown></div></section>
  </div>
  <section class="panel-card analytics-panel"><div class="panel-heading"><div><p class="eyebrow">ТРЕНИРОВКИ</p><h3>Объём выполненной работы</h3></div></div><div class="analytics-training-stats" data-training-stats></div></section>
  <section class="panel-card analytics-panel"><div class="panel-heading"><div><p class="eyebrow">ФИНАНСЫ</p><h3>Доходы и расходы</h3></div></div><div class="analytics-finance" data-finance></div><p class="analytics-note">Показатели считаются по датам записей и платежей в выбранном периоде.</p></section>
