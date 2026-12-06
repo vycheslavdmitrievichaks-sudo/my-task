@@ -175,7 +175,7 @@ function applyLanguage(language) {
 function applyAppBackground() {
   const selected = localStorage.getItem(BACKGROUND_KEY) || 'default'
   document.body.dataset.appBackground = selected
-  const overlay = Number(localStorage.getItem(BACKGROUND_OVERLAY_KEY) || 72)
+  const overlay = Number(localStorage.getItem(BACKGROUND_OVERLAY_KEY) || 55)
   document.documentElement.style.setProperty('--app-background-overlay', String(Math.min(90, Math.max(35, overlay)) / 100))
   if (backgroundOverlay) backgroundOverlay.value = String(overlay)
   if (backgroundOverlayValue) backgroundOverlayValue.value = `${overlay}%`
