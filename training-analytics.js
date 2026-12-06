@@ -1,11 +1,19 @@
 const KEY='my-tasks-training-v1';
+const accountId=()=>{try{const s=JSON.parse(localStorage.getItem('my-tasks-session')||'null');return s?.user?.id?':'+s.user.id:':local'}catch{return ':local'}};
+const storageKey=()=>KEY+accountId();
 const $=(s,r)=>r.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 export function initTrainingAnalytics(root){
  if(root.dataset.trainingAnalyticsReady==='1')return;root.dataset.trainingAnalyticsReady='1';
- let data={};try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+ let data={};try{data=JSON.parse(localStorage.getItem(storageKey())||'{}')||{}}catch{}
  data.measurements=Array.isArray(data.measurements)?data.measurements:[];data.workouts=Array.isArray(data.workouts)?data.workouts:[];
- const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
+ const save=()=>{
+  let latest={};try{latest=JSON.parse(localStorage.getItem(storageKey())||'{}')||{}}catch{}
+  data.workouts=Array.isArray(latest.workouts)?latest.workouts:(data.workouts||[]);
+  data.plans=Array.isArray(latest.plans)?latest.plans:(data.plans||[]);
+  localStorage.setItem(storageKey(),JSON.stringify(data));
+  window.dispatchEvent(new CustomEvent('mytasks:training-data-changed'));
+};
  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
  const shortcuts=document.createElement('div');shortcuts.className='training-shortcut-grid training-analytics-shortcuts';
  shortcuts.innerHTML='<button type="button" class="training-shortcut-card" data-ta-open="measurements"><span class="training-shortcut-icon">📏</span><strong>Замеры тела</strong><small>Объёмы и динамика физических параметров</small><span class="training-shortcut-arrow">Открыть →</span></button><button type="button" class="training-shortcut-card" data-ta-open="strength"><span class="training-shortcut-icon">📈</span><strong>Силовые показатели</strong><small>Рабочие веса, подходы и тренировочный объём</small><span class="training-shortcut-arrow">Открыть →</span></button>';
