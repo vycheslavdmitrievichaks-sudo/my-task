@@ -1590,6 +1590,29 @@ body {
   gap: 3px;
 }
 
+.cal-task-count {
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.cal-category-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 0.66rem;
+  line-height: 1;
+}
+
+.calendar-layout.is-period-view {
+  display: block;
+}
+
+.calendar-layout.is-period-view .calendar-main {
+  width: 100%;
+}
+
 .cal-dot {
   width: 7px;
   height: 7px;
@@ -1897,6 +1920,14 @@ body {
     min-height: 88px;
   }
 
+  .cal-task-count {
+    font-size: 0.68rem;
+  }
+
+  .cal-category-icons {
+    font-size: 0.76rem;
+  }
+
   .cal-chips {
     display: flex;
     flex-direction: column;
@@ -1931,6 +1962,10 @@ body {
 
   .cal-week-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cal-week-col-head {
+    min-height: 46px;
   }
 
   .cal-week-col-body {
