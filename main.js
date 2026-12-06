@@ -69,6 +69,7 @@ const formSlotTop = document.querySelector('#form-slot-top')
 const input = document.querySelector('#task-input')
 const dueInput = document.querySelector('#task-due')
 const categorySelect = document.querySelector('#task-category')
+const prioritySelect = document.querySelector('#task-priority')
 const list = document.querySelector('#task-list')
 const emptyState = document.querySelector('#empty-state')
 const counterTotal = document.querySelector('#counter-total')
@@ -307,12 +308,13 @@ form.addEventListener('submit', (event) => {
     done: false,
     createdAt: Date.now(),
     due: dueInput.value ? new Date(dueInput.value).getTime() : null,
-    priority: DEFAULT_PRIORITY,
+    priority: prioritySelect.value,
     category: categorySelect.value,
   })
   input.value = ''
   dueInput.value = ''
   categorySelect.value = DEFAULT_CATEGORY
+  prioritySelect.value = DEFAULT_PRIORITY
   saveTasks()
   render()
   if (isMobile()) closeSheets()
@@ -1271,6 +1273,16 @@ function finishEditing(id) {
   saveTasks()
   render()
 }
+
+prioritySelect.append(
+  ...PRIORITIES.map((p) => {
+    const option = document.createElement('option')
+    option.value = p.value
+    option.textContent = p.label
+    prioritySelect.append(option)
+  }),
+)
+prioritySelect.value = DEFAULT_PRIORITY
 
 categorySelect.append(
   ...CATEGORIES.map((c) => {
