@@ -2242,6 +2242,16 @@ body {
 }
 
 @media (min-width: 768px) {
+  /* Не показываем открытую панель аккаунта в узком состоянии sidebar. */
+  body.sidebar-collapsed .account-menu > .account-panel {
+    display: none;
+  }
+
+  body.sidebar-collapsed .sidebar:hover .account-menu[open] > .account-panel,
+  body.sidebar-collapsed .sidebar:focus-within .account-menu[open] > .account-panel {
+    display: block;
+  }
+
   body.sidebar-collapsed .sidebar {
     width: 72px;
   }
