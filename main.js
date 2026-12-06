@@ -1521,13 +1521,7 @@ calendarModes.addEventListener('click', (event) => {
   renderCalendar()
 })
 
-document.querySelector('#cal-add').addEventListener('click', () => {
-  const date = new Date(calSelected)
-  const pad = (n) => String(n).padStart(2, '0')
-  dueInput.value = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T09:00`
-  openTaskManager()
-  input.focus()
-})
+
 
 function categoryIconFallback(category) {
   const icons = { work: '💼', training: '🏋️', learning: '📚', finance: '💰', personal: '❤️', other: '📌' }
