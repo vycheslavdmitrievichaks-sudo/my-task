@@ -4419,8 +4419,33 @@ input[type="number"]::-webkit-outer-spin-button {
 /* Analytics dashboard */
 .analytics-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
 .analytics-periods{display:flex;flex-wrap:wrap;gap:7px}
-.analytics-periods button{padding:8px 12px;font-size:.82rem}
-.analytics-periods button.is-active{border-color:var(--accent);background:rgba(59,130,246,.15);color:var(--text)}
+.analytics-periods button{
+  min-height:38px;
+  padding:8px 14px;
+  color:var(--text);
+  font:inherit;
+  font-size:.82rem;
+  font-weight:600;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .1s ease;
+}
+.analytics-periods button:hover{
+  background:var(--surface-hover);
+  border-color:var(--accent);
+}
+.analytics-periods button:active{transform:translateY(1px)}
+.analytics-periods button.is-active{
+  color:#fff;
+  background:var(--accent);
+  border-color:var(--accent);
+}
+.analytics-periods button:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+}
 .analytics-dates{display:flex;flex-wrap:wrap;gap:8px}
 .analytics-dates label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.8rem}
 .analytics-dates input{max-width:145px;min-height:36px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
