@@ -700,7 +700,7 @@ function renderCalendar() {
     renderCalendarMonth()
   } else if (calView === 'week') {
     calendarGrid.hidden = true
-    calendarWeekdays.hidden = false
+    calendarWeekdays.hidden = true
     calendarWeekList.hidden = false
     calendarDayView.hidden = true
     renderCalendarWeek()
@@ -757,57 +757,54 @@ function renderCalendarMonth() {
 }
 
 function renderCalendarWeek() {
-  calendarWeekdays.innerHTML = ''
-  for (const name of CAL_WEEKDAYS) {
-    const cell = document.createElement('div')
-    cell.className = 'cal-weekday'
-    cell.textContent = name
-    calendarWeekdays.append(cell)
-  }
-
   calendarWeekList.innerHTML = ''
   const weekStart = mondayOf(calCursor)
   for (let i = 0; i < 7; i++) {
     const dayStart = addDays(weekStart, i)
-    const dayTasks = tasksForDay(dayStart)
-    const row = document.createElement('div')
-    row.className = 'cal-week-row'
-    if (dayStart === calToday) row.classList.add('is-today')
-    if (dayStart === calSelected) row.classList.add('is-selected')
+    const dayTasks = tasksForDay(dayStart).sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
+    const col = document.createElement('div')
+    col.className = 'cal-week-col'
+    if (dayStart === calToday) col.classList.add('is-today')
+    if (dayStart === calSelected) col.classList.add('is-selected')
 
     const head = document.createElement('button')
     head.type = 'button'
-    head.className = 'cal-week-head'
+    head.className = 'cal-week-col-head'
     const date = new Date(dayStart)
-    head.innerHTML = `<span class="cal-week-daynum"></span><span class="cal-week-name"></span><span class="cal-week-count"></span>`
-    head.querySelector('.cal-week-daynum').textContent = date.getDate()
-    head.querySelector('.cal-week-name').textContent = `${CAL_WEEKDAYS[i]}, ${date.toLocaleDateString('ru-RU', { month: 'short' })}`
-    head.querySelector('.cal-week-count').textContent = dayTasks.length ? `${dayTasks.length}` : ''
+    head.innerHTML = `<span class="cal-week-col-name"></span><span class="cal-week-col-num"></span>`
+    head.querySelector('.cal-week-col-name').textContent = CAL_WEEKDAYS[i]
+    head.querySelector('.cal-week-col-num').textContent = date.getDate()
     head.addEventListener('click', () => {
       calSelected = dayStart
+      calCursor = new Date(dayStart)
       renderCalendar()
     })
-    row.append(head)
+    col.append(head)
 
     const body = document.createElement('div')
-    body.className = 'cal-week-body'
-    for (const task of dayTasks.sort((a, b) => (a.due ?? 0) - (b.due ?? 0))) {
-      body.append(buildTaskChip(task))
+    body.className = 'cal-week-col-body'
+    if (!dayTasks.length) {
+      const empty = document.createElement('span')
+      empty.className = 'cal-week-empty'
+      empty.textContent = 'Нет задач'
+      body.append(empty)
+    } else {
+      for (const task of dayTasks) body.append(buildTaskChip(task))
     }
-    row.append(body)
-    calendarWeekList.append(row)
+    col.append(body)
+    calendarWeekList.append(col)
   }
 }
 
 function renderCalendarDay() {
   calendarDayView.innerHTML = ''
 
-  const info = document.createElement('div')
-  info.className = 'cal-day-info'
-  const date = new Date(calSelected)
-  const weekday = CAL_WEEKDAYS[(date.getDay() + 6) % 7]
-  info.textContent = `${weekday}, ${date.getDate()} ${CAL_MONTHS[date.getMonth()].toLowerCase()}`
-  calendarDayView.append(info)
+  const title = document.createElement('h3')
+  title.className = 'cal-day-title'
+  title.textContent = new Date(calSelected).toLocaleDateString('ru-RU', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  })
+  calendarDayView.append(title)
 
   const dayTasks = tasksForDay(calSelected).sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
   if (!dayTasks.length) {
@@ -817,9 +814,96 @@ function renderCalendarDay() {
     calendarDayView.append(empty)
     return
   }
-  for (const task of dayTasks) {
-    calendarDayView.append(buildTaskChip(task, { detailed: true }))
+
+  const listEl = document.createElement('ul')
+  listEl.className = 'cal-day-list'
+  for (const task of dayTasks) listEl.append(buildDayTaskCard(task))
+  calendarDayView.append(listEl)
+}
+
+function buildDayTaskCard(task) {
+  const priority = PRIORITY_BY_VALUE.get(task.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
+  const category = CATEGORY_BY_VALUE.get(task.category) ?? CATEGORY_BY_VALUE.get(DEFAULT_CATEGORY)
+
+  const item = document.createElement('li')
+  item.className = `task-item cal-day-card ${priority.className}` + (task.done ? ' is-done' : '') + (isOverdue(task) ? ' is-overdue' : '')
+  item.dataset.id = task.id
+
+  const check = document.createElement('button')
+  check.className = 'task-check'
+  check.type = 'button'
+  check.setAttribute('aria-label', task.done ? 'Отменить выполнение' : 'Отметить выполненной')
+  check.textContent = task.done ? '✓' : ''
+  check.addEventListener('click', () => toggleTaskDone(task))
+
+  const body = document.createElement('div')
+  body.className = 'task-body'
+
+  const top = document.createElement('div')
+  top.className = 'task-top'
+  const text = document.createElement('span')
+  text.className = 'task-text'
+  text.textContent = task.text
+  const prioBadge = document.createElement('span')
+  prioBadge.className = `badge prio ${priority.className}`
+  prioBadge.textContent = priority.label
+  top.append(text, prioBadge)
+
+  const meta = document.createElement('div')
+  meta.className = 'task-meta'
+  const catBadge = document.createElement('span')
+  catBadge.className = `badge cat ${category.className}`
+  catBadge.textContent = category.label
+  meta.append(catBadge)
+
+  const due = document.createElement('span')
+  due.className = 'task-due'
+  due.textContent = task.due !== null ? formatDateTime(task.due) : 'Без срока'
+  if (task.due === null) due.classList.add('no-due')
+  meta.append(due)
+
+  body.append(top, meta)
+
+  const status = document.createElement('span')
+  status.className = 'cal-day-status'
+  if (task.done) {
+    status.textContent = 'Выполнено'
+    status.classList.add('is-done-label')
+  } else if (isOverdue(task)) {
+    status.textContent = 'Просрочено'
+    status.classList.add('is-overdue-label')
+  } else {
+    status.textContent = 'Активна'
   }
+  body.append(status)
+
+  const actions = document.createElement('div')
+  actions.className = 'task-actions'
+
+  const edit = document.createElement('button')
+  edit.className = 'task-edit'
+  edit.type = 'button'
+  edit.setAttribute('aria-label', 'Редактировать задачу')
+  edit.textContent = '✎'
+  edit.addEventListener('click', () => {
+    editingId = task.id
+    setPage('tasks')
+  })
+
+  const del = document.createElement('button')
+  del.className = 'task-delete'
+  del.type = 'button'
+  del.setAttribute('aria-label', 'Удалить задачу')
+  del.textContent = '×'
+  del.addEventListener('click', () => {
+    tasks = tasks.filter((t) => t.id !== task.id)
+    saveTasks()
+    render()
+  })
+
+  actions.append(edit, del)
+  item.append(check, body, actions)
+  return item
 }
 
 function buildTaskChip(task, { detailed = false } = {}) {
@@ -903,6 +987,20 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
         }
       }
       cell.append(dots)
+      if (dayTasks.length > 3) {
+        const more = document.createElement('button')
+        more.type = 'button'
+        more.className = 'cal-more'
+        more.textContent = `Ещё +${dayTasks.length}`
+        more.addEventListener('click', (event) => {
+          event.stopPropagation()
+          calSelected = dayStart
+          calCursor = new Date(dayStart)
+          calView = 'day'
+          renderCalendar()
+        })
+        cell.append(more)
+      }
     } else {
       const chips = document.createElement('div')
       chips.className = 'cal-chips'
