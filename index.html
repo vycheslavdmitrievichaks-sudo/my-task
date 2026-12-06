@@ -359,6 +359,10 @@
               <select id="task-priority"></select>
             </label>
             <label class="form-field">
+              <span>Категория</span>
+              <select id="task-category-type"></select>
+            </label>
+            <label class="form-field">
               <span>Значок события</span>
               <select id="task-category" aria-label="Выбрать эмодзи для события"></select>
             </label>
@@ -398,9 +402,9 @@
 
     <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
 
-    <section class="sheet" id="add-sheet" hidden aria-label="Добавить событие" role="dialog" aria-modal="true">
+    <section class="sheet task-manager-sheet" id="add-sheet" hidden aria-label="Задачи и события" role="dialog" aria-modal="true">
       <div class="sheet-head">
-        <h2>Новое событие</h2>
+        <h2>Задачи и события</h2>
         <button class="sheet-close" type="button" aria-label="Закрыть">×</button>
       </div>
       <div class="sheet-body" id="add-sheet-body"></div>
