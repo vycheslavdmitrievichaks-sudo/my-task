@@ -1,6 +1,7 @@
 import './style.css'
 import { initNutrition } from './nutrition.js'
 import { initTraining } from './training.js'
+import { initAnalytics } from './analytics.js'
 import { Capacitor } from '@capacitor/core'
 import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
 
@@ -751,6 +752,7 @@ function openModulePage(page) {
     }
   }
   if (page === 'training' && view) initTraining(view)
+  if (page === 'analytics' && view) initAnalytics(view)
   setPage(page)
 }
 
