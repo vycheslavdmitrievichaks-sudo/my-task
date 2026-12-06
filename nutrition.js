@@ -220,7 +220,6 @@ export function initNutrition() {
         $('#nutrition-food-fat').value = food.fat
         $('#nutrition-food-carbs').value = food.carbs
         $('#nutrition-food-grams').value = 100
-        $('#nutrition-food-meal').value = 'breakfast'
         $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'center' })
       })
       info.append(name, meta)
@@ -286,6 +285,14 @@ export function initNutrition() {
     renderDay()
   })
   $('#nutrition-open-add').addEventListener('click', () => $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'start' }))
+
+  document.querySelectorAll('[data-add-meal]').forEach((button) => {
+    button.addEventListener('click', () => {
+      $('#nutrition-food-meal').value = button.dataset.addMeal
+      $('#nutrition-food-name').focus()
+      $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  })
 
   foodForm.addEventListener('submit', (event) => {
     event.preventDefault()
