@@ -288,23 +288,37 @@ export function initNutrition() {
       const row = document.createElement('div')
       row.className = 'nutrition-library-item'
       const info = document.createElement('div')
+      info.className = 'nutrition-library-info'
       const name = document.createElement('strong')
       name.textContent = food.name
       const meta = document.createElement('small')
-      meta.textContent = fmt(food.kcal) + ' ккал · Б ' + fmt(food.protein) + ' · Ж ' + fmt(food.fat) + ' · У ' + fmt(food.carbs) + ' на 100 г'
-      const add = document.createElement('button')
-      add.type = 'button'
-      add.textContent = 'Добавить'
-      add.addEventListener('click', () => {
-        $('#nutrition-food-name').value = food.name
-        $('#nutrition-food-kcal').value = food.kcal
-        $('#nutrition-food-protein').value = food.protein
-        $('#nutrition-food-fat').value = food.fat
-        $('#nutrition-food-carbs').value = food.carbs
-                $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'center' })
-      })
+      meta.textContent = (food.isRecipe ? 'Блюдо · ' : 'Продукт · ') + fmt(food.kcal) + ' ккал · Б ' + fmt(food.protein) + ' · Ж ' + fmt(food.fat) + ' · У ' + fmt(food.carbs) + ' на 100 г'
       info.append(name, meta)
-      row.append(info, add)
+
+      const actions = document.createElement('div')
+      actions.className = 'nutrition-library-actions'
+      const remove = document.createElement('button')
+      remove.type = 'button'
+      remove.className = 'nutrition-library-delete'
+      remove.textContent = 'Удалить'
+      remove.setAttribute('aria-label', 'Удалить из моей базы: ' + food.name)
+      remove.addEventListener('click', () => {
+        const dependentRecipes = foods.filter((item) => item.isRecipe && Array.isArray(item.ingredients) && item.ingredients.some((ingredient) => ingredient.foodId === food.id))
+        const warning = dependentRecipes.length
+          ? 'Продукт «' + food.name + '» используется в блюдах: ' + dependentRecipes.map((item) => item.name).join(', ') + '.\\n\\nУдалить продукт и эти блюда из моей базы? Записи в дневнике останутся без изменений.'
+          : 'Удалить «' + food.name + '» из моей базы? Уже добавленные записи в дневнике останутся без изменений.'
+        if (!window.confirm(warning)) return
+        const idsToRemove = new Set([food.id, ...dependentRecipes.map((item) => item.id)])
+        for (let index = foods.length - 1; index >= 0; index--) {
+          if (idsToRemove.has(foods[index].id)) foods.splice(index, 1)
+        }
+        recipeIngredients = recipeIngredients.filter((item) => !idsToRemove.has(item.foodId))
+        renderLibrary()
+        renderRecipeIngredients()
+        save()
+      })
+      actions.append(remove)
+      row.append(info, actions)
       library.append(row)
     }
     renderRecipeFoodOptions()
