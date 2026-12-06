@@ -325,8 +325,31 @@
             <button type="button" class="nutrition-icon-button" id="nutrition-next-day" aria-label="Следующий день">›</button>
           </div>
         </div>
+        <div class="nutrition-action-bar">
+          <button type="button" class="secondary-action" id="nutrition-open-target">Рассчитать норму</button>
+          <button type="button" class="secondary-action" id="nutrition-open-food">+ Новый продукт</button>
+          <button type="button" class="secondary-action" id="nutrition-open-library">Моя база продуктов</button>
+        </div>
 
-        <div class="nutrition-profile-grid">
+
+
+        <div class="nutrition-main-grid">
+          <article class="panel-card nutrition-progress-card">
+            <div class="panel-heading"><div><p class="eyebrow">СЕГОДНЯ</p><h3>Съедено и осталось</h3></div><span class="nutrition-day-label" id="nutrition-day-label">—</span></div>
+            <div class="nutrition-calorie-progress">
+              <div class="nutrition-ring" id="nutrition-calorie-ring"><div><strong id="nutrition-total-kcal">0</strong><span>из <b id="nutrition-ring-target">—</b> ккал</span></div></div>
+              <div class="nutrition-calorie-remaining"><span>Осталось</span><strong id="nutrition-remaining-kcal">—</strong><small>ккал</small></div>
+            </div>
+            <div class="nutrition-macro-progress">
+              <div class="nutrition-macro-row"><div><span>Белки</span><b id="nutrition-protein-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-protein-bar"></i></div></div>
+              <div class="nutrition-macro-row"><div><span>Жиры</span><b id="nutrition-fat-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-fat-bar"></i></div></div>
+              <div class="nutrition-macro-row"><div><span>Углеводы</span><b id="nutrition-carbs-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-carbs-bar"></i></div></div>
+            </div>
+            <p class="nutrition-progress-note" id="nutrition-progress-note">Заполни параметры и рассчитай дневную норму.</p>
+          </article>
+        </div>
+        <dialog class="nutrition-dialog" id="nutrition-target-dialog" aria-labelledby="nutrition-target-dialog-title">
+          <div class="nutrition-dialog-head"><h3 id="nutrition-target-dialog-title">Расчёт дневной нормы</h3><button type="button" class="nutrition-dialog-close" data-close-dialog aria-label="Закрыть">×</button></div>
           <article class="panel-card nutrition-target-card">
             <div class="panel-heading"><div><p class="eyebrow">ТВОЯ ЦЕЛЬ</p><h3>Норма на день</h3></div><span class="nutrition-target-icon">◎</span></div>
             <form id="nutrition-profile-form" class="nutrition-profile-form">
@@ -344,22 +367,7 @@
               <p id="nutrition-bmr-note"></p>
             </div>
           </article>
-
-          <article class="panel-card nutrition-progress-card">
-            <div class="panel-heading"><div><p class="eyebrow">СЕГОДНЯ</p><h3>Съедено и осталось</h3></div><span class="nutrition-day-label" id="nutrition-day-label">—</span></div>
-            <div class="nutrition-calorie-progress">
-              <div class="nutrition-ring" id="nutrition-calorie-ring"><div><strong id="nutrition-total-kcal">0</strong><span>из <b id="nutrition-ring-target">—</b> ккал</span></div></div>
-              <div class="nutrition-calorie-remaining"><span>Осталось</span><strong id="nutrition-remaining-kcal">—</strong><small>ккал</small></div>
-            </div>
-            <div class="nutrition-macro-progress">
-              <div class="nutrition-macro-row"><div><span>Белки</span><b id="nutrition-protein-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-protein-bar"></i></div></div>
-              <div class="nutrition-macro-row"><div><span>Жиры</span><b id="nutrition-fat-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-fat-bar"></i></div></div>
-              <div class="nutrition-macro-row"><div><span>Углеводы</span><b id="nutrition-carbs-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-carbs-bar"></i></div></div>
-            </div>
-            <p class="nutrition-progress-note" id="nutrition-progress-note">Заполни параметры и рассчитай дневную норму.</p>
-          </article>
-        </div>
-
+        </dialog>
         <article class="panel-card nutrition-meals-card">
           <div class="panel-heading"><div><p class="eyebrow">ДНЕВНИК</p><h3>Приёмы пищи</h3></div></div>
           <div class="nutrition-meals-grid" id="nutrition-meals">
@@ -370,9 +378,11 @@
           </div>
         </article>
 
-        <div class="nutrition-tools-grid">
+
+        <dialog class="nutrition-dialog nutrition-dialog-wide" id="nutrition-food-dialog" aria-labelledby="nutrition-food-dialog-title">
+          <div class="nutrition-dialog-head"><h3 id="nutrition-food-dialog-title">Новый продукт в мою базу</h3><button type="button" class="nutrition-dialog-close" data-close-dialog aria-label="Закрыть">×</button></div>
           <article class="panel-card nutrition-add-card" id="nutrition-add-card">
-            <div class="panel-heading"><div><p class="eyebrow">ДОБАВЛЕНИЕ</p><h3>Новый продукт в мою базу</h3></div></div>
+            <div class="panel-heading"><div><p class="eyebrow">ДОБАВЛЕНИЕ</p></div></div>
             <form id="nutrition-food-form" class="nutrition-food-form">
               <label class="nutrition-wide-field">Название продукта<input id="nutrition-food-name" type="text" maxlength="100" required placeholder="Например, куриная грудка"></label>
               <div class="nutrition-search-row"><input id="nutrition-search-query" type="search" placeholder="Найти продукт в базе Open Food Facts"><button type="button" class="text-action" id="nutrition-search-button">Найти</button></div>
@@ -390,9 +400,11 @@
               <p class="nutrition-feedback" id="nutrition-food-feedback" aria-live="polite"></p>
             </form>
           </article>
-
+        </dialog>
+        <dialog class="nutrition-dialog nutrition-dialog-wide" id="nutrition-library-dialog" aria-labelledby="nutrition-library-dialog-title">
+          <div class="nutrition-dialog-head"><h3 id="nutrition-library-dialog-title">Моя база продуктов и блюд</h3><button type="button" class="nutrition-dialog-close" data-close-dialog aria-label="Закрыть">×</button></div>
           <article class="panel-card nutrition-library-card">
-            <div class="panel-heading"><div><p class="eyebrow">МОЯ БАЗА</p><h3>Продукты и блюда</h3></div><button type="button" class="text-action" id="nutrition-open-recipe">+ Создать блюдо</button></div>
+            <div class="panel-heading"><div><p class="eyebrow">МОЯ БАЗА</p></div><button type="button" class="text-action" id="nutrition-open-recipe">+ Создать блюдо</button></div>
             <div id="nutrition-library" class="nutrition-library"><p class="nutrition-empty">Сохраняй продукты и свои рецепты — они появятся здесь.</p></div>
             <div class="nutrition-recipe-builder" id="nutrition-recipe-builder" hidden>
               <h4>Новое блюдо</h4>
@@ -403,7 +415,8 @@
               <button type="button" class="primary-action" id="nutrition-recipe-save">Сохранить блюдо</button>
             </div>
           </article>
-        </div>
+        </dialog>
+
         <p class="nutrition-source-note">Пищевая ценность продуктов из внешней базы может быть неполной или ошибочной. Проверяй данные на упаковке. Расчёт нормы является ориентировочным.</p>
       </section>
 
