@@ -240,16 +240,18 @@
           </div>
           <button type="button" class="primary-action" data-open-tasks>К задачам</button>
         </div>
-        <div class="summary-grid">
-          <article class="summary-card"><span>Всего задач</span><strong id="home-total">0</strong></article>
-          <article class="summary-card"><span>Выполнено</span><strong id="home-done">0</strong></article>
-          <article class="summary-card"><span>Осталось</span><strong id="home-active">0</strong></article>
+        <div class="home-focus-grid">
+          <article class="panel-card home-focus-card">
+            <div class="panel-heading"><div><p class="eyebrow">НА СЕГОДНЯ</p><h3>План на день</h3></div><button type="button" class="text-action" data-open-calendar>Календарь</button></div>
+            <ul class="preview-list" id="home-today-list"></ul>
+            <p class="empty-state" id="home-today-empty">На сегодня задач нет.</p>
+          </article>
+          <article class="panel-card home-focus-card home-critical-card">
+            <div class="panel-heading"><div><p class="eyebrow">НЕ ПРОПУСТИ</p><h3>Критический приоритет</h3></div></div>
+            <ul class="preview-list" id="home-critical-list"></ul>
+            <p class="empty-state" id="home-critical-empty">Нет активных задач с критическим приоритетом.</p>
+          </article>
         </div>
-        <article class="panel-card">
-          <div class="panel-heading"><div><p class="eyebrow">БЛИЖАЙШИЕ ДЕЛА</p><h3>Задачи со сроком</h3></div><button type="button" class="text-action" data-open-calendar>Открыть календарь</button></div>
-          <ul class="preview-list" id="home-upcoming"></ul>
-          <p class="empty-state" id="home-empty">Добавь срок к задаче — она появится здесь.</p>
-        </article>
       </section>
 
       <section class="page-section" data-page-content="calendar" hidden>
