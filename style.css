@@ -2481,3 +2481,88 @@ html[data-theme="light"] textarea {
 .task-event-icon { min-width: 34px; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; line-height: 1; }
 #task-category, .task-edit-category { font-size: 1.2rem; letter-spacing: .12em; }
 .cal-category-icons > span { font-size: 1rem; line-height: 1.1; }
+
+
+/* Subtle dashboard color accents that follow the selected app theme. */
+:root {
+  --home-blue-soft: rgba(59, 130, 246, .10);
+  --home-green-soft: rgba(34, 197, 94, .09);
+  --home-amber-soft: rgba(245, 158, 11, .09);
+  --home-blue-line: rgba(96, 165, 250, .55);
+  --home-green-line: rgba(74, 222, 128, .5);
+  --home-amber-line: rgba(251, 191, 36, .5);
+  --home-panel-glow: rgba(59, 130, 246, .055);
+}
+
+html[data-theme="light"] {
+  --home-blue-soft: rgba(37, 99, 235, .065);
+  --home-green-soft: rgba(22, 163, 74, .06);
+  --home-amber-soft: rgba(217, 119, 6, .065);
+  --home-blue-line: rgba(37, 99, 235, .38);
+  --home-green-line: rgba(22, 163, 74, .34);
+  --home-amber-line: rgba(217, 119, 6, .36);
+  --home-panel-glow: rgba(37, 99, 235, .035);
+}
+
+.home-page .welcome-row {
+  position: relative;
+  padding: 4px 0 8px 14px;
+  border-left: 3px solid var(--accent);
+}
+
+.home-page .welcome-row .eyebrow {
+  color: var(--accent);
+}
+
+.home-page .summary-card {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, var(--home-blue-soft), transparent 78%);
+  border-color: var(--home-blue-line);
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.home-page .summary-card:nth-child(2) {
+  background-image: linear-gradient(135deg, var(--home-green-soft), transparent 78%);
+  border-color: var(--home-green-line);
+}
+
+.home-page .summary-card:nth-child(3) {
+  background-image: linear-gradient(135deg, var(--home-amber-soft), transparent 78%);
+  border-color: var(--home-amber-line);
+}
+
+.home-page .summary-card strong {
+  color: var(--text);
+}
+
+.home-page .summary-card:nth-child(2) strong {
+  color: var(--success);
+}
+
+.home-page .summary-card:nth-child(3) strong {
+  color: var(--accent);
+}
+
+.home-page > .panel-card {
+  background-image: linear-gradient(125deg, var(--home-panel-glow), transparent 58%);
+  border-color: color-mix(in srgb, var(--border) 72%, var(--accent));
+}
+
+.home-page > .panel-card .panel-heading .eyebrow {
+  color: var(--accent);
+}
+
+.home-page .preview-list li {
+  border-top-color: color-mix(in srgb, var(--border) 78%, var(--accent));
+}
+
+.home-page .text-action {
+  border-color: color-mix(in srgb, var(--border) 55%, var(--accent));
+}
+
+@media (hover: hover) {
+  .home-page .summary-card:hover {
+    transform: translateY(-2px);
+  }
+}
