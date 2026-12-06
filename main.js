@@ -124,6 +124,53 @@ const calendarUpcoming = document.querySelector('#cal-upcoming')
 const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
 let activePage = 'home'
 
+const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', language: 'my-tasks-language' }
+const settingTheme = document.querySelector('#setting-theme')
+const settingFont = document.querySelector('#setting-font')
+const settingLanguage = document.querySelector('#setting-language')
+const UI_TEXT = {
+  ru: { navHome:'Обзор',navTasks:'Задачи',navCalendar:'Календарь',navFinance:'Финансы',navNutrition:'Питание',navTraining:'Тренировки',navHabits:'Привычки',navGoals:'Цели',navAnalytics:'Аналитика',navSettings:'Настройки',settingsTitle:'Настройки',settingsDescription:'Персонализируй внешний вид и язык приложения.',themeLabel:'Цветовая тема',themeDescription:'Выбери оформление приложения.',darkTheme:'Тёмная',lightTheme:'Светлая',fontLabel:'Размер шрифта',fontDescription:'Настрой размер текста во всём приложении.',smallFont:'Мелкий',mediumFont:'Средний',largeFont:'Крупный',languageLabel:'Язык интерфейса',languageDescription:'Выбери язык приложения.' },
+  en: { navHome:'Overview',navTasks:'Tasks',navCalendar:'Calendar',navFinance:'Finance',navNutrition:'Nutrition',navTraining:'Workouts',navHabits:'Habits',navGoals:'Goals',navAnalytics:'Analytics',navSettings:'Settings',settingsTitle:'Settings',settingsDescription:'Personalize the appearance and language of the app.',themeLabel:'Color theme',themeDescription:'Choose the app appearance.',darkTheme:'Dark',lightTheme:'Light',fontLabel:'Font size',fontDescription:'Adjust text size throughout the app.',smallFont:'Small',mediumFont:'Medium',largeFont:'Large',languageLabel:'Interface language',languageDescription:'Choose the app language.' }
+}
+function applyLanguage(language) {
+  const dictionary = UI_TEXT[language] || UI_TEXT.ru
+  document.documentElement.lang = language
+  document.querySelectorAll('[data-i18n]').forEach((element) => {
+    const value = dictionary[element.dataset.i18n]
+    if (value) element.textContent = value
+  })
+  document.querySelectorAll('[data-page]').forEach((button) => {
+    const label = dictionary[({home:'navHome',tasks:'navTasks',calendar:'navCalendar',finance:'navFinance',nutrition:'navNutrition',training:'navTraining',habits:'navHabits',goals:'navGoals',analytics:'navAnalytics'})[button.dataset.page]]
+    if (label) { button.setAttribute('aria-label', label); button.dataset.tooltip = label }
+  })
+  const settingsButton = document.querySelector('#sidebar-settings')
+  if (settingsButton) { settingsButton.setAttribute('aria-label', dictionary.navSettings); settingsButton.dataset.tooltip = dictionary.navSettings }
+}
+function applyAppearance() {
+  const theme = localStorage.getItem(SETTINGS_KEYS.theme) || 'dark'
+  const font = localStorage.getItem(SETTINGS_KEYS.font) || 'medium'
+  document.documentElement.dataset.theme = theme
+  document.documentElement.dataset.fontSize = font
+  if (settingTheme) settingTheme.value = theme
+  if (settingFont) settingFont.value = font
+  if (settingLanguage) settingLanguage.value = localStorage.getItem(SETTINGS_KEYS.language) || 'ru'
+  applyLanguage(localStorage.getItem(SETTINGS_KEYS.language) || 'ru')
+}
+for (const [control, key, apply] of [
+  [settingTheme, SETTINGS_KEYS.theme, applyAppearance],
+  [settingFont, SETTINGS_KEYS.font, applyAppearance],
+  [settingLanguage, SETTINGS_KEYS.language, () => applyLanguage(settingLanguage.value)],
+]) {
+  control?.addEventListener('change', () => {
+    localStorage.setItem(key, control.value)
+    if (control === settingTheme || control === settingFont) applyAppearance()
+    else apply()
+  })
+}
+document.querySelector('#sidebar-settings')?.addEventListener('click', () => setPage('settings'))
+applyAppearance()
+
+
 const CAL_WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 const CAL_MONTHS = [
   'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
