@@ -58,6 +58,8 @@ import {
 
 const STORAGE_KEY = 'my-tasks'
 const SORT_KEY = 'my-tasks-sort'
+const accountSuffix = () => { try { const s=JSON.parse(localStorage.getItem('my-tasks-session')||'null'); return s?.user?.id ? ':'+s.user.id : ':local' } catch { return ':local' } }
+const scopedKey = key => key + accountSuffix()
 const SESSION_KEY = 'my-tasks-session'
 const PENDING_SYNC_KEY = 'my-tasks-pending-sync'
 const DAY_MARKS_KEY = 'my-tasks-calendar-day-marks'
@@ -414,7 +416,7 @@ function normalizeDayMarks(saved) {
 
 function loadDayMarks() {
   try {
-    return normalizeDayMarks(JSON.parse(localStorage.getItem(DAY_MARKS_KEY) || '{}'))
+    return normalizeDayMarks(JSON.parse(localStorage.getItem(scopedKey(DAY_MARKS_KEY)) || '{}'))
   } catch {
     return {}
   }
@@ -422,11 +424,11 @@ function loadDayMarks() {
 
 function saveDayMarks() {
   try {
-    localStorage.setItem(DAY_MARKS_KEY, JSON.stringify(dayMarks))
+    localStorage.setItem(scopedKey(DAY_MARKS_KEY), JSON.stringify(dayMarks))
   } catch {
     // Цветовые отметки останутся в памяти до закрытия приложения
   }
-  if (syncSession && configured()) localStorage.setItem(PENDING_SYNC_KEY, '1')
+  if (syncSession && configured()) localStorage.setItem(scopedKey(PENDING_SYNC_KEY), '1')
   void pushTasks()
 }
 
@@ -707,8 +709,13 @@ syncSignup.addEventListener('click', async () => {
 syncLogout.addEventListener('click', () => {
   syncSession = null
   localStorage.removeItem(SESSION_KEY)
-  updateSyncUI('Вышли из аккаунта. Данные на этом устройстве сохранены.', false)
+  tasks = loadTasks()
+  dayMarks = loadDayMarks()
+  financeData = loadFinanceData()
+  render()
   renderProfileData()
+  window.dispatchEvent(new CustomEvent('mytasks:account-changed', { detail: { userId: null } }))
+  updateSyncUI('Вышли из аккаунта. Локальные данные сохранены отдельно.', false)
 })
 
 document.querySelector('#sidebar-profile')?.addEventListener('click', () => {
@@ -1012,7 +1019,7 @@ function paymentsForDay(dayStart) {
 }
 function loadTasks() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(scopedKey(STORAGE_KEY))
     const parsed = raw ? JSON.parse(raw) : []
     if (!Array.isArray(parsed)) return []
     return parsed
@@ -1042,11 +1049,11 @@ function loadTasks() {
 
 function saveTasks() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
+    localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(tasks))
   } catch {
     // Хранилище недоступно (например, приватный режим) — приложение продолжит работать без сохранения
   }
-  if (syncSession && configured()) localStorage.setItem(PENDING_SYNC_KEY, '1')
+  if (syncSession && configured()) localStorage.setItem(scopedKey(PENDING_SYNC_KEY), '1')
   void pushTasks()
 }
 
@@ -1249,6 +1256,10 @@ async function authenticate(mode) {
     }
     localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
     await pullTasks()
+    financeData = loadFinanceData()
+    render()
+    renderProfileData()
+    window.dispatchEvent(new CustomEvent('mytasks:account-changed', { detail: { userId: syncSession.user.id } }))
   } catch (error) {
     updateSyncUI(error.message || 'Ошибка подключения к Supabase.', false)
   }
@@ -1300,11 +1311,20 @@ async function pullTasks() {
     const response = await supabaseRequest(`/rest/v1/my_tasks_data?select=payload&user_id=eq.${encodeURIComponent(syncSession.user.id)}&limit=1`)
     const rows = await response.json()
     if (!response.ok) throw new Error(rows.message || 'Не удалось загрузить задачи')
-    if (localStorage.getItem(PENDING_SYNC_KEY) === '1') {
+    const payload = rows.length ? rows[0].payload : null
+    if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+      tasks = Array.isArray(payload.tasks) ? payload.tasks : []
+      dayMarks = normalizeDayMarks(payload.dayMarks || {})
+      localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(tasks))
+      localStorage.setItem(scopedKey(DAY_MARKS_KEY), JSON.stringify(dayMarks))
+      localStorage.removeItem(scopedKey(PENDING_SYNC_KEY))
+      render()
+    } else if (Array.isArray(payload)) {
+      tasks = payload
+      dayMarks = {}
+      localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(tasks))
+      localStorage.setItem(scopedKey(DAY_MARKS_KEY), JSON.stringify(dayMarks))
       await writeTasks()
-    } else if (rows.length && Array.isArray(rows[0].payload)) {
-      tasks = rows[0].payload
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
       render()
     } else {
       await writeTasks()
@@ -1319,20 +1339,20 @@ async function pullTasks() {
 }
 
 function saveDayMarksLocalOnly() {
-  try { localStorage.setItem(DAY_MARKS_KEY, JSON.stringify(dayMarks)) } catch {}
+  try { localStorage.setItem(scopedKey(DAY_MARKS_KEY), JSON.stringify(dayMarks)) } catch {}
 }
 
 async function writeTasks() {
   const response = await supabaseRequest('/rest/v1/my_tasks_data?on_conflict=user_id', {
     method: 'POST',
     headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ user_id: syncSession.user.id, payload: { tasks, dayMarks }, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ user_id: syncSession.user.id, payload: { version: 2, tasks, dayMarks }, updated_at: new Date().toISOString() }),
   })
   if (!response.ok) {
     const result = await response.json()
     throw new Error(result.message || 'Не удалось сохранить задачи в облако')
   }
-  localStorage.removeItem(PENDING_SYNC_KEY)
+  localStorage.removeItem(scopedKey(PENDING_SYNC_KEY))
 }
 
 async function pushTasks() {
