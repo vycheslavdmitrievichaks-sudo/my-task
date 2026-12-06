@@ -15,7 +15,8 @@ export function initAnalytics(root){
  <article class="summary-card"><span>Задачи выполнены</span><strong data-kpi="tasks">0%</strong><small data-kpi-sub="tasks">0 из 0</small></article>
  <article class="summary-card"><span>Тренировки</span><strong data-kpi="workouts">0</strong><small data-kpi-sub="workouts">За период</small></article>
  <article class="summary-card"><span>Дисциплина</span><strong data-kpi="days">0</strong><small>Активных дней</small></article>
- <article class="summary-card"><span>Питание</span><strong data-kpi="nutrition">—</strong><small data-kpi-sub="nutrition">Дней с записями</small></article>
+ <article class="summary-card"><span>Питание подряд</span><strong data-kpi="nutrition-streak">0</strong><small>Дней без пропусков</small></article>
+ <article class="summary-card"><span>Всего дней с записями</span><strong data-kpi="nutrition">0</strong><small>За выбранный период</small></article>
  </div>
  <div class="analytics-grid">
  <section class="panel-card analytics-panel"><div class="panel-heading"><div><p class="eyebrow">ДИНАМИКА</p><h3>Активность по дням</h3></div></div><div class="analytics-chart" data-chart></div></section>
@@ -51,8 +52,18 @@ export function initAnalytics(root){
   $('[data-kpi="workouts"]',root).textContent=workouts.length
   $('[data-kpi-sub="workouts"]',root).textContent=workouts.reduce((n,w)=>n+w.exercises.reduce((a,e)=>a+e.sets.length,0),0)+' подходов'
   $('[data-kpi="days"]',root).textContent=active.size
-  $('[data-kpi="nutrition"]',root).textContent=nutritionDays.length?nutritionDays.length+' дн.':'—'
-  $('[data-kpi-sub="nutrition"]',root).textContent='Дней с записями в дневнике'
+  const nutritionDates=nutritionDays.map(([date])=>date).sort();
+  let nutritionStreak=0;
+  if(nutritionDates.length){
+   const latest=new Date(nutritionDates[nutritionDates.length-1]+'T12:00:00');
+   const cursor=new Date(latest);
+   for(let i=nutritionDates.length-1;i>=0;i--){
+    if(dateKey(cursor)!==nutritionDates[i])break;
+    nutritionStreak++;cursor.setDate(cursor.getDate()-1);
+   }
+  }
+  $('[data-kpi="nutrition-streak"]',root).textContent=nutritionStreak;
+  $('[data-kpi="nutrition"]',root).textContent=nutritionDays.length;
   const days=[],cursor=new Date(start);cursor.setHours(12,0,0,0)
   const maxDays=Math.min(366,Math.max(1,Math.ceil((end-start)/86400000)+1))
   for(let i=0;i<maxDays;i++){const key=dateKey(cursor);const taskCount=tasks.filter(t=>t.done&&dateKey(t.due??t.createdAt)===key).length;const workoutCount=workouts.filter(w=>w.date===key).length;days.push({key,label:cursor.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}),value:taskCount+workoutCount});cursor.setDate(cursor.getDate()+1)}
