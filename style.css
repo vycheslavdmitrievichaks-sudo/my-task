@@ -2828,18 +2828,18 @@ body button, body input, body select, body textarea { font-family: inherit; }
 
 /* Preset colors for the sidebar and calendar day marks. */
 .sidebar[data-color-preset] { background: var(--sidebar-preset-bg, var(--surface)); }
-html[data-sidebar-color="graphite"] .sidebar { --sidebar-preset-bg: #252d3a; }
-html[data-sidebar-color="blue"] .sidebar { --sidebar-preset-bg: #1d3558; }
-html[data-sidebar-color="teal"] .sidebar { --sidebar-preset-bg: #174542; }
-html[data-sidebar-color="green"] .sidebar { --sidebar-preset-bg: #244333; }
-html[data-sidebar-color="violet"] .sidebar { --sidebar-preset-bg: #352b50; }
-html[data-sidebar-color="rose"] .sidebar { --sidebar-preset-bg: #512d3b; }
-html[data-theme="light"][data-sidebar-color="graphite"] .sidebar { --sidebar-preset-bg: #e2e8f0; }
-html[data-theme="light"][data-sidebar-color="blue"] .sidebar { --sidebar-preset-bg: #dbeafe; }
-html[data-theme="light"][data-sidebar-color="teal"] .sidebar { --sidebar-preset-bg: #ccfbf1; }
-html[data-theme="light"][data-sidebar-color="green"] .sidebar { --sidebar-preset-bg: #dcfce7; }
-html[data-theme="light"][data-sidebar-color="violet"] .sidebar { --sidebar-preset-bg: #ede9fe; }
-html[data-theme="light"][data-sidebar-color="rose"] .sidebar { --sidebar-preset-bg: #ffe4e6; }
+html[data-sidebar-color="graphite"] .sidebar { background: #252d3a; }
+html[data-sidebar-color="blue"] .sidebar { background: #1d3558; }
+html[data-sidebar-color="teal"] .sidebar { background: #174542; }
+html[data-sidebar-color="green"] .sidebar { background: #244333; }
+html[data-sidebar-color="violet"] .sidebar { background: #352b50; }
+html[data-sidebar-color="rose"] .sidebar { background: #512d3b; }
+html[data-theme="light"][data-sidebar-color="graphite"] .sidebar { background: #e2e8f0; }
+html[data-theme="light"][data-sidebar-color="blue"] .sidebar { background: #dbeafe; }
+html[data-theme="light"][data-sidebar-color="teal"] .sidebar { background: #ccfbf1; }
+html[data-theme="light"][data-sidebar-color="green"] .sidebar { background: #dcfce7; }
+html[data-theme="light"][data-sidebar-color="violet"] .sidebar { background: #ede9fe; }
+html[data-theme="light"][data-sidebar-color="rose"] .sidebar { background: #ffe4e6; }
 html[data-theme="light"][data-sidebar-color] .sidebar { color: #202735; }
 html[data-theme="light"][data-sidebar-color] .sidebar .profile-status { color: #536174; }
 html[data-theme="light"][data-sidebar-color] .sidebar-nav button.is-active { background: rgba(15, 23, 42, .09); }
