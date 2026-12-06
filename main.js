@@ -101,6 +101,8 @@ const homeDone = document.querySelector('#home-done')
 const homeActive = document.querySelector('#home-active')
 const homeUpcoming = document.querySelector('#home-upcoming')
 const homeEmpty = document.querySelector('#home-empty')
+const calendarLayout = document.querySelector('.calendar-layout')
+const calendarSide = document.querySelector('.calendar-side')
 const calendarGrid = document.querySelector('#cal-grid')
 const calendarWeekdays = document.querySelector('#cal-weekdays')
 const calendarWeekList = document.querySelector('#cal-week-list')
@@ -690,6 +692,8 @@ function renderDashboard() {
 }
 
 function renderCalendar() {
+  calendarLayout.classList.toggle('is-period-view', calView !== 'month')
+  calendarSide.hidden = calView !== 'month'
   renderCalendarHeader()
   renderCalendarSide()
   if (calView === 'month') {
@@ -777,6 +781,7 @@ function renderCalendarWeek() {
     head.addEventListener('click', () => {
       calSelected = dayStart
       calCursor = new Date(dayStart)
+      calView = 'day'
       renderCalendar()
     })
     col.append(head)
@@ -971,6 +976,10 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
   const dayTasks = tasksForDay(dayStart)
   if (dayTasks.length) {
     if (compact) {
+      const count = document.createElement('span')
+      count.className = 'cal-task-count'
+      count.textContent = `${dayTasks.length} ${dayTasks.length === 1 ? 'задача' : dayTasks.length < 5 ? 'задачи' : 'задач'}`
+      cell.append(count)
       const dots = document.createElement('span')
       dots.className = 'cal-dots'
       const byPriority = { high: 0, medium: 0, low: 0 }
@@ -987,6 +996,17 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
         }
       }
       cell.append(dots)
+      const categories = [...new Set(dayTasks.map((task) => task.category))]
+      const categoryIcons = { work: '💼', training: '🏋️', learning: '📚', finance: '₽', personal: '•', other: '·' }
+      const markers = document.createElement('span')
+      markers.className = 'cal-category-icons'
+      for (const category of categories) {
+        const marker = document.createElement('span')
+        marker.textContent = categoryIcons[category] || '·'
+        marker.setAttribute('aria-label', CATEGORY_BY_VALUE.get(category)?.label || 'Категория')
+        markers.append(marker)
+      }
+      cell.append(markers)
       if (dayTasks.length > 3) {
         const more = document.createElement('button')
         more.type = 'button'
