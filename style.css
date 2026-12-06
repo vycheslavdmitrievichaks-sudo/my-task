@@ -3905,3 +3905,123 @@ input[type="number"]::-webkit-outer-spin-button {
     flex-basis: 100px;
   }
 }
+
+
+/* Nutrition summary: calories on the left, compact macros on the right */
+.nutrition-progress-card {
+  display: grid;
+  grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+  padding: 22px 26px;
+}
+.nutrition-progress-card > .panel-heading {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+}
+.nutrition-progress-card .nutrition-calorie-progress {
+  display: contents;
+}
+.nutrition-progress-card .nutrition-ring {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: center;
+  width: 142px;
+  height: 142px;
+  flex-basis: 142px;
+  margin: 8px 0 0;
+}
+.nutrition-progress-card .nutrition-ring::before {
+  inset: 9px;
+}
+.nutrition-progress-card .nutrition-calorie-remaining {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: center;
+  text-align: center;
+  gap: 1px;
+  margin-top: 7px;
+}
+.nutrition-progress-card .nutrition-calorie-remaining strong {
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+.nutrition-progress-card .nutrition-calorie-remaining span,
+.nutrition-progress-card .nutrition-calorie-remaining small {
+  font-size: .68rem;
+}
+.nutrition-progress-card .nutrition-macro-progress {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  align-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 560px;
+  padding: 0;
+  border: 0;
+}
+.nutrition-progress-card .nutrition-macro-row > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: .8rem;
+}
+.nutrition-progress-card .nutrition-macro-row > div:first-child b {
+  font-size: .76rem;
+}
+.nutrition-progress-card .nutrition-progress-track {
+  height: 8px;
+}
+.nutrition-progress-card .nutrition-progress-note {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  margin-top: 14px;
+}
+@media (max-width: 700px) {
+  .nutrition-progress-card {
+    grid-template-columns: minmax(112px, 145px) minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 17px 15px;
+  }
+  .nutrition-progress-card .nutrition-ring {
+    width: 108px;
+    height: 108px;
+    flex-basis: 108px;
+  }
+  .nutrition-progress-card .nutrition-calorie-remaining strong {
+    font-size: 1.1rem;
+  }
+  .nutrition-progress-card .nutrition-macro-progress {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .nutrition-progress-card .nutrition-macro-row > div:first-child {
+    display: grid;
+    gap: 3px;
+  }
+}
+@media (max-width: 420px) {
+  .nutrition-progress-card {
+    grid-template-columns: 1fr;
+  }
+  .nutrition-progress-card > .panel-heading,
+  .nutrition-progress-card .nutrition-ring,
+  .nutrition-progress-card .nutrition-calorie-remaining,
+  .nutrition-progress-card .nutrition-macro-progress,
+  .nutrition-progress-card .nutrition-progress-note {
+    grid-column: 1;
+  }
+  .nutrition-progress-card .nutrition-ring { grid-row: 2; }
+  .nutrition-progress-card .nutrition-calorie-remaining { grid-row: 3; }
+  .nutrition-progress-card .nutrition-macro-progress {
+    grid-row: 4;
+    margin-top: 18px;
+  }
+  .nutrition-progress-card .nutrition-progress-note { grid-row: 5; }
+}
