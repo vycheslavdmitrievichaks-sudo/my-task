@@ -193,6 +193,88 @@ export function initNutrition() {
     }
   }
 
+  const renderMealPicker = (mealId, picker) => {
+    picker.innerHTML = ''
+    picker.className = 'nutrition-meal-picker'
+    const heading = document.createElement('div')
+    heading.className = 'nutrition-meal-picker-heading'
+    const title = document.createElement('strong')
+    title.textContent = 'Моя база продуктов и блюд'
+    const close = document.createElement('button')
+    close.type = 'button'
+    close.className = 'nutrition-picker-close'
+    close.textContent = '×'
+    close.setAttribute('aria-label', 'Закрыть список')
+    close.addEventListener('click', () => picker.remove())
+    heading.append(title, close)
+
+    const search = document.createElement('input')
+    search.type = 'search'
+    search.className = 'nutrition-picker-search'
+    search.placeholder = 'Найти продукт или блюдо в моей базе'
+    search.setAttribute('aria-label', 'Поиск по моей базе')
+
+    const list = document.createElement('div')
+    list.className = 'nutrition-picker-list'
+    const renderItems = () => {
+      list.innerHTML = ''
+      const query = search.value.trim().toLocaleLowerCase('ru')
+      const matches = foods.filter((food) => food.name.toLocaleLowerCase('ru').includes(query))
+      if (!matches.length) {
+        const empty = document.createElement('p')
+        empty.className = 'nutrition-empty'
+        empty.textContent = foods.length ? 'По этому запросу ничего не найдено.' : 'Моя база пока пуста. Сначала создай продукт или блюдо ниже в разделе «Моя база».'
+        list.append(empty)
+        return
+      }
+      for (const food of matches) {
+        const row = document.createElement('div')
+        row.className = 'nutrition-picker-item'
+        const info = document.createElement('div')
+        info.className = 'nutrition-picker-info'
+        const name = document.createElement('strong')
+        name.textContent = food.name
+        const meta = document.createElement('small')
+        meta.textContent = fmt(food.kcal) + ' ккал · Б ' + fmt(food.protein) + ' · Ж ' + fmt(food.fat) + ' · У ' + fmt(food.carbs) + ' на 100 г'
+        info.append(name, meta)
+        const controls = document.createElement('div')
+        controls.className = 'nutrition-picker-controls'
+        const grams = document.createElement('input')
+        grams.type = 'number'
+        grams.min = '1'
+        grams.max = '5000'
+        grams.step = '1'
+        grams.value = '100'
+        grams.setAttribute('aria-label', 'Вес ' + food.name + ' в граммах')
+        const unit = document.createElement('span')
+        unit.textContent = 'г'
+        const add = document.createElement('button')
+        add.type = 'button'
+        add.className = 'primary-action'
+        add.textContent = 'Добавить'
+        add.addEventListener('click', () => {
+          const weight = Number(grams.value)
+          if (!Number.isFinite(weight) || weight <= 0 || weight > 5000) {
+            grams.focus()
+            grams.setCustomValidity('Укажи вес от 1 до 5000 г')
+            grams.reportValidity()
+            return
+          }
+          grams.setCustomValidity('')
+          addEntry(food, weight, mealId)
+          picker.remove()
+        })
+        controls.append(grams, unit, add)
+        row.append(info, controls)
+        list.append(row)
+      }
+    }
+    search.addEventListener('input', renderItems)
+    picker.append(heading, search, list)
+    renderItems()
+    search.focus()
+  }
+
   const renderLibrary = () => {
     const library = $('#nutrition-library')
     library.innerHTML = ''
@@ -219,8 +301,7 @@ export function initNutrition() {
         $('#nutrition-food-protein').value = food.protein
         $('#nutrition-food-fat').value = food.fat
         $('#nutrition-food-carbs').value = food.carbs
-        $('#nutrition-food-grams').value = 100
-        $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'center' })
+                $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'center' })
       })
       info.append(name, meta)
       row.append(info, add)
@@ -284,13 +365,15 @@ export function initNutrition() {
     selectedDate = new Date(dateInput.value + 'T12:00:00')
     renderDay()
   })
-  $('#nutrition-open-add').addEventListener('click', () => $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'start' }))
-
   document.querySelectorAll('[data-add-meal]').forEach((button) => {
     button.addEventListener('click', () => {
-      $('#nutrition-food-meal').value = button.dataset.addMeal
-      $('#nutrition-food-name').focus()
-      $('#nutrition-add-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const mealCard = button.closest('.nutrition-meal')
+      const existing = mealCard.querySelector('.nutrition-meal-picker')
+      document.querySelectorAll('.nutrition-meal-picker').forEach((picker) => picker.remove())
+      if (existing) return
+      const picker = document.createElement('div')
+      button.insertAdjacentElement('afterend', picker)
+      renderMealPicker(button.dataset.addMeal, picker)
     })
   })
 
@@ -304,21 +387,14 @@ export function initNutrition() {
       fat: numberValue('#nutrition-food-fat'),
       carbs: numberValue('#nutrition-food-carbs'),
     }
-    const grams = numberValue('#nutrition-food-grams')
-    const meal = $('#nutrition-food-meal').value
-    if (!food.name || grams <= 0) return
-    if ($('#nutrition-save-food').checked) {
-      const existing = foods.find((item) => item.name.toLowerCase() === food.name.toLowerCase())
-      if (existing) Object.assign(existing, food, { id: existing.id })
-      else foods.unshift(food)
-    }
-    addEntry(food, grams, meal)
-    foodForm.reset()
-    $('#nutrition-food-grams').value = 100
-    $('#nutrition-food-meal').value = 'breakfast'
-    $('#nutrition-save-food').checked = true
-    $('#nutrition-food-feedback').textContent = 'Добавлено в дневник.'
+    if (!food.name) return
+    const existing = foods.find((item) => item.name.toLocaleLowerCase('ru') === food.name.toLocaleLowerCase('ru'))
+    if (existing) Object.assign(existing, food, { id: existing.id })
+    else foods.unshift(food)
+    save()
     renderLibrary()
+    foodForm.reset()
+    $('#nutrition-food-feedback').textContent = 'Продукт сохранён в моей базе. Теперь его можно добавить в нужный приём пищи.'
   })
 
   $('#nutrition-search-button').addEventListener('click', async () => {
@@ -394,8 +470,7 @@ export function initNutrition() {
           $('#nutrition-food-fat').value = round(macros.fat)
           $('#nutrition-food-carbs').value = round(macros.carbs)
           $('#nutrition-food-grams').value = 100
-          $('#nutrition-save-food').checked = true
-          $('#nutrition-food-name').focus()
+                    $('#nutrition-food-name').focus()
         })
         results.append(item)
       }
