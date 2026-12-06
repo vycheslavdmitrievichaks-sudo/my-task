@@ -265,6 +265,11 @@
             <button type="button" data-cal-view="day">День</button>
           </div>
         </div>
+        <div class="cal-day-color-controls" aria-label="Цветовая отметка выбранного дня">
+          <label for="cal-day-color"><span>Цвет дня</span><strong id="cal-day-color-date">—</strong></label>
+          <input type="color" id="cal-day-color" value="#22c55e" aria-label="Выбрать цвет дня" />
+          <button type="button" id="cal-day-color-clear" class="cal-day-color-clear" disabled>Убрать цвет</button>
+        </div>
         <div class="calendar-layout">
           <article class="panel-card calendar-main">
             <div class="cal-weekdays" id="cal-weekdays"></div>
