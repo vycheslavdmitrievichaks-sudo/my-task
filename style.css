@@ -2824,3 +2824,38 @@ body button, body input, body select, body textarea { font-family: inherit; }
   .cal-day-color-controls label { flex-direction: column; gap: 2px; }
   .cal-day-color-clear { padding-inline: 8px; }
 }
+
+
+/* Preset colors for the sidebar and calendar day marks. */
+.sidebar[data-color-preset] { background: var(--sidebar-preset-bg, var(--surface)); }
+html[data-sidebar-color="graphite"] .sidebar { --sidebar-preset-bg: #252d3a; }
+html[data-sidebar-color="blue"] .sidebar { --sidebar-preset-bg: #1d3558; }
+html[data-sidebar-color="teal"] .sidebar { --sidebar-preset-bg: #174542; }
+html[data-sidebar-color="green"] .sidebar { --sidebar-preset-bg: #244333; }
+html[data-sidebar-color="violet"] .sidebar { --sidebar-preset-bg: #352b50; }
+html[data-sidebar-color="rose"] .sidebar { --sidebar-preset-bg: #512d3b; }
+html[data-theme="light"][data-sidebar-color="graphite"] .sidebar { --sidebar-preset-bg: #e2e8f0; }
+html[data-theme="light"][data-sidebar-color="blue"] .sidebar { --sidebar-preset-bg: #dbeafe; }
+html[data-theme="light"][data-sidebar-color="teal"] .sidebar { --sidebar-preset-bg: #ccfbf1; }
+html[data-theme="light"][data-sidebar-color="green"] .sidebar { --sidebar-preset-bg: #dcfce7; }
+html[data-theme="light"][data-sidebar-color="violet"] .sidebar { --sidebar-preset-bg: #ede9fe; }
+html[data-theme="light"][data-sidebar-color="rose"] .sidebar { --sidebar-preset-bg: #ffe4e6; }
+html[data-theme="light"][data-sidebar-color] .sidebar { color: #202735; }
+html[data-theme="light"][data-sidebar-color] .sidebar .profile-status { color: #536174; }
+html[data-theme="light"][data-sidebar-color] .sidebar-nav button.is-active { background: rgba(15, 23, 42, .09); }
+
+.preset-color-options { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.preset-color-button { display: grid; place-items: center; width: 36px; height: 36px; padding: 4px; background: transparent; border: 1px solid var(--border); border-radius: 50%; cursor: pointer; }
+.preset-color-button span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--preset-color); }
+.preset-color-button.is-selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.preset-color-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cal-day-color-controls { flex-wrap: wrap; }
+.cal-day-color-heading { display: flex; flex: 1 1 130px; flex-direction: column; gap: 2px; color: var(--text-muted); font-size: .84rem; }
+.cal-day-color-heading strong { color: var(--text); font-weight: 600; }
+.calendar-color-options { gap: 7px; }
+.calendar-color-options .preset-color-button { width: 30px; height: 30px; }
+@media (max-width: 520px) {
+  .cal-day-color-controls { align-items: center; }
+  .calendar-color-options { flex: 1 1 100%; order: 3; }
+  .cal-day-color-clear { margin-left: auto; }
+}
