@@ -2566,3 +2566,102 @@ html[data-theme="light"] {
     transform: translateY(-2px);
   }
 }
+
+
+/* Soft, theme-aware color atmosphere across every section. */
+:root {
+  --page-tint-blue: rgba(59, 130, 246, .075);
+  --page-tint-teal: rgba(20, 184, 166, .065);
+  --page-tint-violet: rgba(139, 92, 246, .065);
+  --page-tint-amber: rgba(245, 158, 11, .055);
+  --page-card-tint: rgba(255, 255, 255, .018);
+  --page-card-edge: rgba(148, 163, 184, .15);
+}
+
+html[data-theme="light"] {
+  --page-tint-blue: rgba(59, 130, 246, .055);
+  --page-tint-teal: rgba(13, 148, 136, .045);
+  --page-tint-violet: rgba(124, 58, 237, .045);
+  --page-tint-amber: rgba(217, 119, 6, .045);
+  --page-card-tint: rgba(255, 255, 255, .56);
+  --page-card-edge: rgba(100, 116, 139, .16);
+}
+
+.page-section:not(.home-page) {
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+  padding: 1px 2px 24px;
+  background-repeat: no-repeat;
+  background-size: 100% 460px;
+}
+
+.page-section:not(.home-page)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px -14px 0;
+  pointer-events: none;
+  border-radius: 22px;
+  opacity: .95;
+}
+
+section[data-page-content="tasks"]::before {
+  background: radial-gradient(ellipse at 12% 0%, var(--page-tint-blue), transparent 68%);
+}
+section[data-page-content="calendar"]::before {
+  background: radial-gradient(ellipse at 88% 0%, var(--page-tint-teal), transparent 66%);
+}
+section[data-page-content="finance"]::before {
+  background: radial-gradient(ellipse at 18% 0%, var(--page-tint-green, var(--page-tint-teal)), transparent 68%);
+}
+section[data-page-content="habits"]::before,
+section[data-page-content="goals"]::before {
+  background: radial-gradient(ellipse at 82% 0%, var(--page-tint-violet), transparent 68%);
+}
+section[data-page-content="profile"]::before {
+  background: radial-gradient(ellipse at 14% 0%, var(--page-tint-violet), transparent 62%);
+}
+section[data-page-content="settings"]::before {
+  background: radial-gradient(ellipse at 86% 0%, var(--page-tint-blue), transparent 64%);
+}
+
+.page-section:not(.home-page) .panel-card,
+.page-section:not(.home-page) .summary-card,
+.page-section:not(.home-page) .settings-card {
+  background-color: var(--surface);
+  background-image: linear-gradient(135deg, var(--page-card-tint), transparent 72%);
+  border-color: var(--page-card-edge);
+}
+
+.page-section:not(.home-page) .page-heading .eyebrow {
+  color: var(--accent);
+}
+
+section[data-page-content="calendar"] .calendar-main,
+section[data-page-content="calendar"] .calendar-side .panel-card {
+  border-top: 2px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+}
+
+section[data-page-content="finance"] .finance-card {
+  border-top: 2px solid color-mix(in srgb, var(--success) 48%, var(--border));
+}
+
+section[data-page-content="profile"] .profile-details-form,
+section[data-page-content="profile"] .profile-account-card {
+  border-top: 2px solid color-mix(in srgb, var(--accent) 36%, var(--border));
+}
+
+section[data-page-content="settings"] .settings-card {
+  border-left: 2px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+section[data-page-content="tasks"] .task-item {
+  background-image: linear-gradient(110deg, var(--page-card-tint), transparent 65%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-section:not(.home-page) .panel-card {
+    transition: border-color .2s ease, background-color .2s ease;
+  }
+}
