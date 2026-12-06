@@ -2186,3 +2186,8 @@ body {
     margin: 8px 0 0;
   }
 }
+
+.cat-training.badge {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.16);
+}
