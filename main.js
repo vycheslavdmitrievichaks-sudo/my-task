@@ -86,9 +86,18 @@ const menuBtn = document.querySelector('#menu-btn')
 const profileName = document.querySelector('#profile-name')
 const profileStatus = document.querySelector('#profile-status')
 const profileAvatar = document.querySelector('#profile-avatar')
-const profileNameForm = document.querySelector('#profile-name-form')
-const profileNameInput = document.querySelector('#profile-name-input')
-const profileNameFeedback = document.querySelector('#profile-name-feedback')
+const profileFirstName = document.querySelector('#profile-first-name')
+const profileLastName = document.querySelector('#profile-last-name')
+const profileBirthDate = document.querySelector('#profile-birth-date')
+const profileHeight = document.querySelector('#profile-height')
+const profileWeight = document.querySelector('#profile-weight')
+const profileDetailsForm = document.querySelector('#profile-details-form')
+const profileFeedback = document.querySelector('#profile-feedback')
+const profileAccountEmail = document.querySelector('#profile-account-email')
+const profilePasswordForm = document.querySelector('#profile-password-form')
+const profileNewPassword = document.querySelector('#profile-new-password')
+const profileConfirmPassword = document.querySelector('#profile-confirm-password')
+const profilePasswordFeedback = document.querySelector('#profile-password-feedback')
 const fabAdd = document.querySelector('#fab-add')
 const backdrop = document.querySelector('#sheet-backdrop')
 const addSheet = document.querySelector('#add-sheet')
@@ -315,6 +324,12 @@ syncLogout.addEventListener('click', () => {
   syncSession = null
   localStorage.removeItem(SESSION_KEY)
   updateSyncUI('Вышли из аккаунта. Данные на этом устройстве сохранены.', false)
+  renderProfileData()
+})
+
+document.querySelector('#sidebar-profile')?.addEventListener('click', () => {
+  renderProfileData()
+  setPage('profile')
 })
 
 sidebarNav.addEventListener('click', (event) => {
@@ -515,6 +530,8 @@ function updateSyncUI(message, connected = Boolean(syncSession)) {
   syncForm.querySelector('button[type="submit"]').hidden = Boolean(syncSession)
   syncSignup.hidden = Boolean(syncSession)
   updateProfileUI(message, connected)
+  if (profileAccountEmail) profileAccountEmail.value = syncSession?.user?.email || ''
+  if (profilePasswordForm) profilePasswordForm.hidden = !syncSession
 }
 
 function profileNameStorageKey() {
@@ -535,43 +552,90 @@ function getAccountDisplayName() {
 
 function updateProfileUI(message, connected = Boolean(syncSession)) {
   const email = syncSession?.user?.email || ''
+  profileAccountEmail.value = email
   const displayName = getAccountDisplayName() || email || 'Пользователь'
   profileName.textContent = displayName
   profileAvatar.textContent = displayName.slice(0, 1).toUpperCase()
-  if (document.activeElement !== profileNameInput) {
-    profileNameInput.value = getAccountDisplayName()
-  }
+
   profileStatus.textContent = connected
     ? 'Синхронизация включена'
     : message || 'Локальный режим'
 }
 
-profileNameForm.addEventListener('submit', async (event) => {
-  event.preventDefault()
-  const displayName = profileNameInput.value.trim()
-  if (!displayName) {
-    profileNameFeedback.textContent = 'Введи имя, чтобы сохранить его.'
-    profileNameInput.focus()
-    return
-  }
+function profileDataStorageKey() {
+  return syncSession?.user?.id ? `my-tasks-profile-data:${syncSession.user.id}` : 'my-tasks-profile-data:local'
+}
 
-  profileNameFeedback.textContent = 'Сохраняем…'
+function readProfileData() {
+  const cloudData = syncSession?.user?.user_metadata?.profile_data
+  if (cloudData && typeof cloudData === 'object') return cloudData
+  try { return JSON.parse(localStorage.getItem(profileDataStorageKey()) || '{}') } catch { return {} }
+}
+
+function renderProfileData() {
+  const data = readProfileData()
+  profileFirstName.value = data.firstName || ''
+  profileLastName.value = data.lastName || ''
+  profileBirthDate.value = data.birthDate || ''
+  profileHeight.value = data.height ?? ''
+  profileWeight.value = data.weight ?? ''
+  profilePasswordForm.hidden = !syncSession
+  profileAccountEmail.value = syncSession?.user?.email || ''
+}
+
+profileDetailsForm.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const data = {
+    firstName: profileFirstName.value.trim(),
+    lastName: profileLastName.value.trim(),
+    birthDate: profileBirthDate.value,
+    height: profileHeight.value ? Number(profileHeight.value) : '',
+    weight: profileWeight.value ? Number(profileWeight.value) : '',
+  }
+  profileFeedback.textContent = 'Сохраняем…'
   try {
     if (syncSession && configured()) {
-      const response = await supabaseRequest('/auth/v1/user', {
-        method: 'PUT',
-        body: JSON.stringify({ data: { ...(syncSession.user?.user_metadata || {}), display_name: displayName } }),
-      })
+      const metadata = { ...(syncSession.user?.user_metadata || {}), profile_data: data }
+      const response = await supabaseRequest('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ data: metadata }) })
       const result = await response.json()
-      if (!response.ok) throw new Error(result.msg || result.message || 'Не удалось сохранить имя')
+      if (!response.ok) throw new Error(result.msg || result.message || 'Не удалось сохранить данные')
       syncSession.user = result
       localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
     }
-    localStorage.setItem(profileNameStorageKey(), displayName)
-    updateProfileUI(syncStatus.textContent)
-    profileNameFeedback.textContent = 'Имя сохранено.'
+    localStorage.setItem(profileDataStorageKey(), JSON.stringify(data))
+    const displayName = [data.firstName, data.lastName].filter(Boolean).join(' ')
+    if (displayName) {
+      profileName.textContent = displayName
+      profileAvatar.textContent = displayName.slice(0, 1).toUpperCase()
+    }
+    profileFeedback.textContent = 'Данные сохранены.'
   } catch (error) {
-    profileNameFeedback.textContent = error.message || 'Не удалось сохранить имя.'
+    profileFeedback.textContent = error.message || 'Не удалось сохранить данные.'
+  }
+})
+
+profilePasswordForm.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const password = profileNewPassword.value
+  if (password.length < 6) {
+    profilePasswordFeedback.textContent = 'Пароль должен содержать не менее 6 символов.'
+    return
+  }
+  if (password !== profileConfirmPassword.value) {
+    profilePasswordFeedback.textContent = 'Пароли не совпадают.'
+    return
+  }
+  profilePasswordFeedback.textContent = 'Обновляем пароль…'
+  try {
+    const response = await supabaseRequest('/auth/v1/user', { method: 'PUT', body: JSON.stringify({ password }) })
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.msg || result.message || 'Не удалось изменить пароль')
+    syncSession.user = result
+    localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
+    profilePasswordForm.reset()
+    profilePasswordFeedback.textContent = 'Пароль успешно изменён.'
+  } catch (error) {
+    profilePasswordFeedback.textContent = error.message || 'Не удалось изменить пароль.'
   }
 })
 
