@@ -1,5 +1,5 @@
 const KEY='my-tasks-training-v1';
-const $=(r,s)=>r.querySelector(s);
+const $=(s,r)=>r.querySelector(s);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 export function initTrainingAnalytics(root){
  if(root.dataset.trainingAnalyticsReady==='1')return;root.dataset.trainingAnalyticsReady='1';
