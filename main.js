@@ -881,6 +881,7 @@ function saveFinanceData() {
   localStorage.setItem(financeStorageKey(), JSON.stringify(financeData))
   renderFinance()
   renderCalendar()
+  window.dispatchEvent(new CustomEvent('mytasks:finance-changed'))
 }
 function financeDateInput(date = new Date()) {
   const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,'0'), d = String(date.getDate()).padStart(2,'0')
@@ -1061,6 +1062,7 @@ function saveTasks() {
   }
   if (syncSession && configured()) localStorage.setItem(scopedKey(PENDING_SYNC_KEY), '1')
   void pushTasks()
+  window.dispatchEvent(new CustomEvent('mytasks:tasks-changed'))
 }
 
 window.addEventListener('mytasks:training-saved', (event) => {
