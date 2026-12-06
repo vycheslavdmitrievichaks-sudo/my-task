@@ -1,4 +1,8 @@
 const STORAGE_KEY = 'my-tasks-training-v1'
+const accountId = () => {
+  try { const s=JSON.parse(localStorage.getItem('my-tasks-session')||'null'); return s?.user?.id ? ':'+s.user.id : ':local' } catch { return ':local' }
+}
+const storageKey = () => STORAGE_KEY + accountId()
 const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье']
 const $ = (root, selector) => root.querySelector(selector)
 const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2)
@@ -12,8 +16,8 @@ const timeNow = () => {
 }
 function load() {
   try {
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')
-    return { plans:Array.isArray(data.plans)?data.plans:[], workouts:Array.isArray(data.workouts)?data.workouts:[] }
+    const data = JSON.parse(localStorage.getItem(storageKey()) || '{}')
+    return { plans:Array.isArray(data.plans)?data.plans:[], workouts:Array.isArray(data.workouts)?data.workouts:[], measurements:Array.isArray(data.measurements)?data.measurements:[] }
   } catch { return {plans:[],workouts:[]} }
 }
 export function initTraining(root) {
@@ -58,7 +62,14 @@ export function initTraining(root) {
       </form>
     </dialog>
   `
-  const persist = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  const persist = () => {
+    // Keep analytics-owned measurements when the workout editor saves its state.
+    let latest = {}
+    try { latest = JSON.parse(localStorage.getItem(storageKey()) || '{}') || {} } catch {}
+    state.measurements = Array.isArray(latest.measurements) ? latest.measurements : (state.measurements || [])
+    localStorage.setItem(storageKey(), JSON.stringify(state))
+    window.dispatchEvent(new CustomEvent('mytasks:training-data-changed'))
+  }
   const list = name => $(root,`[data-list="${name}"]`)
   const planDialog = $(root,'[data-dialog="plan"]')
   const sessionDialog = $(root,'[data-dialog="session"]')
