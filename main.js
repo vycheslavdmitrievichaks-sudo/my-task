@@ -75,6 +75,7 @@ const input = document.querySelector('#task-input')
 const descriptionInput = document.querySelector('#task-description')
 const dueInput = document.querySelector('#task-due')
 const categorySelect = document.querySelector('#task-category')
+const categoryTypeSelect = document.querySelector('#task-category-type')
 const prioritySelect = document.querySelector('#task-priority')
 const list = document.querySelector('#task-list')
 const emptyState = document.querySelector('#empty-state')
@@ -414,8 +415,20 @@ function createTaskId() {
 }
 
 function moveFormToSheet() {
+  const taskToolbar = document.querySelector('.toolbar')
   if (!addSheetBody.contains(form)) addSheetBody.append(form)
+  if (taskToolbar && !addSheetBody.contains(taskToolbar)) addSheetBody.append(taskToolbar)
+  if (!addSheetBody.contains(list)) addSheetBody.append(list)
+  if (!addSheetBody.contains(emptyState)) addSheetBody.append(emptyState)
+  if (!addSheetBody.contains(footerSlot)) addSheetBody.append(footerSlot)
   formSlotTop.hidden = true
+}
+
+function openTaskManager() {
+  moveFormToSheet()
+  dueInput.value = toDatetimeLocalValue(calSelected + 9 * 60 * 60 * 1000)
+  render()
+  openSheet(addSheet)
 }
 
 function openSheet(sheet) {
@@ -487,8 +500,7 @@ window.addEventListener('resize', () => {
 })
 
 document.querySelector('#cal-add')?.addEventListener('click', () => {
-  moveFormToSheet()
-  openSheet(addSheet)
+  openTaskManager()
 })
 
 syncForm.addEventListener('submit', async (event) => {
@@ -563,17 +575,18 @@ form.addEventListener('submit', (event) => {
     createdAt: Date.now(),
     due: dueInput.value ? new Date(dueInput.value).getTime() : null,
     priority: prioritySelect.value,
-    category: DEFAULT_CATEGORY,
+    category: categoryTypeSelect.value,
     icon: categorySelect.value,
   })
   input.value = ''
   descriptionInput.value = ''
-  dueInput.value = ''
+  dueInput.value = toDatetimeLocalValue(calSelected + 9 * 60 * 60 * 1000)
   categorySelect.value = DEFAULT_EVENT_EMOJI
+  categoryTypeSelect.value = DEFAULT_CATEGORY
   prioritySelect.value = DEFAULT_PRIORITY
   saveTasks()
   render()
-  closeSheets()
+  input.focus()
 })
 
 list.addEventListener('click', (event) => {
@@ -1285,7 +1298,7 @@ function buildDayTaskCard(task) {
   edit.textContent = '✎'
   edit.addEventListener('click', () => {
     editingId = task.id
-    setPage('tasks')
+    openTaskManager()
   })
 
   const del = document.createElement('button')
@@ -1638,9 +1651,14 @@ function renderEditing(item, body, task) {
   row.className = 'task-edit-row'
 
   const priorityEdit = buildSelect(PRIORITIES, task.priority, 'task-edit-priority')
+  const categoryTypeEdit = buildSelect(CATEGORIES, task.category || DEFAULT_CATEGORY, 'task-edit-category-type')
   const categoryEdit = buildSelect(EVENT_EMOJIS.map((emoji) => ({ value: emoji, label: emoji })), task.icon || categoryIconFallback(task.category), 'task-edit-category')
 
-  row.append(wrapWithLabel(priorityEdit, 'Приоритет'), wrapWithLabel(categoryEdit, 'Значок'))
+  row.append(
+    wrapWithLabel(priorityEdit, 'Приоритет'),
+    wrapWithLabel(categoryTypeEdit, 'Категория'),
+    wrapWithLabel(categoryEdit, 'Значок'),
+  )
 
   const actions = document.createElement('div')
   actions.className = 'task-actions'
@@ -1882,6 +1900,7 @@ function finishEditing(id) {
   const dueEl = scope?.querySelector('.task-edit-due')
   const priorityEl = scope?.querySelector('.task-edit-priority')
   const categoryEl = scope?.querySelector('.task-edit-category')
+  const categoryTypeEl = scope?.querySelector('.task-edit-category-type')
 
   const text = inputEl ? inputEl.value.trim() : ''
   const task = tasks.find((t) => t.id === id)
@@ -1890,6 +1909,7 @@ function finishEditing(id) {
     task.description = descriptionEl ? descriptionEl.value.trim() : (task.description || '')
     task.due = dueEl && dueEl.value ? new Date(dueEl.value).getTime() : null
     if (priorityEl) task.priority = priorityEl.value
+    if (categoryTypeEl) task.category = categoryTypeEl.value
     if (categoryEl) task.icon = categoryEl.value
   }
   editingId = null
@@ -1906,6 +1926,16 @@ prioritySelect.append(
   }),
 )
 prioritySelect.value = DEFAULT_PRIORITY
+
+categoryTypeSelect.append(
+  ...CATEGORIES.map((category) => {
+    const option = document.createElement('option')
+    option.value = category.value
+    option.textContent = category.label
+    return option
+  }),
+)
+categoryTypeSelect.value = DEFAULT_CATEGORY
 
 categorySelect.append(
   ...EVENT_EMOJIS.map((emoji) => {
