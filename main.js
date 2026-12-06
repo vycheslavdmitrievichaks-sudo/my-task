@@ -108,6 +108,11 @@ const fabAdd = document.querySelector('#fab-add')
 const backdrop = document.querySelector('#sheet-backdrop')
 const addSheet = document.querySelector('#add-sheet')
 const addSheetBody = document.querySelector('#add-sheet-body')
+const eventSheet = document.querySelector('#event-sheet')
+const eventSheetTitle = document.querySelector('#event-sheet-title')
+const eventSheetBody = document.querySelector('#event-sheet-body')
+let calendarPopoverTimer = null
+let activeCalendarPopover = null
 const footerSlot = document.querySelector('#footer-slot')
 const syncStatus = document.querySelector('#sync-status')
 const syncIndicator = document.querySelector('#sync-indicator')
@@ -134,8 +139,6 @@ const calendarStatTotal = document.querySelector('#cal-stat-total')
 const calendarStatActive = document.querySelector('#cal-stat-active')
 const calendarStatDone = document.querySelector('#cal-stat-done')
 const calendarStatOverdue = document.querySelector('#cal-stat-overdue')
-const calendarDayTasks = document.querySelector('#cal-day-tasks')
-const calendarDayEmpty = document.querySelector('#cal-day-empty')
 const calendarUpcoming = document.querySelector('#cal-upcoming')
 const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
 const calendarColorOptions = document.querySelector('#calendar-color-options')
@@ -431,6 +434,75 @@ function openTaskManager() {
   openSheet(addSheet)
 }
 
+function openEventDetails(taskId) {
+  const task = tasks.find((item) => item.id === taskId)
+  if (!task) return
+  const priority = PRIORITY_BY_VALUE.get(task.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
+  const category = CATEGORY_BY_VALUE.get(task.category) ?? CATEGORY_BY_VALUE.get(DEFAULT_CATEGORY)
+  eventSheetTitle.textContent = task.text
+  eventSheetBody.innerHTML = ''
+
+  const meta = document.createElement('div')
+  meta.className = 'event-detail-meta'
+  const date = document.createElement('span')
+  date.textContent = task.due !== null ? formatDateTime(task.due) : 'Без срока'
+  const categoryLabel = document.createElement('span')
+  categoryLabel.textContent = task.icon || categoryIconFallback(task.category)
+  categoryLabel.title = category.label
+  const priorityLabel = document.createElement('span')
+  priorityLabel.className = `badge prio ${priority.className}`
+  priorityLabel.textContent = priority.label
+  meta.append(date, categoryLabel, priorityLabel)
+  eventSheetBody.append(meta)
+
+  if (task.description) {
+    const description = document.createElement('p')
+    description.className = 'event-detail-description'
+    description.textContent = task.description
+    eventSheetBody.append(description)
+  }
+  const status = document.createElement('p')
+  status.className = 'event-detail-status'
+  status.textContent = task.done ? 'Выполнено' : isOverdue(task) ? 'Просрочено' : 'Активно'
+  eventSheetBody.append(status)
+
+  const actions = document.createElement('div')
+  actions.className = 'event-detail-actions'
+  const done = document.createElement('button')
+  done.type = 'button'
+  done.className = 'btn-add'
+  done.textContent = task.done ? 'Вернуть в активные' : 'Отметить выполненным'
+  done.addEventListener('click', () => {
+    task.done = !task.done
+    saveTasks()
+    render()
+    closeSheets()
+  })
+  const edit = document.createElement('button')
+  edit.type = 'button'
+  edit.className = 'btn-secondary'
+  edit.textContent = 'Редактировать'
+  edit.addEventListener('click', () => {
+    editingId = task.id
+    reminderEditingId = null
+    openTaskManager()
+  })
+  const remove = document.createElement('button')
+  remove.type = 'button'
+  remove.className = 'btn-danger'
+  remove.textContent = 'Удалить'
+  remove.addEventListener('click', () => {
+    if (!window.confirm('Удалить это событие?')) return
+    tasks = tasks.filter((item) => item.id !== task.id)
+    saveTasks()
+    render()
+    closeSheets()
+  })
+  actions.append(done, edit, remove)
+  eventSheetBody.append(actions)
+  openSheet(eventSheet)
+}
+
 function openSheet(sheet) {
   closeSheets()
   sheet.hidden = false
@@ -449,9 +521,75 @@ function openSheet(sheet) {
 function closeSheets() {
   addSheet.classList.remove('is-open')
   addSheet.hidden = true
+  eventSheet.classList.remove('is-open')
+  eventSheet.hidden = true
   backdrop.classList.remove('is-open')
   backdrop.hidden = true
 }
+
+function closeCalendarPopover() {
+  if (calendarPopoverTimer !== null) {
+    window.clearTimeout(calendarPopoverTimer)
+    calendarPopoverTimer = null
+  }
+  activeCalendarPopover?.remove()
+  activeCalendarPopover = null
+}
+
+function scheduleCalendarPopoverClose() {
+  if (calendarPopoverTimer !== null) window.clearTimeout(calendarPopoverTimer)
+  calendarPopoverTimer = window.setTimeout(closeCalendarPopover, 180)
+}
+
+function attachCalendarPopover(anchor, dayStart, dayTasks) {
+  if (!dayTasks.length || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+  anchor.addEventListener('pointerenter', () => {
+    closeCalendarPopover()
+    const popover = document.createElement('div')
+    popover.className = 'cal-day-popover'
+    popover.setAttribute('role', 'dialog')
+    const heading = document.createElement('strong')
+    heading.textContent = new Date(dayStart).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+    popover.append(heading)
+    const list = document.createElement('div')
+    list.className = 'cal-day-popover-list'
+    for (const task of dayTasks.slice().sort((a, b) => (a.due ?? 0) - (b.due ?? 0))) {
+      const item = document.createElement('button')
+      item.type = 'button'
+      item.className = 'cal-day-popover-item'
+      const time = task.due !== null
+        ? new Date(task.due).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+        : '—'
+      item.textContent = `${time} · ${task.text}`
+      item.addEventListener('click', () => {
+        closeCalendarPopover()
+        openEventDetails(task.id)
+      })
+      list.append(item)
+    }
+    popover.append(list)
+    const rect = anchor.getBoundingClientRect()
+    const width = Math.min(280, window.innerWidth - 24)
+    popover.style.width = `${width}px`
+    popover.style.left = `${Math.max(12, Math.min(rect.left, window.innerWidth - width - 12))}px`
+    popover.style.top = `${Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - 230))}px`
+    document.body.append(popover)
+    activeCalendarPopover = popover
+    popover.addEventListener('pointerenter', () => {
+      if (calendarPopoverTimer !== null) window.clearTimeout(calendarPopoverTimer)
+      calendarPopoverTimer = null
+    })
+    popover.addEventListener('pointerleave', scheduleCalendarPopoverClose)
+  })
+  anchor.addEventListener('pointerleave', scheduleCalendarPopoverClose)
+}
+
+document.querySelectorAll('.sheet-close').forEach((button) => {
+  button.addEventListener('click', closeSheets)
+})
+backdrop.addEventListener('click', closeSheets)
+window.addEventListener('scroll', closeCalendarPopover, true)
+window.addEventListener('resize', closeCalendarPopover)
 
 function setSidebar(open) {
   const wasOpen = sidebar.classList.contains('is-open')
@@ -1090,6 +1228,7 @@ function renderDashboard() {
 }
 
 function renderCalendar() {
+  closeCalendarPopover()
   renderDayColorControls()
   calendarColorOptions.closest('.cal-day-color-controls').hidden = !calDaySelectionMade
   calendarLayout.classList.toggle('is-period-view', calView !== 'month')
@@ -1187,6 +1326,7 @@ function renderCalendarWeek() {
       calView = 'day'
       renderCalendar()
     })
+    attachCalendarPopover(head, dayStart, dayTasks)
     col.append(head)
 
     const body = document.createElement('div')
@@ -1347,11 +1487,11 @@ function buildTaskChip(task, { detailed = false } = {}) {
     prio.textContent = priority.label
     chip.append(cat, prio)
   }
-  chip.addEventListener('click', () => toggleTaskDone(task))
+  chip.addEventListener('click', () => openEventDetails(task.id))
   chip.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      toggleTaskDone(task)
+      openEventDetails(task.id)
     }
   })
   return chip
@@ -1447,6 +1587,7 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
     calCursor = new Date(dayStart)
     renderCalendar()
   })
+  attachCalendarPopover(cell, dayStart, dayTasks)
   grid.append(cell)
 }
 
@@ -1460,13 +1601,6 @@ function renderCalendarSide() {
   calendarStatActive.textContent = String(dayTasks.filter((t) => !t.done).length)
   calendarStatDone.textContent = String(dayTasks.filter((t) => t.done).length)
   calendarStatOverdue.textContent = String(overdue)
-
-  calendarDayTasks.innerHTML = ''
-  for (const task of dayTasks.sort((a, b) => (a.due ?? 0) - (b.due ?? 0))) {
-    calendarDayTasks.append(buildTaskChip(task, { detailed: true }))
-  }
-  calendarDayTasks.hidden = dayTasks.length === 0
-  calendarDayEmpty.hidden = dayTasks.length > 0
 
   const upcoming = tasks
     .filter((t) => !t.done && t.due !== null && startOfDay(t.due) >= calToday)
