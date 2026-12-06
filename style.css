@@ -2244,13 +2244,13 @@ body {
 }
 
 @media (min-width: 768px) {
-  /* Не показываем открытую панель аккаунта в узком состоянии sidebar. */
+  /* На компьютере раскрытие зависит только от положения курсора.
+     Фокус после клика не должен удерживать панель открытой. */
   body.sidebar-collapsed .account-menu > .account-panel {
     display: none;
   }
 
-  body.sidebar-collapsed .sidebar:hover .account-menu[open] > .account-panel,
-  body.sidebar-collapsed .sidebar:focus-within .account-menu[open] > .account-panel {
+  body.sidebar-collapsed .sidebar:hover .account-menu[open] > .account-panel {
     display: block;
   }
 
@@ -2258,8 +2258,7 @@ body {
     width: 72px;
   }
 
-  body.sidebar-collapsed .sidebar:hover,
-  body.sidebar-collapsed .sidebar:focus-within {
+  body.sidebar-collapsed .sidebar:hover {
     width: 264px;
     padding: 22px 16px;
     box-shadow: 12px 0 32px rgba(0, 0, 0, 0.28);
@@ -2267,43 +2266,32 @@ body {
 
   body.sidebar-collapsed .sidebar:hover .sidebar-nav button span,
   body.sidebar-collapsed .sidebar:hover .sidebar-settings span,
-  body.sidebar-collapsed .sidebar:hover .profile-info,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-nav button span,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-settings span,
-  body.sidebar-collapsed .sidebar:focus-within .profile-info {
+  body.sidebar-collapsed .sidebar:hover .profile-info {
     display: block;
   }
 
   body.sidebar-collapsed .sidebar:hover .sidebar-nav button,
-  body.sidebar-collapsed .sidebar:hover .sidebar-settings,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-nav button,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-settings {
+  body.sidebar-collapsed .sidebar:hover .sidebar-settings {
     justify-content: flex-start;
     padding: 11px 13px;
   }
 
-  body.sidebar-collapsed .sidebar:hover .sidebar-profile,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-profile {
+  body.sidebar-collapsed .sidebar:hover .sidebar-profile {
     justify-content: flex-start;
     padding: 10px 8px 18px;
   }
 
-  body.sidebar-collapsed .sidebar:hover .sidebar-bottom,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-bottom {
+  body.sidebar-collapsed .sidebar:hover .sidebar-bottom {
     flex-direction: row;
   }
 
-  body.sidebar-collapsed .sidebar:hover .sidebar-collapse svg,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-collapse svg {
+  body.sidebar-collapsed .sidebar:hover .sidebar-collapse svg {
     transform: none;
   }
 
   body.sidebar-collapsed .sidebar:hover .sidebar-nav button::after,
   body.sidebar-collapsed .sidebar:hover .sidebar-settings::after,
-  body.sidebar-collapsed .sidebar:hover .sidebar-collapse::after,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-nav button::after,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-settings::after,
-  body.sidebar-collapsed .sidebar:focus-within .sidebar-collapse::after {
+  body.sidebar-collapsed .sidebar:hover .sidebar-collapse::after {
     display: none;
   }
 }
