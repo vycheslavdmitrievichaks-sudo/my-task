@@ -3,6 +3,7 @@ import { initNutrition } from './nutrition.js'
 import { initTraining } from './training.js'
 import { initTrainingAnalytics } from './training-analytics.js'
 import { initAnalytics } from './analytics.js'
+import { initProductivity } from './productivity.js'
 import { Capacitor } from '@capacitor/core'
 import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
 
@@ -731,6 +732,7 @@ document.querySelectorAll('[data-open-calendar]').forEach((button) => {
 })
 
 const MODULE_PAGES = {
+  habits: ['Привычки', 'Ежедневные действия и регулярность.'],
   nutrition: ['Питание', 'Дневник питания и учёт КБЖУ.'],
   training: ['Тренировки', 'План занятий и отслеживание прогресса.'],
   analytics: ['Аналитика', 'Сводка по задачам, привычкам и целям.'],
@@ -753,6 +755,7 @@ function openModulePage(page) {
       document.querySelector('.app').append(view)
     }
   }
+  if ((page === 'habits' || page === 'goals') && view) initProductivity(view)
   if (page === 'training' && view) { initTraining(view); initTrainingAnalytics(view) }
   if (page === 'analytics' && view) initAnalytics(view)
   setPage(page)
