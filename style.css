@@ -2757,3 +2757,42 @@ body button, body input, body select, body textarea { font-family: inherit; }
 }
 .font-preview strong { font-size: 1.08rem; font-weight: 700; }
 .font-preview span { color: var(--text-muted); font-size: .88rem; }
+
+
+/* Optional task descriptions */
+.task-description-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: .82rem;
+}
+.task-description-field textarea,
+.task-edit-description {
+  width: 100%;
+  min-height: 76px;
+  padding: 11px 13px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+.task-description-field textarea:focus,
+.task-edit-description:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.optional-label { color: var(--text-muted); opacity: .75; font-weight: 400; }
+.task-description {
+  margin: 8px 0 12px;
+  color: var(--text-muted);
+  font-size: .9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.task-edit-description { margin: 4px 0 8px; }
