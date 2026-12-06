@@ -136,7 +136,7 @@ const calendarUpcoming = document.querySelector('#cal-upcoming')
 const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
 let activePage = 'home'
 
-const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', language: 'my-tasks-language' }
+const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', fontFamily: 'my-tasks-font-family', language: 'my-tasks-language' }
 const BACKGROUND_KEY = 'my-tasks-app-background'
 const BACKGROUND_CUSTOM_KEY = 'my-tasks-custom-background'
 const BACKGROUND_OVERLAY_KEY = 'my-tasks-background-overlay'
@@ -153,10 +153,11 @@ const BACKGROUND_IMAGES = {
 }
 const settingTheme = document.querySelector('#setting-theme')
 const settingFont = document.querySelector('#setting-font')
+const settingFontFamily = document.querySelector('#setting-font-family')
 const settingLanguage = document.querySelector('#setting-language')
 const UI_TEXT = {
-  ru: { navHome:'Обзор',navTasks:'Задачи',navCalendar:'Календарь',navFinance:'Финансы',navNutrition:'Питание',navTraining:'Тренировки',navHabits:'Привычки',navGoals:'Цели',navAnalytics:'Аналитика',navSettings:'Настройки',settingsTitle:'Настройки',settingsDescription:'Персонализируй внешний вид и язык приложения.',themeLabel:'Цветовая тема',themeDescription:'Выбери оформление приложения.',darkTheme:'Тёмная',lightTheme:'Светлая',fontLabel:'Размер шрифта',fontDescription:'Настрой размер текста во всём приложении.',smallFont:'Мелкий',mediumFont:'Средний',largeFont:'Крупный',languageLabel:'Язык интерфейса',languageDescription:'Выбери язык приложения.' },
-  en: { navHome:'Overview',navTasks:'Tasks',navCalendar:'Calendar',navFinance:'Finance',navNutrition:'Nutrition',navTraining:'Workouts',navHabits:'Habits',navGoals:'Goals',navAnalytics:'Analytics',navSettings:'Settings',settingsTitle:'Settings',settingsDescription:'Personalize the appearance and language of the app.',themeLabel:'Color theme',themeDescription:'Choose the app appearance.',darkTheme:'Dark',lightTheme:'Light',fontLabel:'Font size',fontDescription:'Adjust text size throughout the app.',smallFont:'Small',mediumFont:'Medium',largeFont:'Large',languageLabel:'Interface language',languageDescription:'Choose the app language.' }
+  ru: { navHome:'Обзор',navTasks:'Задачи',navCalendar:'Календарь',navFinance:'Финансы',navNutrition:'Питание',navTraining:'Тренировки',navHabits:'Привычки',navGoals:'Цели',navAnalytics:'Аналитика',navSettings:'Настройки',settingsTitle:'Настройки',settingsDescription:'Персонализируй внешний вид и язык приложения.',fontFamilyLabel:'Шрифт приложения',fontFamilyDescription:'Выбери стиль текста для всех разделов.',themeLabel:'Цветовая тема',themeDescription:'Выбери оформление приложения.',darkTheme:'Тёмная',lightTheme:'Светлая',fontLabel:'Размер шрифта',fontDescription:'Настрой размер текста во всём приложении.',smallFont:'Мелкий',mediumFont:'Средний',largeFont:'Крупный',languageLabel:'Язык интерфейса',languageDescription:'Выбери язык приложения.' },
+  en: { navHome:'Overview',navTasks:'Tasks',navCalendar:'Calendar',navFinance:'Finance',navNutrition:'Nutrition',navTraining:'Workouts',navHabits:'Habits',navGoals:'Goals',navAnalytics:'Analytics',navSettings:'Settings',settingsTitle:'Settings',settingsDescription:'Personalize the appearance and language of the app.',fontFamilyLabel:'App font',fontFamilyDescription:'Choose a text style for every section.',themeLabel:'Color theme',themeDescription:'Choose the app appearance.',darkTheme:'Dark',lightTheme:'Light',fontLabel:'Font size',fontDescription:'Adjust text size throughout the app.',smallFont:'Small',mediumFont:'Medium',largeFont:'Large',languageLabel:'Interface language',languageDescription:'Choose the app language.' }
 }
 function applyLanguage(language) {
   const dictionary = UI_TEXT[language] || UI_TEXT.ru
@@ -261,10 +262,13 @@ backgroundUpload?.addEventListener('change', () => {
 function applyAppearance() {
   const theme = localStorage.getItem(SETTINGS_KEYS.theme) || 'dark'
   const font = localStorage.getItem(SETTINGS_KEYS.font) || 'medium'
+  const fontFamily = localStorage.getItem(SETTINGS_KEYS.fontFamily) || 'system'
   document.documentElement.dataset.theme = theme
   document.documentElement.dataset.fontSize = font
+  document.documentElement.dataset.fontFamily = fontFamily
   if (settingTheme) settingTheme.value = theme
   if (settingFont) settingFont.value = font
+  if (settingFontFamily) settingFontFamily.value = fontFamily
   if (settingLanguage) settingLanguage.value = localStorage.getItem(SETTINGS_KEYS.language) || 'ru'
   applyLanguage(localStorage.getItem(SETTINGS_KEYS.language) || 'ru')
   applyAppBackground()
@@ -272,6 +276,7 @@ function applyAppearance() {
 for (const [control, key, apply] of [
   [settingTheme, SETTINGS_KEYS.theme, applyAppearance],
   [settingFont, SETTINGS_KEYS.font, applyAppearance],
+  [settingFontFamily, SETTINGS_KEYS.fontFamily, applyAppearance],
   [settingLanguage, SETTINGS_KEYS.language, () => applyLanguage(settingLanguage.value)],
 ]) {
   control?.addEventListener('change', () => {
