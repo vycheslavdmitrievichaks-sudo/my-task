@@ -65,11 +65,11 @@ export function initTraining(root) {
     const now = new Date()
     const monday = new Date(now); monday.setHours(0,0,0,0); monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
     const weekCount = state.workouts.filter(w=>{const d=new Date(w.date+'T12:00:00');return d>=monday}).length
-    $('[data-stat="total"]',root).textContent=state.workouts.length
-    $('[data-stat="week"]',root).textContent=weekCount
+    $(root,'[data-stat="total"]').textContent=state.workouts.length
+    $(root,'[data-stat="week"]').textContent=weekCount
     const last=[...state.workouts].sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start))[0]
-    $('[data-stat="last"]',root).textContent=last?new Date(last.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'—'
-    $('[data-stat="last-name"]',root).textContent=last?(last.title||'Тренировка'):'Пока нет записей'
+    $(root,'[data-stat="last"]').textContent=last?new Date(last.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'—'
+    $(root,'[data-stat="last-name"]').textContent=last?(last.title||'Тренировка'):'Пока нет записей'
     list('schedule').innerHTML=DAYS.map((day,i)=>{
       const assigned=state.plans.filter(p=>p.days.includes(i))
       return `<div class="training-week-day"><strong>${day}</strong><div>${assigned.length?assigned.map(p=>`<button type="button" class="training-schedule-chip" data-start-plan="${p.id}">${esc(p.name)} <span>Начать →</span></button>`).join(''):'<span class="training-muted">Нет запланированной тренировки</span>'}</div></div>`
