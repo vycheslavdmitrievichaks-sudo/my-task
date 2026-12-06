@@ -1060,7 +1060,7 @@ window.addEventListener('mytasks:training-saved', (event) => {
   const calendarEvent = {
     id: eventId,
     text: workout.title || 'Тренировка',
-    description: `Тренировка из журнала My Tasks\\n${description}`,
+    description: `Тренировка из журнала My Tasks\n${description}`,
     done: false,
     createdAt: Date.now(),
     due,
