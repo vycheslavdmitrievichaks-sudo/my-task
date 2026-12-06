@@ -127,6 +127,11 @@ const homeTodayList = document.querySelector('#home-today-list')
 const homeTodayEmpty = document.querySelector('#home-today-empty')
 const homeCriticalList = document.querySelector('#home-critical-list')
 const homeCriticalEmpty = document.querySelector('#home-critical-empty')
+const homeProgressDate = document.querySelector('#home-progress-date')
+const homeTasksProgressLabel = document.querySelector('#home-tasks-progress-label')
+const homeTasksProgressBar = document.querySelector('#home-tasks-progress-bar')
+const homeNutritionProgressLabel = document.querySelector('#home-nutrition-progress-label')
+const homeNutritionProgressBar = document.querySelector('#home-nutrition-progress-bar')
 const calendarLayout = document.querySelector('.calendar-layout')
 const calendarSide = document.querySelector('.calendar-side')
 const calendarGrid = document.querySelector('#cal-grid')
@@ -1213,14 +1218,17 @@ function renderDashboard() {
   const now = new Date()
   const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   const dayEnd = dayStart + 24 * 60 * 60 * 1000
+  const todayKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-')
 
-  const todayTasks = tasks
-    .filter((task) => !task.done && task.due !== null && task.due >= dayStart && task.due < dayEnd)
+  // Для прогресса учитываем все задачи на сегодня, включая уже выполненные.
+  const allTodayTasks = tasks
+    .filter((task) => task.due !== null && task.due >= dayStart && task.due < dayEnd)
     .sort((a, b) => a.due - b.due)
+  const todayTasks = allTodayTasks.filter((task) => !task.done)
+  const todayDoneCount = allTodayTasks.filter((task) => task.done).length
+  const taskPercent = allTodayTasks.length ? Math.round(todayDoneCount / allTodayTasks.length * 100) : 0
 
-  // Критический приоритет (красный, уровень 5) всегда виден на обзоре,
-  // независимо от даты и наличия срока. Выполненные задачи не показываем.
-  const todayTaskIds = new Set(todayTasks.map((task) => task.id))
+  const todayTaskIds = new Set(allTodayTasks.map((task) => task.id))
   const criticalTasks = tasks
     .filter((task) => !task.done && String(task.priority) === '5' && !todayTaskIds.has(task.id))
     .sort((a, b) => {
@@ -1229,13 +1237,49 @@ function renderDashboard() {
       return (a.due ?? 0) - (b.due ?? 0)
     })
 
+  homeProgressDate.textContent = now.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+  homeTasksProgressLabel.textContent = `${todayDoneCount} из ${allTodayTasks.length} выполнено · ${taskPercent}%`
+  homeTasksProgressBar.style.width = taskPercent + '%'
+
+  // Читаем дневник питания того же аккаунта, что и модуль питания.
+  let nutritionPercent = null
+  try {
+    const session = JSON.parse(localStorage.getItem('my-tasks-session') || 'null')
+    const suffix = session?.user?.id ? ':' + session.user.id : ':local'
+    const profile = JSON.parse(localStorage.getItem('my-tasks-nutrition-profile' + suffix) || '{}')
+    const days = JSON.parse(localStorage.getItem('my-tasks-nutrition-days' + suffix) || '{}')
+    const dayEntries = Array.isArray(days?.[todayKey]?.entries) ? days[todayKey].entries : []
+    const weight = Number(profile.weight) || 0
+    const height = Number(profile.height) || 0
+    const age = Number(profile.age) || 0
+    const sex = profile.sex
+    if (weight && height && age && ['male', 'female'].includes(sex)) {
+      const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161)
+      const maintenance = bmr * (Number(profile.activity) || 1.55)
+      const target = Math.max(1200, maintenance + (profile.goal === 'gain' ? 250 : profile.goal === 'lose' ? -400 : 0))
+      const consumed = dayEntries.reduce((sum, entry) => sum + (Number(entry.kcal) || 0) * (Number(entry.grams) || 0) / 100, 0)
+      nutritionPercent = Math.round(consumed / target * 100)
+      homeNutritionProgressLabel.textContent = `${nutritionPercent}% дневной нормы · ${Math.round(consumed)} из ${Math.round(target)} ккал`
+      homeNutritionProgressBar.style.width = Math.min(100, nutritionPercent) + '%'
+      homeNutritionProgressBar.classList.toggle('is-over-target', nutritionPercent > 100)
+    } else {
+      homeNutritionProgressLabel.textContent = 'Рассчитай дневную норму в разделе «Питание»'
+      homeNutritionProgressBar.style.width = '0%'
+      homeNutritionProgressBar.classList.remove('is-over-target')
+    }
+  } catch {
+    homeNutritionProgressLabel.textContent = 'Данные питания пока недоступны'
+    homeNutritionProgressBar.style.width = '0%'
+    homeNutritionProgressBar.classList.remove('is-over-target')
+  }
+
   const renderTaskList = (container, empty, items, emptyText, dateLabel) => {
     container.innerHTML = ''
     empty.hidden = items.length > 0
     empty.textContent = emptyText
     for (const task of items) {
       const item = document.createElement('li')
-      item.className = 'home-task-item'
+      item.className = 'home-task-item' + (task.done ? ' is-done' : '')
       const button = document.createElement('button')
       button.type = 'button'
       button.className = 'home-task-open'
@@ -1268,7 +1312,6 @@ function renderDashboard() {
     (task, priority) => `${task.due !== null ? formatDateTime(task.due) : 'Без срока'} · ${priority.title}`
   )
 }
-
 function renderCalendar() {
   closeCalendarPopover()
   renderDayColorControls()
