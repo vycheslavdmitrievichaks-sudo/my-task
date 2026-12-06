@@ -532,7 +532,7 @@ sidebarNav.addEventListener('click', (event) => {
 })
 
 document.querySelectorAll('[data-open-tasks]').forEach((button) => {
-  button.addEventListener('click', () => setPage('tasks'))
+  button.addEventListener('click', () => openTaskManager())
 })
 document.querySelectorAll('[data-open-calendar]').forEach((button) => {
   button.addEventListener('click', () => setPage('calendar'))
@@ -1525,13 +1525,8 @@ document.querySelector('#cal-add').addEventListener('click', () => {
   const date = new Date(calSelected)
   const pad = (n) => String(n).padStart(2, '0')
   dueInput.value = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T09:00`
-  if (isMobile()) {
-    moveFormToSheet()
-    openSheet(addSheet)
-  } else {
-    setPage('tasks')
-    input.focus()
-  }
+  openTaskManager()
+  input.focus()
 })
 
 function categoryIconFallback(category) {
