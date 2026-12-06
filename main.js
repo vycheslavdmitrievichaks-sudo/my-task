@@ -203,6 +203,7 @@ function setSidebarCollapsed(collapsed) {
   document.body.classList.toggle('sidebar-collapsed', collapsed)
   sidebarToggle.setAttribute('aria-expanded', String(!collapsed))
   sidebarToggle.setAttribute('aria-label', collapsed ? 'Развернуть панель' : 'Свернуть панель')
+  sidebarToggle.dataset.tooltip = collapsed ? 'Развернуть панель' : 'Свернуть панель'
   try {
     localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0')
   } catch {

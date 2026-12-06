@@ -103,7 +103,8 @@ body {
   background: var(--surface);
   border-right: 1px solid var(--border);
   transform: translateX(-100%);
-  transition: transform 0.25s ease-out, width 0.2s;
+  transition: transform 0.25s ease-out, width 0.25s ease, padding 0.25s ease;
+  overflow: visible;
 }
 
 .sidebar.is-open {
@@ -177,6 +178,7 @@ body {
 
 .sidebar-nav button,
 .sidebar-settings {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -192,6 +194,13 @@ body {
   border-radius: 10px;
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
+}
+
+.sidebar-nav button span,
+.sidebar-settings span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sidebar-nav svg,
@@ -220,11 +229,16 @@ body {
   border-top: 1px solid var(--border);
 }
 
+.sidebar-bottom > * {
+  min-width: 0;
+}
+
 .sidebar-settings {
   flex: 1;
 }
 
 .sidebar-collapse {
+  position: relative;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -241,7 +255,7 @@ body {
 .sidebar-collapse svg {
   width: 18px;
   height: 18px;
-  transition: transform 0.2s;
+  transition: transform 0.25s ease;
 }
 
 .sidebar-collapse:hover {
@@ -1345,12 +1359,16 @@ body {
 
 /* Свернутая боковая панель (только десктоп) */
 @media (min-width: 768px) {
+  .app {
+    transition: padding 0.25s ease;
+  }
+
   body.sidebar-collapsed {
-    --sidebar-width: 68px;
+    --sidebar-width: 72px;
   }
 
   body.sidebar-collapsed .sidebar {
-    padding: 16px 10px;
+    padding: 16px 12px;
   }
 
   body.sidebar-collapsed .sidebar-nav button span,
@@ -1370,8 +1388,51 @@ body {
     padding: 8px 0;
   }
 
+  body.sidebar-collapsed .sidebar-bottom {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  body.sidebar-collapsed .sidebar-settings {
+    width: 100%;
+  }
+
   body.sidebar-collapsed .sidebar-collapse svg {
     transform: rotate(180deg);
+  }
+
+  /* Подсказки названий при наведении в свёрнутом виде */
+  body.sidebar-collapsed .sidebar-nav button::after,
+  body.sidebar-collapsed .sidebar-settings::after,
+  body.sidebar-collapsed .sidebar-collapse::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 90;
+    padding: 7px 11px;
+    color: var(--text);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s ease 0.1s, visibility 0.15s ease 0.1s;
+  }
+
+  body.sidebar-collapsed .sidebar-nav button:hover::after,
+  body.sidebar-collapsed .sidebar-nav button:focus-visible::after,
+  body.sidebar-collapsed .sidebar-settings:hover::after,
+  body.sidebar-collapsed .sidebar-settings:focus-visible::after,
+  body.sidebar-collapsed .sidebar-collapse:hover::after,
+  body.sidebar-collapsed .sidebar-collapse:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
   }
 }
 
