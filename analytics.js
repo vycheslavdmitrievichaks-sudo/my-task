@@ -36,17 +36,19 @@ export function initAnalytics(root){
  }
  function render(){
   const {start,end}=range(),inRange=v=>{if(!v)return false;const d=typeof v==='number'?new Date(v):new Date(v+'T12:00:00');return d>=start&&d<=end}
-  const tasks=read('my-tasks',[]).filter(t=>inRange(t.due??t.createdAt))
+  const tasks=read('my-tasks'+accountSuffix(),[]).filter(t=>inRange(t.due??t.createdAt))
   const done=tasks.filter(t=>t.done).length
-  const workoutsData=read('my-tasks-training-v1',{}),workouts=(workoutsData.workouts||[]).filter(w=>inRange(w.date))
+  const workoutsData=read('my-tasks-training-v1'+accountSuffix(),{}),workouts=(workoutsData.workouts||[]).filter(w=>inRange(w.date))
   const nutrition=read('my-tasks-nutrition-days'+accountSuffix(),{})
+  const habitData=read('my-tasks-habits'+accountSuffix(),{items:[],checks:{}})
+  const goalsData=read('my-tasks-goals'+accountSuffix(),[])
   const nutritionDays=Object.entries(nutrition).filter(([date,d])=>inRange(date)&&Array.isArray(d.entries)&&d.entries.length)
   const finance=read('my-tasks-finance'+accountSuffix(),{entries:[],payments:[]})
   const entries=(finance.entries||[]).filter(x=>inRange(x.date))
   const payments=(finance.payments||[]).filter(x=>!x.paid&&inRange(x.date))
   const income=entries.filter(x=>x.type==='income').reduce((n,x)=>n+Number(x.amount||0),0)
   const expenses=entries.filter(x=>x.type==='expense').reduce((n,x)=>n+Number(x.amount||0),0)+payments.reduce((n,x)=>n+Number(x.amount||0),0)
-  const active=new Set([...tasks.filter(t=>t.done).map(t=>dateKey(t.due??t.createdAt)),...workouts.map(w=>w.date),...nutritionDays.map(([d])=>d)])
+  const active=new Set([...tasks.filter(t=>t.done).map(t=>dateKey(t.due??t.createdAt)),...workouts.map(w=>w.date),...nutritionDays.map(([d])=>d),...Object.entries(habitData.checks||{}).filter(([d,ids])=>inRange(d)&&Array.isArray(ids)&&ids.length).map(([d])=>d)])
   $('[data-kpi="tasks"]',root).textContent=(tasks.length?Math.round(done/tasks.length*100):0)+'%'
   $('[data-kpi-sub="tasks"]',root).textContent=done+' из '+tasks.length+' задач'
   $('[data-kpi="workouts"]',root).textContent=workouts.length
@@ -69,7 +71,9 @@ export function initAnalytics(root){
   for(let i=0;i<maxDays;i++){const key=dateKey(cursor);const taskCount=tasks.filter(t=>t.done&&dateKey(t.due??t.createdAt)===key).length;const workoutCount=workouts.filter(w=>w.date===key).length;days.push({key,label:cursor.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}),value:taskCount+workoutCount});cursor.setDate(cursor.getDate()+1)}
   const shown=days.length>31?days.filter((_,i)=>i%Math.ceil(days.length/31)===0):days
   $('[data-chart]',root).innerHTML=shown.length?shown.map(d=>`<div class="analytics-bar-col" title="${d.label}: ${d.value}"><span>${d.value||''}</span><div class="analytics-bar-track"><i style="height:${Math.max(4,d.value/(Math.max(1,...shown.map(x=>x.value))*1)*100)}%"></i></div><small>${esc(d.label)}</small></div>`).join(''):'<p class="empty-state">Нет данных за период.</p>'
-  const breakdown=[['Выполнено задач',done],['Осталось задач',tasks.length-done],['Тренировок',workouts.length],['Дней с питанием',nutritionDays.length]]
+  const habitChecks=Object.entries(habitData.checks||{}).filter(([d,ids])=>inRange(d)&&Array.isArray(ids)).reduce((n,[,ids])=>n+ids.length,0)
+  const completedGoals=Array.isArray(goalsData)?goalsData.filter(g=>Number(g.current)>=Number(g.target)).length:0
+  const breakdown=[['Выполнено задач',done],['Осталось задач',tasks.length-done],['Тренировок',workouts.length],['Дней с питанием',nutritionDays.length],['Отметок привычек',habitChecks],['Достигнуто целей',completedGoals]]
   $('[data-breakdown]',root).innerHTML=breakdown.map(([label,value])=>`<div class="analytics-line"><span>${label}</span><strong>${value}</strong></div>`).join('')
   const exerciseCount=workouts.reduce((n,w)=>n+w.exercises.length,0),sets=workouts.reduce((n,w)=>n+w.exercises.reduce((a,e)=>a+e.sets.length,0),0),volume=workouts.reduce((n,w)=>n+w.exercises.reduce((a,e)=>a+e.sets.reduce((b,s)=>b+(Number(s.weight)||0)*(Number(s.reps)||0),0),0),0)
   $('[data-training-stats]',root).innerHTML=[['Упражнений',exerciseCount],['Подходов',sets],['Тоннаж (кг × повторы)',fmt(volume)+' кг']].map(([l,v])=>`<div class="analytics-line"><span>${l}</span><strong>${v}</strong></div>`).join('')
