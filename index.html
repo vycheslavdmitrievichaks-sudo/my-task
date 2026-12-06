@@ -114,6 +114,33 @@
               </select>
             </label>
           </article>
+          <article class="panel-card settings-card background-settings-card">
+            <div class="background-settings-heading">
+              <div><h3>Фон приложения</h3><p>Выбери стиль или фотографию. Фон будет отображаться позади карточек и рабочих элементов.</p></div>
+              <button type="button" class="background-reset" id="background-reset">Вернуть стандартный</button>
+            </div>
+            <div class="background-presets" id="background-presets">
+              <button type="button" class="background-preset is-selected" data-background="default" aria-pressed="true"><span class="background-swatch swatch-default"></span><span>Стандартный</span></button>
+              <button type="button" class="background-preset" data-background="aurora" aria-pressed="false"><span class="background-swatch swatch-aurora"></span><span>Северное сияние</span></button>
+              <button type="button" class="background-preset" data-background="sunset" aria-pressed="false"><span class="background-swatch swatch-sunset"></span><span>Закат</span></button>
+              <button type="button" class="background-preset" data-background="ocean" aria-pressed="false"><span class="background-swatch swatch-ocean"></span><span>Океан</span></button>
+              <button type="button" class="background-preset" data-background="forest" aria-pressed="false"><span class="background-swatch swatch-forest"></span><span>Лес</span></button>
+              <button type="button" class="background-preset" data-background="lavender" aria-pressed="false"><span class="background-swatch swatch-lavender"></span><span>Лаванда</span></button>
+              <button type="button" class="background-preset" data-background="photo-lake" aria-pressed="false"><span class="background-swatch swatch-photo-lake"></span><span>Горное озеро</span></button>
+              <button type="button" class="background-preset" data-background="photo-sea" aria-pressed="false"><span class="background-swatch swatch-photo-sea"></span><span>Морской берег</span></button>
+              <button type="button" class="background-preset" data-background="photo-mountain" aria-pressed="false"><span class="background-swatch swatch-photo-mountain"></span><span>Горы</span></button>
+            </div>
+            <div class="background-upload-row">
+              <label class="background-upload-button" for="background-upload">Загрузить свою картинку</label>
+              <input id="background-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              <p id="background-upload-status" aria-live="polite">Изображение сохранится на этом устройстве.</p>
+            </div>
+            <label class="background-overlay-control" for="background-overlay">
+              <span>Затемнение фона</span>
+              <input id="background-overlay" type="range" min="35" max="90" value="72" step="5" />
+              <output id="background-overlay-value">72%</output>
+            </label>
+          </article>
           <article class="panel-card settings-card">
             <div><h3 data-i18n="fontLabel">Размер шрифта</h3><p data-i18n="fontDescription">Настрой размер текста во всём приложении.</p></div>
             <label class="settings-control"><span class="sr-only" data-i18n="fontLabel">Размер шрифта</span>
