@@ -39,4 +39,12 @@ export function initTrainingAnalytics(root){
  dialog.addEventListener('click',e=>{if(e.target.closest('[data-ta-close]'))dialog.close()});
  form.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(form),x={id:uid(),date:String(fd.get('date'))};['chest','back','waist','biceps','legs'].forEach(k=>{const v=String(fd.get(k)||'').trim();x[k]=v===''?null:Number(v)});if(!['chest','back','waist','biceps','legs'].some(k=>x[k]!=null)){alert('Укажи хотя бы один замер.');return}data.measurements.push(x);save();render();dialog.close()});
  render();
+ window.addEventListener('mytasks:training-data-changed',()=>{
+  try{
+   const latest=JSON.parse(localStorage.getItem(storageKey())||'{}')||{};
+   data.measurements=Array.isArray(latest.measurements)?latest.measurements:[];
+   data.workouts=Array.isArray(latest.workouts)?latest.workouts:[];
+   render();
+  }catch{}
+ });
 }
