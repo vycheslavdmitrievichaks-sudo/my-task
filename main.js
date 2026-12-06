@@ -304,6 +304,7 @@ const calToday = startOfDay(Date.now())
 let calView = 'month'
 let calCursor = new Date(calToday)
 let calSelected = calToday
+let calDaySelectionMade = false
 
 function startOfDay(timestamp) {
   const d = new Date(timestamp)
@@ -368,7 +369,7 @@ function renderDayColorControls() {
   calendarDayColorClear.disabled = !color
 }
 
-calendarDayColor?.addEventListener('change', () => setSelectedDayMark(calendarDayColor.value))
+calendarDayColor?.addEventListener('input', () => setSelectedDayMark(calendarDayColor.value))
 calendarDayColorClear?.addEventListener('click', () => setSelectedDayMark(''))
 
 function tasksForDay(dayStart) {
@@ -1059,6 +1060,8 @@ function renderDashboard() {
 }
 
 function renderCalendar() {
+  renderDayColorControls()
+  calendarDayColor.closest('.cal-day-color-controls').hidden = !calDaySelectionMade
   calendarLayout.classList.toggle('is-period-view', calView !== 'month')
   calendarSide.hidden = calView !== 'month'
   renderCalendarHeader()
@@ -1148,6 +1151,7 @@ function renderCalendarWeek() {
     head.querySelector('.cal-week-col-name').textContent = CAL_WEEKDAYS[i]
     head.querySelector('.cal-week-col-num').textContent = date.getDate()
     head.addEventListener('click', () => {
+      calDaySelectionMade = true
       calSelected = dayStart
       calCursor = new Date(dayStart)
       calView = 'day'
@@ -1408,6 +1412,7 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
     }
   }
   cell.addEventListener('click', () => {
+    calDaySelectionMade = true
     calSelected = dayStart
     calCursor = new Date(dayStart)
     renderCalendar()
