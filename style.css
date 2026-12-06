@@ -173,6 +173,8 @@ body {
   gap: 4px;
   margin-top: 16px;
   flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
