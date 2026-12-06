@@ -6,7 +6,7 @@ export function initTrainingAnalytics(root){
  let data={};try{data=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
  data.measurements=Array.isArray(data.measurements)?data.measurements:[];data.workouts=Array.isArray(data.workouts)?data.workouts:[];
  const save=()=>localStorage.setItem(KEY,JSON.stringify(data));
- const esc=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));
+ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
  const section=document.createElement('section');section.className='training-section panel-card';
  section.innerHTML='<div class="panel-heading"><div><p class="eyebrow">ФИЗИЧЕСКИЙ ПРОГРЕСС</p><h3>Замеры тела</h3></div><button type="button" class="btn-add" data-ta-add>＋ Добавить замеры</button></div><div class="training-measurement-summary" data-ta-summary></div><div class="training-measurement-chart" data-ta-chart></div><div class="training-measurement-history" data-ta-history></div>';
  const strength=document.createElement('section');strength.className='training-section panel-card';strength.innerHTML='<div class="panel-heading"><div><p class="eyebrow">АНАЛИТИКА УПРАЖНЕНИЙ</p><h3>Силовые показатели</h3></div></div><div data-ta-strength></div>';
