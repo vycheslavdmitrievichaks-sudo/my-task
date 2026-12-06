@@ -2796,3 +2796,31 @@ body button, body input, body select, body textarea { font-family: inherit; }
   overflow-wrap: anywhere;
 }
 .task-edit-description { margin: 4px 0 8px; }
+
+
+/* Independent color marks for calendar dates */
+.cal-day-color-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.cal-day-color-controls label { display: flex; flex: 1; align-items: baseline; gap: 8px; color: var(--text-muted); font-size: .84rem; }
+.cal-day-color-controls label strong { color: var(--text); font-weight: 600; }
+.cal-day-color-controls input[type="color"] { width: 42px; height: 36px; padding: 3px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.cal-day-color-clear { min-height: 36px; padding: 6px 10px; color: var(--text); background: var(--surface-hover); border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: .8rem; cursor: pointer; }
+.cal-day-color-clear:disabled { opacity: .45; cursor: default; }
+.cal-day.has-day-mark { background: color-mix(in srgb, var(--day-mark-color) 24%, var(--surface)); border-color: color-mix(in srgb, var(--day-mark-color) 65%, var(--border)); }
+.cal-day.has-day-mark.is-selected { box-shadow: inset 0 0 0 2px var(--day-mark-color), 0 0 0 1px var(--accent); }
+.cal-week-col.has-day-mark { background: color-mix(in srgb, var(--day-mark-color) 13%, var(--surface)); border-color: color-mix(in srgb, var(--day-mark-color) 55%, var(--border)); }
+.cal-week-col.has-day-mark .cal-week-col-head { background: color-mix(in srgb, var(--day-mark-color) 20%, transparent); }
+.cal-day-view.has-day-mark { padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--day-mark-color) 14%, transparent); }
+@media (max-width: 520px) {
+  .cal-day-color-controls { gap: 8px; padding: 9px; }
+  .cal-day-color-controls label { flex-direction: column; gap: 2px; }
+  .cal-day-color-clear { padding-inline: 8px; }
+}

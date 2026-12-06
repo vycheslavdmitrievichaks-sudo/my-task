@@ -56,6 +56,8 @@ const STORAGE_KEY = 'my-tasks'
 const SORT_KEY = 'my-tasks-sort'
 const SESSION_KEY = 'my-tasks-session'
 const PENDING_SYNC_KEY = 'my-tasks-pending-sync'
+const DAY_MARKS_KEY = 'my-tasks-calendar-day-marks'
+let dayMarks = loadDayMarks()
 
 /** @type {{ id: string, text: string, done: boolean, createdAt: number, due: number|null, priority: string, category: string }[]} */
 let tasks = loadTasks()
@@ -135,6 +137,9 @@ const calendarDayTasks = document.querySelector('#cal-day-tasks')
 const calendarDayEmpty = document.querySelector('#cal-day-empty')
 const calendarUpcoming = document.querySelector('#cal-upcoming')
 const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
+const calendarDayColor = document.querySelector('#cal-day-color')
+const calendarDayColorClear = document.querySelector('#cal-day-color-clear')
+const calendarDayColorDate = document.querySelector('#cal-day-color-date')
 let activePage = 'home'
 
 const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', fontFamily: 'my-tasks-font-family', language: 'my-tasks-language' }
@@ -316,6 +321,55 @@ function mondayOf(timestamp) {
   const d = new Date(timestamp)
   return addDays(startOfDay(timestamp), -((d.getDay() + 6) % 7))
 }
+
+function dayMarkKey(dayStart) {
+  const date = new Date(dayStart)
+  const pad = (value) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function normalizeDayMarks(saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
+  return Object.fromEntries(Object.entries(saved).filter(([key, value]) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value),
+  ))
+}
+
+function loadDayMarks() {
+  try {
+    return normalizeDayMarks(JSON.parse(localStorage.getItem(DAY_MARKS_KEY) || '{}'))
+  } catch {
+    return {}
+  }
+}
+
+function saveDayMarks() {
+  try {
+    localStorage.setItem(DAY_MARKS_KEY, JSON.stringify(dayMarks))
+  } catch {
+    // Цветовые отметки останутся в памяти до закрытия приложения
+  }
+  if (syncSession && configured()) localStorage.setItem(PENDING_SYNC_KEY, '1')
+  void pushTasks()
+}
+
+function setSelectedDayMark(color) {
+  const key = dayMarkKey(calSelected)
+  if (color) dayMarks[key] = color
+  else delete dayMarks[key]
+  saveDayMarks()
+  renderCalendar()
+}
+
+function renderDayColorControls() {
+  const color = dayMarks[dayMarkKey(calSelected)] || ''
+  calendarDayColor.value = color || '#22c55e'
+  calendarDayColorDate.textContent = new Date(calSelected).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+  calendarDayColorClear.disabled = !color
+}
+
+calendarDayColor?.addEventListener('change', () => setSelectedDayMark(calendarDayColor.value))
+calendarDayColorClear?.addEventListener('click', () => setSelectedDayMark(''))
 
 function tasksForDay(dayStart) {
   return tasks.filter((t) => t.due !== null && startOfDay(t.due) === dayStart)
@@ -854,11 +908,15 @@ async function pullTasks() {
   }
 }
 
+function saveDayMarksLocalOnly() {
+  try { localStorage.setItem(DAY_MARKS_KEY, JSON.stringify(dayMarks)) } catch {}
+}
+
 async function writeTasks() {
   const response = await supabaseRequest('/rest/v1/my_tasks_data?on_conflict=user_id', {
     method: 'POST',
     headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ user_id: syncSession.user.id, payload: tasks, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({ user_id: syncSession.user.id, payload: { tasks, dayMarks }, updated_at: new Date().toISOString() }),
   })
   if (!response.ok) {
     const result = await response.json()
@@ -1079,6 +1137,8 @@ function renderCalendarWeek() {
     col.className = 'cal-week-col'
     if (dayStart === calToday) col.classList.add('is-today')
     if (dayStart === calSelected) col.classList.add('is-selected')
+    const mark = dayMarks[dayMarkKey(dayStart)]
+    if (mark) { col.classList.add('has-day-mark'); col.style.setProperty('--day-mark-color', mark) }
 
     const head = document.createElement('button')
     head.type = 'button'
@@ -1279,6 +1339,8 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
   if (!inMonth) cell.classList.add('is-outside')
   if (dayStart === calToday) cell.classList.add('is-today')
   if (dayStart === calSelected) cell.classList.add('is-selected')
+  const mark = dayMarks[dayMarkKey(dayStart)]
+  if (mark) { cell.classList.add('has-day-mark'); cell.style.setProperty('--day-mark-color', mark) }
 
   const num = document.createElement('span')
   num.className = 'cal-day-num'
