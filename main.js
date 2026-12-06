@@ -328,13 +328,16 @@ function dayMarkKey(dayStart) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
+function normalizeDayMarks(saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
+  return Object.fromEntries(Object.entries(saved).filter(([key, value]) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value),
+  ))
+}
+
 function loadDayMarks() {
   try {
-    const saved = JSON.parse(localStorage.getItem(DAY_MARKS_KEY) || '{}')
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
-    return Object.fromEntries(Object.entries(saved).filter(([key, value]) =>
-      /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value),
-    ))
+    return normalizeDayMarks(JSON.parse(localStorage.getItem(DAY_MARKS_KEY) || '{}'))
   } catch {
     return {}
   }
@@ -365,7 +368,7 @@ function renderDayColorControls() {
   calendarDayColorClear.disabled = !color
 }
 
-calendarDayColor?.addEventListener('input', () => setSelectedDayMark(calendarDayColor.value))
+calendarDayColor?.addEventListener('change', () => setSelectedDayMark(calendarDayColor.value))
 calendarDayColorClear?.addEventListener('click', () => setSelectedDayMark(''))
 
 function tasksForDay(dayStart) {
