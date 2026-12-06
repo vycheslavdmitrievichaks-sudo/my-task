@@ -541,10 +541,15 @@ function profileNameStorageKey() {
 }
 
 function getAccountDisplayName() {
-  const metadataName = syncSession?.user?.user_metadata?.display_name
-  if (typeof metadataName === 'string' && metadataName.trim()) return metadataName.trim()
+  const metadata = syncSession?.user?.user_metadata || {}
+  const profileData = metadata.profile_data || {}
+  const fullName = [profileData.firstName, profileData.lastName].filter(Boolean).join(' ').trim()
+  if (fullName) return fullName
+  if (typeof metadata.display_name === 'string' && metadata.display_name.trim()) return metadata.display_name.trim()
   try {
-    return localStorage.getItem(profileNameStorageKey())?.trim() || ''
+    const saved = JSON.parse(localStorage.getItem(profileDataStorageKey()) || '{}')
+    const localName = [saved.firstName, saved.lastName].filter(Boolean).join(' ').trim()
+    return localName || localStorage.getItem(profileNameStorageKey())?.trim() || ''
   } catch {
     return ''
   }
