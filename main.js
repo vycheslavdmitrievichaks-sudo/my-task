@@ -123,11 +123,10 @@ const syncEmail = document.querySelector('#sync-email')
 const syncPassword = document.querySelector('#sync-password')
 const syncSignup = document.querySelector('#sync-signup')
 const syncLogout = document.querySelector('#sync-logout')
-const homeTotal = document.querySelector('#home-total')
-const homeDone = document.querySelector('#home-done')
-const homeActive = document.querySelector('#home-active')
-const homeUpcoming = document.querySelector('#home-upcoming')
-const homeEmpty = document.querySelector('#home-empty')
+const homeTodayList = document.querySelector('#home-today-list')
+const homeTodayEmpty = document.querySelector('#home-today-empty')
+const homeCriticalList = document.querySelector('#home-critical-list')
+const homeCriticalEmpty = document.querySelector('#home-critical-empty')
 const calendarLayout = document.querySelector('.calendar-layout')
 const calendarSide = document.querySelector('.calendar-side')
 const calendarGrid = document.querySelector('#cal-grid')
@@ -1211,25 +1210,62 @@ function setPage(page) {
 }
 
 function renderDashboard() {
-  const done = tasks.filter((task) => task.done).length
-  homeTotal.textContent = String(tasks.length)
-  homeDone.textContent = String(done)
-  homeActive.textContent = String(tasks.length - done)
-  const upcoming = tasks
-    .filter((task) => !task.done && task.due !== null)
+  const now = new Date()
+  const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const dayEnd = dayStart + 24 * 60 * 60 * 1000
+
+  const todayTasks = tasks
+    .filter((task) => !task.done && task.due !== null && task.due >= dayStart && task.due < dayEnd)
     .sort((a, b) => a.due - b.due)
-    .slice(0, 5)
-  homeUpcoming.innerHTML = ''
-  homeEmpty.hidden = upcoming.length > 0
-  for (const task of upcoming) {
-    const item = document.createElement('li')
-    const title = document.createElement('span')
-    const due = document.createElement('time')
-    title.textContent = task.text
-    due.textContent = formatDateTime(task.due)
-    item.append(title, due)
-    homeUpcoming.append(item)
+
+  // Критический приоритет (красный, уровень 5) всегда виден на обзоре,
+  // независимо от даты и наличия срока. Выполненные задачи не показываем.
+  const criticalTasks = tasks
+    .filter((task) => !task.done && String(task.priority) === '5')
+    .sort((a, b) => {
+      if (a.due === null && b.due !== null) return 1
+      if (a.due !== null && b.due === null) return -1
+      return (a.due ?? 0) - (b.due ?? 0)
+    })
+
+  const renderTaskList = (container, empty, items, emptyText, dateLabel) => {
+    container.innerHTML = ''
+    empty.hidden = items.length > 0
+    empty.textContent = emptyText
+    for (const task of items) {
+      const item = document.createElement('li')
+      item.className = 'home-task-item'
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'home-task-open'
+      button.addEventListener('click', () => openEventDetails(task.id))
+      const title = document.createElement('span')
+      title.className = 'home-task-title'
+      title.textContent = task.text
+      const meta = document.createElement('span')
+      meta.className = 'home-task-meta'
+      const priority = PRIORITY_BY_VALUE.get(task.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
+      meta.textContent = dateLabel(task, priority)
+      button.append(title, meta)
+      item.append(button)
+      container.append(item)
+    }
   }
+
+  renderTaskList(
+    homeTodayList,
+    homeTodayEmpty,
+    todayTasks,
+    'На сегодня активных задач нет.',
+    (task, priority) => `${formatDateTime(task.due)} · ${priority.title}`
+  )
+  renderTaskList(
+    homeCriticalList,
+    homeCriticalEmpty,
+    criticalTasks,
+    'Нет активных задач с критическим приоритетом.',
+    (task, priority) => `${task.due !== null ? formatDateTime(task.due) : 'Без срока'} · ${priority.title}`
+  )
 }
 
 function renderCalendar() {
