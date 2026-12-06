@@ -76,14 +76,18 @@ const counterDone = document.querySelector('#counter-done')
 const btnClear = document.querySelector('#btn-clear')
 const filtersEl = document.querySelector('#filters')
 const sortSelect = document.querySelector('#sort-select')
-const bottomNav = document.querySelector('#bottom-nav')
-const navAdd = document.querySelector('#nav-add')
-const navMore = document.querySelector('#nav-more')
+const sidebar = document.querySelector('#sidebar')
+const sidebarNav = document.querySelector('#sidebar-nav')
+const sidebarBackdrop = document.querySelector('#sidebar-backdrop')
+const sidebarToggle = document.querySelector('#sidebar-toggle')
+const menuBtn = document.querySelector('#menu-btn')
+const profileName = document.querySelector('#profile-name')
+const profileStatus = document.querySelector('#profile-status')
+const profileAvatar = document.querySelector('#profile-avatar')
+const fabAdd = document.querySelector('#fab-add')
 const backdrop = document.querySelector('#sheet-backdrop')
 const addSheet = document.querySelector('#add-sheet')
 const addSheetBody = document.querySelector('#add-sheet-body')
-const moreSheet = document.querySelector('#more-sheet')
-const moreSheetBody = document.querySelector('#more-sheet-body')
 const footerSlot = document.querySelector('#footer-slot')
 const syncStatus = document.querySelector('#sync-status')
 const syncIndicator = document.querySelector('#sync-indicator')
@@ -165,15 +169,6 @@ function moveFormToSheet() {
   }
 }
 
-function moveFooter() {
-  if (isMobile() && footerSlot.contains(document.querySelector('#app-footer'))) {
-    moreSheetBody.append(document.querySelector('#app-footer'))
-  } else if (!isMobile() && moreSheetBody.contains(document.querySelector('#app-footer'))) {
-    footerSlot.append(document.querySelector('#app-footer'))
-    closeSheets()
-  }
-}
-
 function openSheet(sheet) {
   closeSheets()
   sheet.hidden = false
@@ -190,29 +185,59 @@ function openSheet(sheet) {
 }
 
 function closeSheets() {
-  for (const sheet of [addSheet, moreSheet]) {
-    sheet.classList.remove('is-open')
-    sheet.hidden = true
-  }
+  addSheet.classList.remove('is-open')
+  addSheet.hidden = true
   backdrop.classList.remove('is-open')
   backdrop.hidden = true
 }
 
-navAdd.addEventListener('click', () => openSheet(addSheet))
-navMore.addEventListener('click', () => openSheet(moreSheet))
-backdrop.addEventListener('click', closeSheets)
-
-for (const closeBtn of document.querySelectorAll('.sheet-close')) {
-  closeBtn.addEventListener('click', closeSheets)
+function setSidebar(open) {
+  const wasOpen = sidebar.classList.contains('is-open')
+  sidebar.classList.toggle('is-open', open)
+  sidebarBackdrop.classList.toggle('is-open', open)
+  sidebarBackdrop.hidden = !open
+  if (wasOpen && !open && isMobile()) menuBtn.focus()
 }
 
+function setSidebarCollapsed(collapsed) {
+  document.body.classList.toggle('sidebar-collapsed', collapsed)
+  sidebarToggle.setAttribute('aria-expanded', String(!collapsed))
+  sidebarToggle.setAttribute('aria-label', collapsed ? 'Развернуть панель' : 'Свернуть панель')
+  try {
+    localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0')
+  } catch {
+    // Без сохранения панель просто останется развёрнутой
+  }
+}
+
+setSidebarCollapsed(localStorage.getItem('sidebar-collapsed') === '1')
+
+sidebarToggle.addEventListener('click', () => {
+  setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'))
+})
+
+menuBtn.addEventListener('click', () => setSidebar(true))
+sidebarBackdrop.addEventListener('click', () => setSidebar(false))
+
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && (!addSheet.hidden || !moreSheet.hidden)) closeSheets()
+  if (event.key === 'Escape') {
+    if (!addSheet.hidden) closeSheets()
+    else if (sidebar.classList.contains('is-open')) setSidebar(false)
+  }
 })
 
 window.addEventListener('resize', () => {
   moveFormToSheet()
-  moveFooter()
+})
+
+fabAdd.addEventListener('click', () => {
+  if (isMobile()) {
+    moveFormToSheet()
+    openSheet(addSheet)
+  } else {
+    setPage('tasks')
+    input.focus()
+  }
 })
 
 syncForm.addEventListener('submit', async (event) => {
@@ -231,15 +256,10 @@ syncLogout.addEventListener('click', () => {
   updateSyncUI('Вышли из аккаунта. Данные на этом устройстве сохранены.', false)
 })
 
-bottomNav.addEventListener('click', (event) => {
-  const btn = event.target.closest('.nav-btn')
-  if (!btn || btn === navAdd || btn === navMore) return
-  if (btn.dataset.page) setPage(btn.dataset.page)
-})
-
-document.querySelector('#section-nav').addEventListener('click', (event) => {
+sidebarNav.addEventListener('click', (event) => {
   const btn = event.target.closest('[data-page]')
-  if (btn) setPage(btn.dataset.page)
+  if (!btn) return
+  openModulePage(btn.dataset.page)
 })
 
 document.querySelectorAll('[data-open-tasks]').forEach((button) => {
@@ -249,30 +269,30 @@ document.querySelectorAll('[data-open-calendar]').forEach((button) => {
   button.addEventListener('click', () => setPage('calendar'))
 })
 
-document.querySelector('.more-links').addEventListener('click', (event) => {
-  const button = event.target.closest('[data-open-page]')
-  if (!button) return
-  const page = button.dataset.openPage
-  const labels = {
-    nutrition: ['Питание', 'Дневник питания и учёт КБЖУ.'],
-    training: ['Тренировки', 'План занятий и отслеживание прогресса.'],
-    analytics: ['Аналитика', 'Сводка по задачам, привычкам и целям.'],
-    goals: ['Цели', 'Долгосрочные планы и следующие шаги.'],
+const MODULE_PAGES = {
+  nutrition: ['Питание', 'Дневник питания и учёт КБЖУ.'],
+  training: ['Тренировки', 'План занятий и отслеживание прогресса.'],
+  analytics: ['Аналитика', 'Сводка по задачам, привычкам и целям.'],
+  goals: ['Цели', 'Долгосрочные планы и следующие шаги.'],
+}
+
+function openModulePage(page) {
+  const labels = MODULE_PAGES[page]
+  if (labels) {
+    const [title, description] = labels
+    let view = document.querySelector(`[data-page-content="${page}"]`)
+    if (!view) {
+      view = document.createElement('section')
+      view.className = 'page-section module-page'
+      view.dataset.pageContent = page
+      view.innerHTML = `<div class="page-heading"><p class="eyebrow">MY TASKS</p><h2></h2><p></p></div><article class="panel-card module-empty"><span class="module-icon">✦</span><h3>Раздел готов к наполнению</h3><p>Сначала соберём удобную основу и синхронизацию, затем подключим данные этого раздела.</p></article>`
+      view.querySelector('h2').textContent = title
+      view.querySelector('.page-heading > p:last-child').textContent = description
+      document.querySelector('.app').append(view)
+    }
   }
-  const [title, description] = labels[page]
-  let view = document.querySelector(`[data-page-content="${page}"]`)
-  if (!view) {
-    view = document.createElement('section')
-    view.className = 'page-section module-page'
-    view.dataset.pageContent = page
-    view.innerHTML = `<div class="page-heading"><p class="eyebrow">MY TASKS</p><h2></h2><p></p></div><article class="panel-card module-empty"><span class="module-icon">✦</span><h3>Раздел готов к наполнению</h3><p>Сначала соберём удобную основу и синхронизацию, затем подключим данные этого раздела.</p></article>`
-    view.querySelector('h2').textContent = title
-    view.querySelector('.page-heading > p:last-child').textContent = description
-    document.querySelector('.app').append(view)
-  }
-  closeSheets()
   setPage(page)
-})
+}
 
 form.addEventListener('submit', (event) => {
   event.preventDefault()
@@ -412,6 +432,18 @@ function updateSyncUI(message, connected = Boolean(syncSession)) {
   syncPassword.disabled = Boolean(syncSession)
   syncForm.querySelector('button[type="submit"]').hidden = Boolean(syncSession)
   syncSignup.hidden = Boolean(syncSession)
+  updateProfileUI(message, connected)
+}
+
+function updateProfileUI(message, connected = Boolean(syncSession)) {
+  const email = syncSession?.user?.email
+  if (email) {
+    profileName.textContent = email
+    profileAvatar.textContent = email.slice(0, 1).toUpperCase()
+  }
+  profileStatus.textContent = connected
+    ? 'Синхронизация включена'
+    : message || 'Локальный режим'
 }
 
 async function authenticate(mode) {
@@ -617,16 +649,9 @@ function render() {
   for (const btn of filtersEl.querySelectorAll('.filter-btn')) {
     btn.classList.toggle('is-active', btn.dataset.filter === filter)
   }
-  for (const btn of bottomNav.querySelectorAll('.nav-btn[data-filter]')) {
-    btn.classList.toggle('is-active', btn.dataset.filter === filter)
-  }
 }
 
 function setPage(page) {
-  if (page === 'more') {
-    openSheet(moreSheet)
-    return
-  }
   activePage = page
   for (const view of document.querySelectorAll('[data-page-content]')) {
     const active = view.dataset.pageContent === page
@@ -637,6 +662,7 @@ function setPage(page) {
     btn.classList.toggle('is-active', btn.dataset.page === page)
   }
   closeSheets()
+  setSidebar(false)
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -1148,7 +1174,6 @@ sortSelect.append(
 sortSelect.value = sort
 
 moveFormToSheet()
-moveFooter()
 render()
 if (!configured()) {
   updateSyncUI('Синхронизация пока не настроена. Пока задачи хранятся на этом устройстве.', false)
