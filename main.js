@@ -489,7 +489,7 @@ function loadTasks() {
             : t.due == null
               ? null
               : new Date(t.due).getTime() || null,
-        priority: PRIORITY_BY_VALUE.has(t.priority) ? t.priority : DEFAULT_PRIORITY,
+        priority: PRIORITY_BY_VALUE.has(String(t.priority)) ? String(t.priority) : ({ low: '2', medium: '3', high: '5' }[t.priority] || DEFAULT_PRIORITY),
         category: CATEGORY_BY_VALUE.has(t.category) ? t.category : DEFAULT_CATEGORY,
         icon: EVENT_EMOJIS.includes(t.icon) ? t.icon : null,
         reminder: normalizeReminder(t.reminder),
@@ -1051,6 +1051,8 @@ function buildDayTaskCard(task) {
   const prioBadge = document.createElement('span')
   prioBadge.className = `badge prio ${priority.className}`
   prioBadge.textContent = priority.label
+  prioBadge.title = `Приоритет: ${priority.title}`
+  prioBadge.setAttribute('aria-label', `Приоритет: ${priority.title}`)
   top.append(text, prioBadge)
 
   const meta = document.createElement('div')
@@ -1182,13 +1184,13 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
       cell.append(count)
       const dots = document.createElement('span')
       dots.className = 'cal-dots'
-      const byPriority = { high: 0, medium: 0, low: 0 }
+      const byPriority = Object.fromEntries(PRIORITIES.map((priority) => [priority.value, 0]))
       for (const t of dayTasks) {
         if (t.done) continue
         const p = PRIORITY_BY_VALUE.get(t.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
         if (byPriority[p.value] !== undefined) byPriority[p.value]++
       }
-      for (const value of ['high', 'medium', 'low']) {
+      for (const value of PRIORITIES.map((priority) => priority.value)) {
         if (byPriority[value] > 0) {
           const dot = document.createElement('i')
           dot.className = `cal-dot prio-${value}`
@@ -1344,6 +1346,8 @@ function renderView(item, body, task) {
   const priorityBadge = document.createElement('span')
   priorityBadge.className = 'badge prio ' + priority.className
   priorityBadge.textContent = priority.label
+  priorityBadge.title = `Приоритет: ${priority.title}`
+  priorityBadge.setAttribute('aria-label', `Приоритет: ${priority.title}`)
 
   top.append(text, priorityBadge)
 
