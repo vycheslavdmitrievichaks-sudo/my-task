@@ -735,10 +735,11 @@ const MODULE_PAGES = {
 }
 
 function openModulePage(page) {
+  let view = document.querySelector(`[data-page-content="${page}"]`)
   const labels = MODULE_PAGES[page]
   if (labels) {
     const [title, description] = labels
-    let view = document.querySelector(`[data-page-content="${page}"]`)
+    view = document.querySelector(`[data-page-content="${page}"]`) || view
     if (!view) {
       view = document.createElement('section')
       view.className = 'page-section module-page'
