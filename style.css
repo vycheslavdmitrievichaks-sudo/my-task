@@ -2496,6 +2496,21 @@ html[data-theme="light"] textarea {
 .profile-fields-grid label, .profile-email-field, .profile-password-form label { display: flex; flex-direction: column; gap: 7px; color: var(--text-muted); font-size: .88rem; }
 .profile-fields-grid input, .profile-email-field input, .profile-password-form input { width: 100%; min-height: 44px; padding: 10px 12px; color: var(--text); font: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; }
 .profile-fields-grid input:focus, .profile-email-field input:focus, .profile-password-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Hide native number steppers in profile height and weight fields. */
+#profile-height,
+#profile-weight {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+#profile-height::-webkit-inner-spin-button,
+#profile-height::-webkit-outer-spin-button,
+#profile-weight::-webkit-inner-spin-button,
+#profile-weight::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 .profile-email-field { max-width: 520px; margin: 18px 0; }
 .profile-email-field input[readonly] { opacity: .8; }
 .profile-password-form { display: grid; gap: 14px; max-width: 520px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
