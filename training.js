@@ -30,7 +30,7 @@ export function initTraining(root) {
     <div class="page-heading"><p class="eyebrow">СИЛА И ПРОГРЕСС</p><h2>Тренировки</h2><p>Планируй занятия, записывай выполненные упражнения и отслеживай регулярность.</p></div>
     <div class="training-actions"><button type="button" class="btn-add" data-action="start">＋ Начать тренировку</button><button type="button" class="btn-secondary" data-action="new-plan">＋ Создать программу</button></div>
     <div class="training-overview-grid">
-      <article class="summary-card"><span>Тренировок всего</span><strong data-stat="total">0</strong><small>Сохранённых занятий</small></article>
+      <article class="summary-card"><span>Выполнено тренировок</span><strong data-stat="total">0</strong><small>Завершённых занятий</small></article>
       <article class="summary-card"><span>За эту неделю</span><strong data-stat="week">0</strong><small>Выполненных тренировок</small></article>
       <article class="summary-card"><span>Последняя тренировка</span><strong data-stat="last">—</strong><small data-stat="last-name">Пока нет записей</small></article>
     </div>
@@ -82,10 +82,11 @@ export function initTraining(root) {
   function render() {
     const now = new Date()
     const monday = new Date(now); monday.setHours(0,0,0,0); monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
-    const weekCount = state.workouts.filter(w=>{const d=new Date(w.date+'T12:00:00');return d>=monday}).length
-    $(root,'[data-stat="total"]').textContent=state.workouts.length
+    const completed = state.workouts.filter(w=>w.status!=='planned'&&w.status!=='in-progress')
+    const weekCount = completed.filter(w=>{const d=new Date(w.date+'T12:00:00');return d>=monday}).length
+    $(root,'[data-stat="total"]').textContent=completed.length
     $(root,'[data-stat="week"]').textContent=weekCount
-    const last=[...state.workouts].sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start))[0]
+    const last=[...completed].sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start))[0]
     $(root,'[data-stat="last"]').textContent=last?new Date(last.date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):'—'
     $(root,'[data-stat="last-name"]').textContent=last?(last.title||'Тренировка'):'Пока нет записей'
     list('schedule').innerHTML=DAYS.map((day,i)=>{
@@ -93,7 +94,7 @@ export function initTraining(root) {
       return `<div class="training-week-day"><strong>${day}</strong><div>${assigned.length?assigned.map(p=>`<button type="button" class="training-schedule-chip" data-start-plan="${p.id}">${esc(p.name)} <span>Начать →</span></button>`).join(''):'<span class="training-muted">Нет запланированной тренировки</span>'}</div></div>`
     }).join('')
     list('plans').innerHTML=state.plans.length?state.plans.map(p=>`<article class="training-plan-card"><div><h4>${esc(p.name)}</h4><p>${p.days.length? p.days.map(d=>DAYS[d].slice(0,2)).join(' · '):'Без расписания'} · ${p.exercises.length} упражнений</p><ul>${p.exercises.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><button type="button" class="btn-add" data-start-plan="${p.id}">Начать</button></article>`).join(''):'<p class="empty-state">Пока нет программ. Создай первую программу тренировок.</p>'
-    list('history').innerHTML=state.workouts.length?[...state.workouts].sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)).slice(0,8).map(w=>`<article class="training-history-item"><div><strong>${esc(w.title||'Тренировка')}</strong><span>${new Date(w.date+'T12:00:00').toLocaleDateString('ru-RU')} · ${esc(w.start)}–${esc(w.end||'—')}</span><small>${w.exercises.length} упражнений · ${w.exercises.reduce((n,e)=>n+e.sets.length,0)} подходов</small></div></article>`).join(''):'<p class="empty-state">Здесь появятся сохранённые тренировки.</p>'
+    list('history').innerHTML=state.workouts.length?[...state.workouts].sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start)).slice(0,12).map(w=>{const completed=w.status!=='planned'&&w.status!=='in-progress';return `<article class="training-history-item"><div><strong>${esc(w.title||'Тренировка')}</strong><span>${new Date(w.date+'T12:00:00').toLocaleDateString('ru-RU')} · ${esc(w.start)}–${esc(w.end||'—')}</span><small>${w.exercises.length} упражнений · ${w.exercises.reduce((n,e)=>n+e.sets.length,0)} подходов · ${completed?'Выполнена':'Запланирована'}</small>${`<button type="button" class="${completed?'btn-secondary':'btn-add'} training-complete-button" data-toggle-workout-status="${w.id}">${completed?'Вернуть в запланированные':'Отметить выполненной'}</button>`}</div></article>`}).join(''):'<p class="empty-state">Здесь появятся сохранённые тренировки.</p>'
   }
   function addExercise(name='') {
     const card=document.createElement('div');card.className='training-exercise-entry'
@@ -129,6 +130,8 @@ export function initTraining(root) {
     if(action==='start')openSession()
     if(action==='close'){planDialog.close();sessionDialog.close()}
     if(action==='add-exercise')addExercise()
+    const toggleStatus=event.target.closest('[data-toggle-workout-status]')
+    if(toggleStatus){const workout=state.workouts.find(w=>w.id===toggleStatus.dataset.toggleWorkoutStatus);if(workout){const completed=workout.status==='planned'||workout.status==='in-progress';workout.status=completed?'completed':'planned';if(completed)workout.completedAt=Date.now();else delete workout.completedAt;persist();render();window.dispatchEvent(new CustomEvent('mytasks:training-saved',{detail:workout}))}return}
     const start=event.target.closest('[data-start-plan]')
     if(start)openSession(start.dataset.startPlan)
     const add=event.target.closest('.training-add-set');if(add)addSet(add.closest('.training-exercise-entry'))
@@ -150,7 +153,7 @@ export function initTraining(root) {
     })).filter(e=>e.name)
     if(!exercises.length){alert('Добавь хотя бы одно упражнение.');return}
     const plan=state.plans.find(p=>p.id===sessionForm.elements.plan.value)
-    const workout={id:uid(),planId:plan?.id||null,title:sessionForm.elements.title.value.trim()||plan?.name||'Свободная тренировка',date:sessionForm.elements.date.value,start:sessionForm.elements.start.value,end:sessionForm.elements.end.value,exercises}
+    const workout={id:uid(),planId:plan?.id||null,title:sessionForm.elements.title.value.trim()||plan?.name||'Свободная тренировка',date:sessionForm.elements.date.value,start:sessionForm.elements.start.value,end:sessionForm.elements.end.value,exercises,status:'planned'}
     state.workouts.push(workout)
     persist();render()
     window.dispatchEvent(new CustomEvent('mytasks:training-saved',{detail:workout}))

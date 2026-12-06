@@ -970,6 +970,20 @@ function openFinanceEntry(type) {
   financeEntryName.placeholder=type==='income'?'Например, зарплата':'Например, покупка продуктов'
   financeEntryDialog.showModal()
 }
+document.querySelectorAll('.finance-hover-card').forEach(card=>{
+  card.setAttribute('aria-expanded','false')
+  card.addEventListener('click',event=>{
+    if(!window.matchMedia('(max-width: 700px)').matches)return
+    if(event.target.closest('button,a,input,select,textarea'))return
+    const expanded=card.classList.toggle('is-expanded')
+    card.setAttribute('aria-expanded',String(expanded))
+  })
+  card.addEventListener('keydown',event=>{
+    if(!window.matchMedia('(max-width: 700px)').matches)return
+    if(event.key!=='Enter'&&event.key!==' ')return
+    event.preventDefault();card.click()
+  })
+})
 document.querySelector('#finance-add-income').addEventListener('click',()=>openFinanceEntry('income'))
 document.querySelector('#finance-add-expense').addEventListener('click',()=>openFinanceEntry('expense'))
 document.querySelector('#finance-add-payment').addEventListener('click',()=>{financePaymentForm.reset();financePaymentDate.value=financeDateInput();financePaymentPriority.value='important';financePaymentDialog.showModal()})
@@ -1079,7 +1093,7 @@ window.addEventListener('mytasks:training-saved', (event) => {
     id: eventId,
     text: workout.title || 'Тренировка',
     description: `Тренировка из журнала My Tasks\n${description}`,
-    done: false,
+    done: workout.status === 'completed',
     createdAt: Date.now(),
     due,
     priority: DEFAULT_PRIORITY,
@@ -1468,6 +1482,8 @@ function setPage(page) {
   for (const view of document.querySelectorAll('[data-page-content]')) {
     const active = view.dataset.pageContent === page
     view.hidden = !active
+    view.style.display = active ? '' : 'none'
+    view.setAttribute('aria-hidden',String(!active))
     view.classList.toggle('is-active', active)
   }
   for (const btn of document.querySelectorAll('[data-page]')) {
