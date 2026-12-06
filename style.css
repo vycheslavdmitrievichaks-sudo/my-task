@@ -2694,7 +2694,7 @@ body[data-app-background="lavender"] {
 body[data-app-background="photo-lake"],
 body[data-app-background="photo-sea"],
 body[data-app-background="photo-mountain"] {
-  background-image: linear-gradient(rgba(7, 12, 20, var(--app-background-overlay, .72)), rgba(7, 12, 20, var(--app-background-overlay, .72))), var(--selected-app-background);
+  background-image: linear-gradient(rgba(7, 12, 20, var(--app-background-overlay, .55)), rgba(7, 12, 20, var(--app-background-overlay, .72))), var(--selected-app-background);
 }
 body[data-app-background="photo-lake"] { --selected-app-background: url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85"); }
 body[data-app-background="photo-sea"] { --selected-app-background: url("https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2000&q=85"); }
