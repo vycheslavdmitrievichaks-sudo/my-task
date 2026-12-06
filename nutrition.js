@@ -323,13 +323,46 @@ export function initNutrition() {
     button.disabled = true
     try {
       const url = new URL('https://world.openfoodfacts.org/cgi/search.pl')
-      url.search = new URLSearchParams({ search_terms: query, search_simple: '1', action: 'process', json: '1', page_size: '8', fields: 'product_name,brands,nutriments,code' }).toString()
-      const response = await fetch(url, { headers: { Accept: 'application/json' } })
-      if (!response.ok) throw new Error('База продуктов временно недоступна (' + response.status + ').')
+      url.search = new URLSearchParams({
+        search_terms: query,
+        search_simple: '1',
+        action: 'process',
+        json: '1',
+        page_size: '8',
+        fields: 'product_name,brands,nutriments,code',
+      }).toString()
+
+      let response
+      try {
+        response = await fetch(url.toString(), {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+        })
+      } catch {
+        throw new Error('Не удалось связаться с Open Food Facts. Проверь подключение к интернету или попробуй позже. Данные можно заполнить вручную.')
+      }
+
+      if (response.status === 429 || response.status === 503) {
+        throw new Error('Open Food Facts временно ограничил поиск или перегружен (HTTP ' + response.status + '). Подожди немного и попробуй снова. Данные КБЖУ можно ввести вручную.')
+      }
+      if (!response.ok) {
+        throw new Error('Open Food Facts вернул ошибку HTTP ' + response.status + '. Попробуй позже или введи КБЖУ вручную.')
+      }
+
+      const contentType = response.headers.get('content-type') || ''
+      if (!contentType.includes('json')) {
+        throw new Error('База продуктов вернула не JSON-ответ. Вероятно, сервис временно недоступен. Попробуй позже или введи данные вручную.')
+      }
+
       const data = await response.json()
-      results.innerHTML = ''
       const products = (data.products || []).filter((p) => p.product_name && p.nutriments)
-      if (!products.length) { results.textContent = 'Ничего не найдено. Можно ввести данные вручную.'; return }
+      results.innerHTML = ''
+      if (!products.length) {
+        results.textContent = 'Ничего не найдено. Попробуй другое название или введи данные вручную.'
+        return
+      }
+
       for (const product of products) {
         const n = product.nutriments
         const kcal = Number(n['energy-kcal_100g'] ?? n['energy-kcal_value'] ?? (Number(n['energy-kj_100g']) / 4.184))
@@ -359,10 +392,12 @@ export function initNutrition() {
         })
         results.append(item)
       }
-      if (!results.children.length) results.textContent = 'У найденных продуктов нет корректных данных КБЖУ.'
+      if (!results.children.length) results.textContent = 'У найденных продуктов нет корректных данных КБЖУ. Можно ввести значения вручную.'
     } catch (error) {
       results.textContent = error.message || 'Не удалось выполнить поиск. Введи значения вручную.'
-    } finally { button.disabled = false }
+    } finally {
+      button.disabled = false
+    }
   })
 
   $('#nutrition-open-recipe').addEventListener('click', () => {
