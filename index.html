@@ -302,8 +302,6 @@
                 <div class="cal-stat"><span>Готово</span><strong id="cal-stat-done">0</strong></div>
                 <div class="cal-stat"><span>Просрочено</span><strong id="cal-stat-overdue">0</strong></div>
               </div>
-              <ul class="cal-week-tasks cal-day-tasks" id="cal-day-tasks"></ul>
-              <p class="empty-state" id="cal-day-empty">Нет задач на этот день.</p>
             </article>
             <article class="panel-card">
               <div class="panel-heading">
@@ -408,6 +406,14 @@
         <button class="sheet-close" type="button" aria-label="Закрыть">×</button>
       </div>
       <div class="sheet-body" id="add-sheet-body"></div>
+    </section>
+
+    <section class="sheet event-detail-sheet" id="event-sheet" hidden aria-label="Событие" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2 id="event-sheet-title">Событие</h2>
+        <button class="sheet-close" type="button" aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body" id="event-sheet-body"></div>
     </section>
 
     <script type="module" src="/main.js"></script>
