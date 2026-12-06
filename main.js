@@ -1047,6 +1047,36 @@ function saveTasks() {
   void pushTasks()
 }
 
+window.addEventListener('mytasks:training-saved', (event) => {
+  const workout = event.detail
+  if (!workout?.id || !workout.date || !workout.start) return
+  const due = new Date(`${workout.date}T${workout.start}`).getTime()
+  if (!Number.isFinite(due)) return
+  const description = workout.exercises.map(exercise => {
+    const sets = exercise.sets.map((set, index) => `${index + 1}) ${set.weight} кг × ${set.reps}`).join(', ')
+    return `${exercise.name}: ${sets || 'подходы не указаны'}`
+  }).join('\n')
+  const eventId = `training-${workout.id}`
+  const calendarEvent = {
+    id: eventId,
+    text: workout.title || 'Тренировка',
+    description: `Тренировка из журнала My Tasks\\n${description}`,
+    done: false,
+    createdAt: Date.now(),
+    due,
+    priority: DEFAULT_PRIORITY,
+    category: 'training',
+    icon: '🏋️',
+    reminder: null,
+  }
+  const existing = tasks.findIndex(task => task.id === eventId)
+  if (existing >= 0) tasks[existing] = calendarEvent
+  else tasks.unshift(calendarEvent)
+  saveTasks()
+  render()
+  renderCalendar()
+})
+
 function loadSession() {
   try {
     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')
