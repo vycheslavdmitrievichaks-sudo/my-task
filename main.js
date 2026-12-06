@@ -981,7 +981,7 @@ document.querySelectorAll('.finance-hover-card').forEach(card=>{
   card.addEventListener('keydown',event=>{
     if(!window.matchMedia('(max-width: 700px)').matches)return
     if(event.key!=='Enter'&&event.key!==' ')return
-    event.preventDefault();const expanded=card.classList.toggle('is-expanded');card.setAttribute('aria-expanded',String(expanded))
+    event.preventDefault();card.click()
   })
 })
 document.querySelector('#finance-add-income').addEventListener('click',()=>openFinanceEntry('income'))
@@ -1482,6 +1482,8 @@ function setPage(page) {
   for (const view of document.querySelectorAll('[data-page-content]')) {
     const active = view.dataset.pageContent === page
     view.hidden = !active
+    view.style.display = active ? '' : 'none'
+    view.setAttribute('aria-hidden',String(!active))
     view.classList.toggle('is-active', active)
   }
   for (const btn of document.querySelectorAll('[data-page]')) {
