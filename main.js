@@ -417,7 +417,12 @@ function normalizeDayMarks(saved) {
 
 function loadDayMarks() {
   try {
-    return normalizeDayMarks(JSON.parse(localStorage.getItem(scopedKey(DAY_MARKS_KEY)) || '{}'))
+    let raw = localStorage.getItem(scopedKey(DAY_MARKS_KEY))
+    if (raw === null && accountSuffix() === ':local') {
+      const legacy = localStorage.getItem(DAY_MARKS_KEY)
+      if (legacy !== null) { raw = legacy; localStorage.setItem(scopedKey(DAY_MARKS_KEY), legacy) }
+    }
+    return normalizeDayMarks(JSON.parse(raw || '{}'))
   } catch {
     return {}
   }
@@ -1016,7 +1021,11 @@ function paymentsForDay(dayStart) {
 }
 function loadTasks() {
   try {
-    const raw = localStorage.getItem(scopedKey(STORAGE_KEY))
+    let raw = localStorage.getItem(scopedKey(STORAGE_KEY))
+    if (raw === null && accountSuffix() === ':local') {
+      const legacy = localStorage.getItem(STORAGE_KEY)
+      if (legacy !== null) { raw = legacy; localStorage.setItem(scopedKey(STORAGE_KEY), legacy) }
+    }
     const parsed = raw ? JSON.parse(raw) : []
     if (!Array.isArray(parsed)) return []
     return parsed
@@ -1310,7 +1319,9 @@ async function pullTasks() {
     const rows = await response.json()
     if (!response.ok) throw new Error(rows.message || 'Не удалось загрузить задачи')
     const payload = rows.length ? rows[0].payload : null
-    if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+    if (localStorage.getItem(scopedKey(PENDING_SYNC_KEY)) === '1') {
+      await writeTasks()
+    } else if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
       tasks = Array.isArray(payload.tasks) ? payload.tasks : []
       dayMarks = normalizeDayMarks(payload.dayMarks || {})
       localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(tasks))
