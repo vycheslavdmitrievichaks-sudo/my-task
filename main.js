@@ -70,6 +70,7 @@ let syncQueued = false
 const form = document.querySelector('#task-form')
 const formSlotTop = document.querySelector('#form-slot-top')
 const input = document.querySelector('#task-input')
+const descriptionInput = document.querySelector('#task-description')
 const dueInput = document.querySelector('#task-due')
 const categorySelect = document.querySelector('#task-category')
 const prioritySelect = document.querySelector('#task-priority')
@@ -485,6 +486,7 @@ form.addEventListener('submit', (event) => {
   tasks.unshift({
     id: createTaskId(),
     text,
+    description: descriptionInput.value.trim(),
     done: false,
     createdAt: Date.now(),
     due: dueInput.value ? new Date(dueInput.value).getTime() : null,
@@ -493,6 +495,7 @@ form.addEventListener('submit', (event) => {
     icon: categorySelect.value,
   })
   input.value = ''
+  descriptionInput.value = ''
   dueInput.value = ''
   categorySelect.value = DEFAULT_EVENT_EMOJI
   prioritySelect.value = DEFAULT_PRIORITY
@@ -586,6 +589,7 @@ function loadTasks() {
       .map((t) => ({
         id: typeof t.id === 'string' ? t.id : createTaskId(),
         text: t.text.trim(),
+        description: typeof t.description === 'string' ? t.description : '',
         done: t.done === true,
         createdAt:
           typeof t.createdAt === 'number' && Number.isFinite(t.createdAt) ? t.createdAt : Date.now(),
@@ -1505,7 +1509,14 @@ function renderView(item, body, task) {
   reminder.setAttribute('aria-label', 'Настроить напоминание')
   actions.append(reminder, edit, del)
 
-  body.append(top, meta, created, actions)
+  body.append(top, meta, created)
+  if (task.description) {
+    const description = document.createElement('p')
+    description.className = 'task-description'
+    description.textContent = task.description
+    body.append(description)
+  }
+  body.append(actions)
   if (task.reminder) {
     const reminderInfo = document.createElement('p')
     reminderInfo.className = 'task-reminder-info'
@@ -1523,6 +1534,14 @@ function renderEditing(item, body, task) {
   editInput.type = 'text'
   editInput.maxLength = 200
   editInput.value = task.text
+
+  const descriptionEdit = document.createElement('textarea')
+  descriptionEdit.className = 'task-edit-description'
+  descriptionEdit.rows = 3
+  descriptionEdit.maxLength = 5000
+  descriptionEdit.placeholder = 'Описание задачи (необязательно)'
+  descriptionEdit.value = task.description || ''
+
   editInput.focus()
   editInput.setSelectionRange(editInput.value.length, editInput.value.length)
 
@@ -1554,7 +1573,7 @@ function renderEditing(item, body, task) {
 
   actions.append(save, cancel)
 
-  body.append(editInput, dueEdit, row, actions)
+  body.append(editInput, descriptionEdit, dueEdit, row, actions)
 }
 
 function buildSelect(options, selected, className) {
@@ -1775,6 +1794,7 @@ function finishEditing(id) {
   reminderEditingId = null
   const scope = list.querySelector(`[data-id="${CSS.escape(id)}"]`)
   const inputEl = scope?.querySelector('.task-edit-input')
+  const descriptionEl = scope?.querySelector('.task-edit-description')
   const dueEl = scope?.querySelector('.task-edit-due')
   const priorityEl = scope?.querySelector('.task-edit-priority')
   const categoryEl = scope?.querySelector('.task-edit-category')
@@ -1783,6 +1803,7 @@ function finishEditing(id) {
   const task = tasks.find((t) => t.id === id)
   if (task && text) {
     task.text = text
+    task.description = descriptionEl ? descriptionEl.value.trim() : (task.description || '')
     task.due = dueEl && dueEl.value ? new Date(dueEl.value).getTime() : null
     if (priorityEl) task.priority = priorityEl.value
     if (categoryEl) task.icon = categoryEl.value
