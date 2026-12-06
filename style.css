@@ -1590,6 +1590,29 @@ body {
   gap: 3px;
 }
 
+.cal-task-count {
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.cal-category-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 0.66rem;
+  line-height: 1;
+}
+
+.calendar-layout.is-period-view {
+  display: block;
+}
+
+.calendar-layout.is-period-view .calendar-main {
+  width: 100%;
+}
+
 .cal-dot {
   width: 7px;
   height: 7px;
@@ -1897,6 +1920,14 @@ body {
     min-height: 88px;
   }
 
+  .cal-task-count {
+    font-size: 0.68rem;
+  }
+
+  .cal-category-icons {
+    font-size: 0.76rem;
+  }
+
   .cal-chips {
     display: flex;
     flex-direction: column;
@@ -1933,7 +1964,230 @@ body {
     grid-template-columns: 1fr;
   }
 
+  .cal-week-col-head {
+    min-height: 46px;
+  }
+
   .cal-week-col-body {
     min-height: 0;
   }
+}
+
+/* ---------- Рабочее пространство: обновлённая оболочка ---------- */
+
+/* Сохраняем корректную работу атрибута hidden даже для grid/flex-элементов. */
+[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --sidebar-width: 264px;
+  }
+
+  .sidebar {
+    padding: 22px 16px;
+    background: linear-gradient(180deg, #191e27 0%, #151922 100%);
+    border-right-color: #293140;
+  }
+
+  .sidebar-profile {
+    padding: 10px 8px 18px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+  }
+
+  .profile-avatar {
+    width: 42px;
+    height: 42px;
+    box-shadow: 0 5px 16px rgba(59, 130, 246, 0.22);
+  }
+
+  .sidebar-nav {
+    gap: 6px;
+    margin-top: 20px;
+    padding-right: 2px;
+  }
+
+  .sidebar-nav button,
+  .sidebar-settings {
+    min-height: 46px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    font-size: 0.94rem;
+  }
+
+  .sidebar-nav button.is-active {
+    color: #f8fbff;
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.24), rgba(59, 130, 246, 0.10));
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .sidebar-bottom {
+    padding-top: 14px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 34px clamp(24px, 3.2vw, 56px) 84px calc(var(--sidebar-width) + clamp(24px, 3.2vw, 56px));
+  }
+
+  .app-header {
+    margin-bottom: 34px;
+    padding-bottom: 24px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .app-header h1 {
+    font-size: clamp(2rem, 2.5vw, 2.5rem);
+    letter-spacing: -0.045em;
+  }
+
+  .app-subtitle {
+    margin-top: 6px;
+    font-size: 0.96rem;
+  }
+
+  .sync-card,
+  .install-card {
+    display: inline-block;
+    width: min(100%, 460px);
+    margin: 18px 12px 0 0;
+    vertical-align: top;
+    border-radius: 13px;
+  }
+
+  .welcome-row {
+    margin: 8px 0 26px;
+  }
+
+  .welcome-row h2,
+  .page-heading h2 {
+    font-size: clamp(1.7rem, 2vw, 2.15rem);
+  }
+
+  .summary-grid,
+  .finance-grid {
+    gap: 18px;
+  }
+
+  .summary-card,
+  .panel-card {
+    border-radius: 16px;
+  }
+
+  .summary-card {
+    padding: 22px;
+  }
+
+  .panel-card {
+    padding: 22px;
+  }
+
+  .calendar-layout {
+    gap: 18px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .app {
+    padding-right: 64px;
+    padding-left: calc(var(--sidebar-width) + 64px);
+  }
+}
+
+/* ---------- Аккаунт и синхронизация в боковой панели ---------- */
+
+.account-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.account-menu > summary {
+  cursor: pointer;
+  list-style: none;
+  outline: none;
+}
+
+.account-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.account-menu[open] > summary {
+  background: var(--surface-hover);
+}
+
+.account-panel {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 8px 0 0;
+  padding: 14px;
+  text-align: left;
+  border-radius: 13px;
+}
+
+.account-panel-heading {
+  margin-bottom: 8px;
+}
+
+.account-panel-heading h3 {
+  margin: 2px 0 0;
+  font-size: 0.98rem;
+}
+
+.account-sync-status {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.account-panel .sync-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.account-panel .sync-field {
+  gap: 5px;
+}
+
+.account-panel .sync-field input {
+  min-height: 40px;
+}
+
+.account-panel .sync-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.account-panel .sync-actions button {
+  width: 100%;
+  min-height: 40px;
+}
+
+@media (min-width: 768px) {
+  .account-menu .account-panel {
+    display: block;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+}
+
+.cat-training.badge {
+  color: #c4b5fd;
+  background: rgba(139, 92, 246, 0.16);
 }

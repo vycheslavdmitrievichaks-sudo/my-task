@@ -10,6 +10,7 @@ export const PRIORITY_BY_VALUE = new Map(PRIORITIES.map((p) => [p.value, p]))
 
 export const CATEGORIES = [
   { value: 'work', label: 'Работа', className: 'cat-work' },
+  { value: 'training', label: 'Тренировка', className: 'cat-training' },
   { value: 'personal', label: 'Личное', className: 'cat-personal' },
   { value: 'learning', label: 'Обучение', className: 'cat-learning' },
   { value: 'finance', label: 'Финансы', className: 'cat-finance' },

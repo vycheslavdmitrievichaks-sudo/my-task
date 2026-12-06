@@ -18,13 +18,40 @@
     <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
     <aside class="sidebar" id="sidebar" aria-label="Основное меню">
-      <div class="sidebar-profile">
-        <span class="profile-avatar" id="profile-avatar" aria-hidden="true">П</span>
-        <span class="profile-info">
-          <span class="profile-name" id="profile-name">Пользователь</span>
-          <span class="profile-status" id="profile-status">Локальный режим</span>
-        </span>
-      </div>
+      <details class="account-menu">
+        <summary class="sidebar-profile" aria-label="Открыть аккаунт и синхронизацию">
+          <span class="profile-avatar" id="profile-avatar" aria-hidden="true">П</span>
+          <span class="profile-info">
+            <span class="profile-name" id="profile-name">Пользователь</span>
+            <span class="profile-status" id="profile-status">Локальный режим</span>
+          </span>
+        </summary>
+        <div class="sync-card account-panel">
+          <div class="panel-heading account-panel-heading">
+            <div>
+              <p class="eyebrow">АККАУНТ</p>
+              <h3>Синхронизация</h3>
+            </div>
+            <span class="sync-indicator" id="sync-indicator" aria-hidden="true"></span>
+          </div>
+          <p class="account-sync-status" id="sync-status">Проверяем синхронизацию…</p>
+          <form class="sync-form" id="sync-form">
+            <label class="sync-field">
+              <span>Электронная почта</span>
+              <input id="sync-email" type="email" autocomplete="username" required />
+            </label>
+            <label class="sync-field">
+              <span>Пароль</span>
+              <input id="sync-password" type="password" autocomplete="current-password" minlength="6" required />
+            </label>
+            <div class="sync-actions">
+              <button type="submit" class="sync-login">Войти</button>
+              <button type="button" class="sync-signup" id="sync-signup">Создать аккаунт</button>
+              <button type="button" class="sync-logout" id="sync-logout" hidden>Выйти</button>
+            </div>
+          </form>
+        </div>
+      </details>
 
       <nav class="sidebar-nav" id="sidebar-nav">
         <button type="button" data-page="home" class="is-active" aria-label="Обзор" data-tooltip="Обзор">
@@ -83,28 +110,6 @@
       <header class="app-header">
         <h1>My Tasks</h1>
         <p class="app-subtitle">Личные задачи — просто и быстро</p>
-        <details class="sync-card">
-          <summary>Синхронизация между устройствами</summary>
-          <div class="sync-status-row">
-            <span class="sync-indicator" id="sync-indicator" aria-hidden="true"></span>
-            <span id="sync-status">Проверяем синхронизацию…</span>
-          </div>
-          <form class="sync-form" id="sync-form">
-            <label class="sync-field">
-              <span>Электронная почта</span>
-              <input id="sync-email" type="email" autocomplete="username" required />
-            </label>
-            <label class="sync-field">
-              <span>Пароль</span>
-              <input id="sync-password" type="password" autocomplete="current-password" minlength="6" required />
-            </label>
-            <div class="sync-actions">
-              <button type="submit" class="sync-login">Войти</button>
-              <button type="button" class="sync-signup" id="sync-signup">Создать аккаунт</button>
-              <button type="button" class="sync-logout" id="sync-logout" hidden>Выйти</button>
-            </div>
-          </form>
-        </details>
         <details class="install-card">
           <summary>Установить приложение</summary>
           <div class="install-content">
