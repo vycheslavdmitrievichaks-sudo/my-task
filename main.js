@@ -949,6 +949,7 @@ profileDetailsForm.addEventListener('submit', async (event) => {
       localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
     }
     localStorage.setItem(profileDataStorageKey(), JSON.stringify(data))
+    window.dispatchEvent(new CustomEvent('mytasks:profile-updated', { detail: data }))
     const displayName = [data.firstName, data.lastName].filter(Boolean).join(' ')
     if (displayName) {
       profileName.textContent = displayName
