@@ -2064,3 +2064,90 @@ body {
     padding-left: calc(var(--sidebar-width) + 64px);
   }
 }
+
+/* ---------- Аккаунт и синхронизация в боковой панели ---------- */
+
+.account-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.account-menu > summary {
+  cursor: pointer;
+  list-style: none;
+  outline: none;
+}
+
+.account-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-menu > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.account-menu[open] > summary {
+  background: var(--surface-hover);
+}
+
+.account-panel {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 8px 0 0;
+  padding: 14px;
+  text-align: left;
+  border-radius: 13px;
+}
+
+.account-panel-heading {
+  margin-bottom: 8px;
+}
+
+.account-panel-heading h3 {
+  margin: 2px 0 0;
+  font-size: 0.98rem;
+}
+
+.account-sync-status {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.account-panel .sync-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 0;
+}
+
+.account-panel .sync-field {
+  gap: 5px;
+}
+
+.account-panel .sync-field input {
+  min-height: 40px;
+}
+
+.account-panel .sync-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.account-panel .sync-actions button {
+  width: 100%;
+  min-height: 40px;
+}
+
+@media (min-width: 768px) {
+  .account-menu .account-panel {
+    display: block;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+}
