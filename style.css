@@ -2923,3 +2923,70 @@ html[data-theme="light"][data-sidebar-color] .sidebar-nav button.is-active { bac
     max-height: none;
   }
 }
+
+
+/* Calendar date hover preview and event details. */
+.cal-day-popover {
+  position: fixed;
+  z-index: 120;
+  max-height: min(220px, calc(100vh - 24px));
+  overflow: auto;
+  padding: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .32);
+}
+.cal-day-popover > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: .9rem;
+}
+.cal-day-popover-list {
+  display: grid;
+  gap: 6px;
+}
+.cal-day-popover-item {
+  width: 100%;
+  padding: 9px 10px;
+  color: var(--text);
+  text-align: left;
+  background: var(--surface-2, var(--bg));
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.cal-day-popover-item:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover);
+}
+.event-detail-sheet {
+  width: min(560px, calc(100vw - 32px));
+}
+.event-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--text-muted);
+}
+.event-detail-description {
+  margin: 18px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.event-detail-status {
+  color: var(--text-muted);
+}
+.event-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.event-detail-actions button {
+  min-height: 40px;
+  padding: 9px 14px;
+}
