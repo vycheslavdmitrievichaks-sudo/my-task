@@ -386,7 +386,8 @@ export function initNutrition() {
       document.querySelectorAll('.nutrition-meal-picker').forEach((picker) => picker.remove())
       if (existing) return
       const picker = document.createElement('div')
-      button.insertAdjacentElement('afterend', picker)
+      const mealItems = mealCard.querySelector('.nutrition-meal-items')
+      mealItems.insertAdjacentElement('afterend', picker)
       renderMealPicker(button.dataset.addMeal, picker)
     })
   })
