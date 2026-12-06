@@ -144,6 +144,17 @@
               <output id="background-overlay-value">55%</output>
             </label>
           </article>
+          <article class="panel-card settings-card sidebar-color-settings-card">
+            <div><h3>Цвет боковой панели</h3><p>Выбери один из готовых цветов оформления меню.</p></div>
+            <div class="preset-color-options" id="sidebar-color-options" role="group" aria-label="Цвет боковой панели">
+              <button type="button" class="preset-color-button" data-sidebar-color="graphite" aria-label="Графит" aria-pressed="true" title="Графит"><span style="--preset-color:#64748b"></span></button>
+              <button type="button" class="preset-color-button" data-sidebar-color="blue" aria-label="Синий" aria-pressed="false" title="Синий"><span style="--preset-color:#3b82f6"></span></button>
+              <button type="button" class="preset-color-button" data-sidebar-color="teal" aria-label="Бирюзовый" aria-pressed="false" title="Бирюзовый"><span style="--preset-color:#14b8a6"></span></button>
+              <button type="button" class="preset-color-button" data-sidebar-color="green" aria-label="Зелёный" aria-pressed="false" title="Зелёный"><span style="--preset-color:#22c55e"></span></button>
+              <button type="button" class="preset-color-button" data-sidebar-color="violet" aria-label="Фиолетовый" aria-pressed="false" title="Фиолетовый"><span style="--preset-color:#8b5cf6"></span></button>
+              <button type="button" class="preset-color-button" data-sidebar-color="rose" aria-label="Розовый" aria-pressed="false" title="Розовый"><span style="--preset-color:#f43f5e"></span></button>
+            </div>
+          </article>
           <article class="panel-card settings-card">
             <div><h3 data-i18n="fontLabel">Размер шрифта</h3><p data-i18n="fontDescription">Настрой размер текста во всём приложении.</p></div>
             <label class="settings-control"><span class="sr-only" data-i18n="fontLabel">Размер шрифта</span>
@@ -268,8 +279,15 @@
         <div class="calendar-layout">
           <article class="panel-card calendar-main">
             <div class="cal-day-color-controls" aria-label="Цветовая отметка выбранного дня" hidden>
-              <label for="cal-day-color"><span>Цвет дня</span><strong id="cal-day-color-date">—</strong></label>
-              <input type="color" id="cal-day-color" value="#22c55e" aria-label="Выбрать цвет дня" />
+              <div class="cal-day-color-heading"><span>Цвет дня</span><strong id="cal-day-color-date">—</strong></div>
+              <div class="preset-color-options calendar-color-options" id="calendar-color-options" role="group" aria-label="Выбрать цвет дня">
+                <button type="button" class="preset-color-button" data-day-color="#64748b" aria-label="Графит" aria-pressed="false" title="Графит"><span style="--preset-color:#64748b"></span></button>
+                <button type="button" class="preset-color-button" data-day-color="#3b82f6" aria-label="Синий" aria-pressed="false" title="Синий"><span style="--preset-color:#3b82f6"></span></button>
+                <button type="button" class="preset-color-button" data-day-color="#14b8a6" aria-label="Бирюзовый" aria-pressed="false" title="Бирюзовый"><span style="--preset-color:#14b8a6"></span></button>
+                <button type="button" class="preset-color-button" data-day-color="#22c55e" aria-label="Зелёный" aria-pressed="false" title="Зелёный"><span style="--preset-color:#22c55e"></span></button>
+                <button type="button" class="preset-color-button" data-day-color="#8b5cf6" aria-label="Фиолетовый" aria-pressed="false" title="Фиолетовый"><span style="--preset-color:#8b5cf6"></span></button>
+                <button type="button" class="preset-color-button" data-day-color="#f43f5e" aria-label="Розовый" aria-pressed="false" title="Розовый"><span style="--preset-color:#f43f5e"></span></button>
+              </div>
               <button type="button" id="cal-day-color-clear" class="cal-day-color-clear" disabled>Убрать цвет</button>
             </div>
             <div class="cal-weekdays" id="cal-weekdays"></div>
