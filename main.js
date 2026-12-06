@@ -137,7 +137,7 @@ const calendarDayTasks = document.querySelector('#cal-day-tasks')
 const calendarDayEmpty = document.querySelector('#cal-day-empty')
 const calendarUpcoming = document.querySelector('#cal-upcoming')
 const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
-const calendarDayColor = document.querySelector('#cal-day-color')
+const calendarColorOptions = document.querySelector('#calendar-color-options')
 const calendarDayColorClear = document.querySelector('#cal-day-color-clear')
 const calendarDayColorDate = document.querySelector('#cal-day-color-date')
 let activePage = 'home'
@@ -146,6 +146,9 @@ const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', fon
 const BACKGROUND_KEY = 'my-tasks-app-background'
 const BACKGROUND_CUSTOM_KEY = 'my-tasks-custom-background'
 const BACKGROUND_OVERLAY_KEY = 'my-tasks-background-overlay'
+const SIDEBAR_COLOR_KEY = 'my-tasks-sidebar-color'
+const sidebarColorOptions = document.querySelector('#sidebar-color-options')
+const CALENDAR_COLOR_PRESETS = ['#64748b', '#3b82f6', '#14b8a6', '#22c55e', '#8b5cf6', '#f43f5e']
 const backgroundPresets = document.querySelector('#background-presets')
 const backgroundUpload = document.querySelector('#background-upload')
 const backgroundUploadStatus = document.querySelector('#background-upload-status')
@@ -265,6 +268,22 @@ backgroundUpload?.addEventListener('change', () => {
   reader.readAsDataURL(file)
 })
 
+function applySidebarColor() {
+  const selected = localStorage.getItem(SIDEBAR_COLOR_KEY) || 'graphite'
+  document.documentElement.dataset.sidebarColor = selected
+  sidebarColorOptions?.querySelectorAll('[data-sidebar-color]').forEach((button) => {
+    const active = button.dataset.sidebarColor === selected
+    button.classList.toggle('is-selected', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
+}
+sidebarColorOptions?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-sidebar-color]')
+  if (!button) return
+  localStorage.setItem(SIDEBAR_COLOR_KEY, button.dataset.sidebarColor)
+  applySidebarColor()
+})
+
 function applyAppearance() {
   const theme = localStorage.getItem(SETTINGS_KEYS.theme) || 'dark'
   const font = localStorage.getItem(SETTINGS_KEYS.font) || 'medium'
@@ -278,6 +297,7 @@ function applyAppearance() {
   if (settingLanguage) settingLanguage.value = localStorage.getItem(SETTINGS_KEYS.language) || 'ru'
   applyLanguage(localStorage.getItem(SETTINGS_KEYS.language) || 'ru')
   applyAppBackground()
+  applySidebarColor()
 }
 for (const [control, key, apply] of [
   [settingTheme, SETTINGS_KEYS.theme, applyAppearance],
@@ -364,12 +384,21 @@ function setSelectedDayMark(color) {
 
 function renderDayColorControls() {
   const color = dayMarks[dayMarkKey(calSelected)] || ''
-  calendarDayColor.value = color || '#22c55e'
-  calendarDayColorDate.textContent = new Date(calSelected).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+  const dateLabel = document.querySelector('#cal-day-color-date')
+  if (dateLabel) dateLabel.textContent = new Date(calSelected).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })
+  calendarColorOptions?.querySelectorAll('[data-day-color]').forEach((button) => {
+    const active = button.dataset.dayColor.toLowerCase() === color.toLowerCase()
+    button.classList.toggle('is-selected', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
   calendarDayColorClear.disabled = !color
 }
 
-calendarDayColor?.addEventListener('input', () => setSelectedDayMark(calendarDayColor.value))
+calendarColorOptions?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-day-color]')
+  if (!button) return
+  setSelectedDayMark(button.dataset.dayColor)
+})
 calendarDayColorClear?.addEventListener('click', () => setSelectedDayMark(''))
 
 function tasksForDay(dayStart) {
