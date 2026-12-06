@@ -2883,3 +2883,43 @@ html[data-theme="light"][data-sidebar-color] .sidebar-nav button.is-active { bac
     opacity: 1;
   }
 }
+
+
+/* Full task manager inside the Calendar action sheet. */
+.task-manager-sheet {
+  width: min(900px, calc(100vw - 32px));
+}
+.task-manager-sheet .sheet-body {
+  max-height: calc(86vh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.task-manager-sheet .task-form {
+  margin-bottom: 18px;
+}
+.task-manager-sheet .task-list {
+  max-height: min(42vh, 440px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.task-manager-sheet .toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px 0;
+  background: var(--surface);
+}
+.task-manager-sheet .app-footer {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 767px) {
+  .task-manager-sheet .sheet-body {
+    max-height: calc(90dvh - 70px);
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .task-manager-sheet .task-list {
+    max-height: none;
+  }
+}
