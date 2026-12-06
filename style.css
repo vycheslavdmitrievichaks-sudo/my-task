@@ -4562,3 +4562,38 @@ input[type="number"]::-webkit-outer-spin-button {
 
 @media(max-width:1100px){.analytics-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Habits and goals */
+.productivity-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px}
+.productivity-date{color:var(--muted);font-size:.84rem}
+.productivity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.productivity-card{min-width:0;padding:16px}
+.productivity-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.productivity-card-head h3{margin:0 0 5px;font-size:1rem}
+.productivity-card-head p{margin:0;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.productivity-card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+.productivity-card-foot>span{font-size:.78rem;color:var(--muted)}
+.productivity-progress{display:grid;gap:8px;margin-top:18px}
+.productivity-progress>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:.85rem}
+.productivity-progress>div:first-child span{color:var(--accent);font-weight:700}
+.productivity-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.productivity-fields label{display:grid;gap:5px}
+.productivity-dialog{max-height:min(86dvh,760px);overflow-y:auto;overscroll-behavior:contain}
+.productivity-dialog .training-dialog-form{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+@media(max-width:700px){.productivity-grid{grid-template-columns:1fr}.productivity-toolbar{align-items:flex-start;flex-direction:column}.productivity-card-foot{align-items:stretch}.productivity-card-foot button{min-height:42px}.productivity-fields{grid-template-columns:1fr}}
+/* Keep modal content reachable above mobile keyboards and device safe areas. */
+dialog.nutrition-dialog,dialog.training-dialog{
+  max-height:min(88dvh,820px);
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+dialog.nutrition-dialog .training-dialog-form,
+dialog.training-dialog .training-dialog-form{
+  padding-bottom:max(20px,env(safe-area-inset-bottom));
+}
+@media(max-width:700px){
+  dialog.nutrition-dialog,dialog.training-dialog{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);margin:auto}
+  .training-set-head,.training-set-row{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 32px;gap:5px}
+  .training-set-row input{min-width:0;font-size:16px}
+  .training-dialog-form input,.training-dialog-form textarea,.training-dialog-form select{font-size:16px}
+}
