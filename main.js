@@ -137,6 +137,20 @@ const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
 let activePage = 'home'
 
 const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', language: 'my-tasks-language' }
+const BACKGROUND_KEY = 'my-tasks-app-background'
+const BACKGROUND_CUSTOM_KEY = 'my-tasks-custom-background'
+const BACKGROUND_OVERLAY_KEY = 'my-tasks-background-overlay'
+const backgroundPresets = document.querySelector('#background-presets')
+const backgroundUpload = document.querySelector('#background-upload')
+const backgroundUploadStatus = document.querySelector('#background-upload-status')
+const backgroundReset = document.querySelector('#background-reset')
+const backgroundOverlay = document.querySelector('#background-overlay')
+const backgroundOverlayValue = document.querySelector('#background-overlay-value')
+const BACKGROUND_IMAGES = {
+  'photo-lake': 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85',
+  'photo-sea': 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2000&q=85',
+  'photo-mountain': 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=2000&q=85',
+}
 const settingTheme = document.querySelector('#setting-theme')
 const settingFont = document.querySelector('#setting-font')
 const settingLanguage = document.querySelector('#setting-language')
@@ -158,6 +172,92 @@ function applyLanguage(language) {
   const settingsButton = document.querySelector('#sidebar-settings')
   if (settingsButton) { settingsButton.setAttribute('aria-label', dictionary.navSettings); settingsButton.dataset.tooltip = dictionary.navSettings }
 }
+function applyAppBackground() {
+  const selected = localStorage.getItem(BACKGROUND_KEY) || 'default'
+  document.body.dataset.appBackground = selected
+  const overlay = Number(localStorage.getItem(BACKGROUND_OVERLAY_KEY) || 72)
+  document.documentElement.style.setProperty('--app-background-overlay', String(Math.min(90, Math.max(35, overlay)) / 100))
+  if (backgroundOverlay) backgroundOverlay.value = String(overlay)
+  if (backgroundOverlayValue) backgroundOverlayValue.value = `${overlay}%`
+  if (backgroundPresets) {
+    backgroundPresets.querySelectorAll('[data-background]').forEach((button) => {
+      const active = button.dataset.background === selected
+      button.classList.toggle('is-selected', active)
+      button.setAttribute('aria-pressed', String(active))
+    })
+  }
+  if (selected === 'custom') {
+    const dataUrl = localStorage.getItem(BACKGROUND_CUSTOM_KEY)
+    if (dataUrl) document.documentElement.style.setProperty('--custom-app-background', `url("${dataUrl}")`)
+    else {
+      localStorage.setItem(BACKGROUND_KEY, 'default')
+      document.body.dataset.appBackground = 'default'
+    }
+  } else {
+    document.documentElement.style.removeProperty('--custom-app-background')
+  }
+}
+function selectAppBackground(value) {
+  localStorage.setItem(BACKGROUND_KEY, value)
+  applyAppBackground()
+  if (backgroundUploadStatus && value !== 'custom') backgroundUploadStatus.textContent = 'Фон применён.'
+}
+backgroundPresets?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-background]')
+  if (!button) return
+  selectAppBackground(button.dataset.background)
+})
+backgroundReset?.addEventListener('click', () => {
+  selectAppBackground('default')
+  backgroundUploadStatus.textContent = 'Стандартный фон восстановлен.'
+})
+backgroundOverlay?.addEventListener('input', () => {
+  const value = Number(backgroundOverlay.value)
+  localStorage.setItem(BACKGROUND_OVERLAY_KEY, String(value))
+  document.documentElement.style.setProperty('--app-background-overlay', String(value / 100))
+  if (backgroundOverlayValue) backgroundOverlayValue.value = `${value}%`
+})
+backgroundUpload?.addEventListener('change', () => {
+  const file = backgroundUpload.files?.[0]
+  if (!file) return
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    backgroundUploadStatus.textContent = 'Выбери JPG, PNG или WebP.'
+    backgroundUpload.value = ''
+    return
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    backgroundUploadStatus.textContent = 'Файл слишком большой. Максимальный размер — 12 МБ.'
+    backgroundUpload.value = ''
+    return
+  }
+  backgroundUploadStatus.textContent = 'Обрабатываем изображение…'
+  const reader = new FileReader()
+  reader.onload = () => {
+    const image = new Image()
+    image.onload = () => {
+      const scale = Math.min(1, 1800 / Math.max(image.width, image.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(image.width * scale)
+      canvas.height = Math.round(image.height * scale)
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78)
+      try {
+        localStorage.setItem(BACKGROUND_CUSTOM_KEY, dataUrl)
+        selectAppBackground('custom')
+        backgroundUploadStatus.textContent = 'Твой фон сохранён на этом устройстве.'
+      } catch {
+        backgroundUploadStatus.textContent = 'Не удалось сохранить изображение. Попробуй файл меньшего размера.'
+      }
+      backgroundUpload.value = ''
+    }
+    image.onerror = () => { backgroundUploadStatus.textContent = 'Не удалось прочитать изображение.' }
+    image.src = reader.result
+  }
+  reader.onerror = () => { backgroundUploadStatus.textContent = 'Не удалось открыть файл.' }
+  reader.readAsDataURL(file)
+})
+
 function applyAppearance() {
   const theme = localStorage.getItem(SETTINGS_KEYS.theme) || 'dark'
   const font = localStorage.getItem(SETTINGS_KEYS.font) || 'medium'
@@ -167,6 +267,7 @@ function applyAppearance() {
   if (settingFont) settingFont.value = font
   if (settingLanguage) settingLanguage.value = localStorage.getItem(SETTINGS_KEYS.language) || 'ru'
   applyLanguage(localStorage.getItem(SETTINGS_KEYS.language) || 'ru')
+  applyAppBackground()
 }
 for (const [control, key, apply] of [
   [settingTheme, SETTINGS_KEYS.theme, applyAppearance],
