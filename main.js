@@ -898,6 +898,7 @@ function openFinanceEntry(type) {
   financeMode=type
   financeEntryTitle.textContent=type==='income'?'Добавить доход':'Добавить расход'
   financeEntryForm.reset();financeEntryDate.value=financeDateInput()
+  financeEntryName.placeholder=type==='income'?'Например, зарплата':'Например, покупка продуктов'
   financeEntryDialog.showModal()
 }
 document.querySelector('#finance-add-income').addEventListener('click',()=>openFinanceEntry('income'))
