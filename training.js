@@ -129,8 +129,11 @@ export function initTraining(root) {
     })).filter(e=>e.name)
     if(!exercises.length){alert('Добавь хотя бы одно упражнение.');return}
     const plan=state.plans.find(p=>p.id===sessionForm.elements.plan.value)
-    state.workouts.push({id:uid(),planId:plan?.id||null,title:sessionForm.elements.title.value.trim()||plan?.name||'Свободная тренировка',date:sessionForm.elements.date.value,start:sessionForm.elements.start.value,end:sessionForm.elements.end.value,exercises})
-    persist();render();sessionDialog.close()
+    const workout={id:uid(),planId:plan?.id||null,title:sessionForm.elements.title.value.trim()||plan?.name||'Свободная тренировка',date:sessionForm.elements.date.value,start:sessionForm.elements.start.value,end:sessionForm.elements.end.value,exercises}
+    state.workouts.push(workout)
+    persist();render()
+    window.dispatchEvent(new CustomEvent('mytasks:training-saved',{detail:workout}))
+    sessionDialog.close()
   })
   render()
 }
