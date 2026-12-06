@@ -3353,3 +3353,28 @@ input[type="number"]::-webkit-outer-spin-button {
   border-radius: 9px;
   line-height: 1.35;
 }
+
+
+/* Быстрое добавление прямо из нужного приёма пищи */
+.nutrition-meal-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 34px;
+  margin-top: 9px;
+  padding: 7px 10px;
+  color: var(--accent);
+  background: rgba(36, 166, 235, .08);
+  border: 1px dashed rgba(36, 166, 235, .45);
+  border-radius: 8px;
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.nutrition-meal-add:hover {
+  background: rgba(36, 166, 235, .16);
+  border-color: var(--accent);
+}
