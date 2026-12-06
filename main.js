@@ -58,6 +58,7 @@ const SORT_KEY = 'my-tasks-sort'
 const SESSION_KEY = 'my-tasks-session'
 const PENDING_SYNC_KEY = 'my-tasks-pending-sync'
 const DAY_MARKS_KEY = 'my-tasks-calendar-day-marks'
+const FINANCE_STORAGE_KEY = 'my-tasks-finance'
 let dayMarks = loadDayMarks()
 
 /** @type {{ id: string, text: string, done: boolean, createdAt: number, due: number|null, priority: string, category: string }[]} */
@@ -85,6 +86,32 @@ const counterDone = document.querySelector('#counter-done')
 const btnClear = document.querySelector('#btn-clear')
 const filtersEl = document.querySelector('#filters')
 const sortSelect = document.querySelector('#sort-select')
+const financeIncomeCard = document.querySelector('#finance-income-card')
+const financeExpenseCard = document.querySelector('#finance-expense-card')
+const financeIncomeTotal = document.querySelector('#finance-income-total')
+const financeExpenseTotal = document.querySelector('#finance-expense-total')
+const financeIncomeCount = document.querySelector('#finance-income-count')
+const financeExpenseCount = document.querySelector('#finance-expense-count')
+const financeIncomeList = document.querySelector('#finance-income-list')
+const financeExpenseList = document.querySelector('#finance-expense-list')
+const financePaymentTotal = document.querySelector('#finance-payment-total')
+const financePaymentCount = document.querySelector('#finance-payment-count')
+const financePaymentList = document.querySelector('#finance-payment-list')
+const financePaymentEmpty = document.querySelector('#finance-payment-empty')
+const financeEntryDialog = document.querySelector('#finance-entry-dialog')
+const financeEntryForm = document.querySelector('#finance-entry-form')
+const financeEntryTitle = document.querySelector('#finance-entry-title')
+const financeEntryName = document.querySelector('#finance-entry-name')
+const financeEntryAmount = document.querySelector('#finance-entry-amount')
+const financeEntryDate = document.querySelector('#finance-entry-date')
+const financePaymentDialog = document.querySelector('#finance-payment-dialog')
+const financePaymentForm = document.querySelector('#finance-payment-form')
+const financePaymentName = document.querySelector('#finance-payment-name')
+const financePaymentAmount = document.querySelector('#finance-payment-amount')
+const financePaymentDate = document.querySelector('#finance-payment-date')
+const financePaymentPriority = document.querySelector('#finance-payment-priority')
+let financeMode = 'income'
+let financeData = loadFinanceData()
 const sidebar = document.querySelector('#sidebar')
 const sidebarNav = document.querySelector('#sidebar-nav')
 const sidebarBackdrop = document.querySelector('#sidebar-backdrop')
@@ -808,6 +835,96 @@ btnClear.addEventListener('click', () => {
   render()
 })
 
+function financeStorageKey() {
+  const session = loadSession()
+  return FINANCE_STORAGE_KEY + (session?.user?.id ? ':' + session.user.id : ':local')
+}
+function loadFinanceData() {
+  try {
+    const data = JSON.parse(localStorage.getItem(financeStorageKey()) || '{}')
+    return { entries: Array.isArray(data.entries) ? data.entries : [], payments: Array.isArray(data.payments) ? data.payments : [] }
+  } catch { return { entries: [], payments: [] } }
+}
+function saveFinanceData() {
+  localStorage.setItem(financeStorageKey(), JSON.stringify(financeData))
+  renderFinance()
+  renderCalendar()
+}
+function financeDateInput(date = new Date()) {
+  const y = date.getFullYear(), m = String(date.getMonth()+1).padStart(2,'0'), d = String(date.getDate()).padStart(2,'0')
+  return y+'-'+m+'-'+d
+}
+function formatMoney(value) {
+  return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value)
+}
+function renderFinance() {
+  const now = new Date(), month = now.getMonth(), year = now.getFullYear()
+  const monthEntries = financeData.entries.filter(x => { const d = new Date(x.date+'T12:00:00'); return d.getMonth()===month && d.getFullYear()===year })
+  const income = monthEntries.filter(x=>x.type==='income')
+  const expenses = monthEntries.filter(x=>x.type==='expense')
+  const monthPayments = financeData.payments.filter(x=>{const d=new Date(x.date+'T12:00:00');return d.getMonth()===month&&d.getFullYear()===year&&!x.paid})
+  const sum = list=>list.reduce((n,x)=>n+Number(x.amount||0),0)
+  const upcoming = financeData.payments.filter(x=>!x.paid && x.date>=financeDateInput()).sort((a,b)=>a.date.localeCompare(b.date))
+  financeIncomeTotal.textContent = formatMoney(sum(income))
+  financeExpenseTotal.textContent = formatMoney(sum(expenses)+sum(monthPayments))
+  financeIncomeCount.textContent = income.length+' записей · наведи для списка'
+  financeExpenseCount.textContent = (expenses.length+monthPayments.length)+' записей и платежей · наведи для списка'
+  renderFinanceHoverList(financeIncomeList,income)
+  renderFinanceHoverList(financeExpenseList,[...expenses,...monthPayments.map(x=>({...x,type:'payment'}))])
+  financePaymentTotal.textContent = formatMoney(sum(upcoming))
+  financePaymentCount.textContent = upcoming.length ? upcoming.length+' предстоящих платежей' : 'Нет предстоящих платежей'
+  financePaymentList.innerHTML = ''
+  financePaymentEmpty.hidden = upcoming.length>0
+  for(const payment of upcoming){
+    const li=document.createElement('li');li.className='finance-payment-item'
+    const title=document.createElement('strong');title.textContent=payment.name
+    const meta=document.createElement('span');meta.textContent=new Date(payment.date+'T12:00:00').toLocaleDateString('ru-RU')+' · '+({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority]||'Важный')
+    const amount=document.createElement('b');amount.textContent=formatMoney(payment.amount)
+    li.append(title,meta,amount);financePaymentList.append(li)
+  }
+}
+function renderFinanceHoverList(container,items) {
+  container.innerHTML=''
+  if(!items.length){const p=document.createElement('p');p.textContent='Записей пока нет';container.append(p);return}
+  for(const entry of items){
+    const row=document.createElement('div');row.className='finance-hover-row'
+    const title=document.createElement('span');title.textContent=entry.name
+    const amount=document.createElement('strong');amount.textContent=formatMoney(entry.amount)
+    const date=document.createElement('small');date.textContent=new Date(entry.date+'T12:00:00').toLocaleDateString('ru-RU')
+    row.append(title,amount,date);container.append(row)
+  }
+}
+function openFinanceEntry(type) {
+  financeMode=type
+  financeEntryTitle.textContent=type==='income'?'Добавить доход':'Добавить расход'
+  financeEntryForm.reset();financeEntryDate.value=financeDateInput()
+  financeEntryDialog.showModal()
+}
+document.querySelector('#finance-add-income').addEventListener('click',()=>openFinanceEntry('income'))
+document.querySelector('#finance-add-expense').addEventListener('click',()=>openFinanceEntry('expense'))
+document.querySelector('#finance-add-payment').addEventListener('click',()=>{financePaymentForm.reset();financePaymentDate.value=financeDateInput();financePaymentPriority.value='important';financePaymentDialog.showModal()})
+document.querySelector('#finance-entry-close').addEventListener('click',()=>financeEntryDialog.close())
+document.querySelector('#finance-entry-cancel').addEventListener('click',()=>financeEntryDialog.close())
+document.querySelector('#finance-payment-close').addEventListener('click',()=>financePaymentDialog.close())
+document.querySelector('#finance-payment-cancel').addEventListener('click',()=>financePaymentDialog.close())
+financeEntryForm.addEventListener('submit',event=>{
+  event.preventDefault()
+  const amount=Number(financeEntryAmount.value)
+  if(!financeEntryName.value.trim()||!Number.isFinite(amount)||amount<=0||!financeEntryDate.value)return
+  financeData.entries.push({id:createTaskId(),type:financeMode,name:financeEntryName.value.trim(),amount,date:financeEntryDate.value})
+  saveFinanceData();financeEntryDialog.close()
+})
+financePaymentForm.addEventListener('submit',event=>{
+  event.preventDefault()
+  const amount=Number(financePaymentAmount.value)
+  if(!financePaymentName.value.trim()||!Number.isFinite(amount)||amount<=0||!financePaymentDate.value)return
+  financeData.payments.push({id:createTaskId(),name:financePaymentName.value.trim(),amount,date:financePaymentDate.value,priority:financePaymentPriority.value,paid:false})
+  saveFinanceData();financePaymentDialog.close()
+})
+function paymentsForDay(dayStart) {
+  const key=financeDateInput(new Date(dayStart))
+  return financeData.payments.filter(x=>!x.paid&&x.date===key)
+}
 function loadTasks() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -1192,6 +1309,7 @@ function render() {
   btnClear.disabled = doneCount === 0
 
   renderDashboard()
+  renderFinance()
   renderCalendar()
 
   for (const btn of filtersEl.querySelectorAll('.filter-btn')) {
@@ -1608,6 +1726,14 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
   cell.append(num)
 
   const dayTasks = tasksForDay(dayStart)
+  const dayPayments = paymentsForDay(dayStart)
+  if (dayPayments.length) {
+    const paymentIcon = document.createElement('span')
+    paymentIcon.className = 'cal-category-icons cal-payment-icon'
+    paymentIcon.textContent = '💸'
+    paymentIcon.title = dayPayments.map(x => x.name + ' · ' + formatMoney(x.amount)).join('\n')
+    cell.append(paymentIcon)
+  }
   if (dayTasks.length) {
     if (compact) {
       const count = document.createElement('span')
