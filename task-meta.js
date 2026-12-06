@@ -1,10 +1,12 @@
 export const PRIORITIES = [
-  { value: 'low', label: 'Низкий', rank: 0, className: 'prio-low' },
-  { value: 'medium', label: 'Средний', rank: 1, className: 'prio-medium' },
-  { value: 'high', label: 'Высокий', rank: 2, className: 'prio-high' },
+  { value: '1', label: '⚪', title: 'Минимальный', rank: 1, className: 'prio-1' },
+  { value: '2', label: '🔵', title: 'Низкий', rank: 2, className: 'prio-2' },
+  { value: '3', label: '🟢', title: 'Обычный', rank: 3, className: 'prio-3' },
+  { value: '4', label: '🟠', title: 'Высокий', rank: 4, className: 'prio-4' },
+  { value: '5', label: '🔴', title: 'Критический', rank: 5, className: 'prio-5' },
 ]
 
-export const DEFAULT_PRIORITY = 'medium'
+export const DEFAULT_PRIORITY = '3'
 
 export const PRIORITY_BY_VALUE = new Map(PRIORITIES.map((p) => [p.value, p]))
 
