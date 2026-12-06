@@ -19,6 +19,14 @@ export const CATEGORIES = [
 
 export const DEFAULT_CATEGORY = 'other'
 
+export const EVENT_EMOJIS = [
+  '🧠', '🌅', '🥂', '🧳', '🎁', '⚽', '💸', '💰', '💳', '💼', '🔨', '⏰', '🔔',
+  '🏠', '❤️', '💪', '🏋️', '🏃', '🚴', '🎯', '📚', '🎓', '💻', '📱', '🎮', '🎸',
+  '🎬', '🎵', '✈️', '🚗', '🛒', '🍽️', '☕', '🍀', '🌴', '🏖️', '🎉', '⭐', '🔥',
+  '📌', '📝', '📅', '📦', '🛠️', '🧹', '🐾', '🌿', '💡', '🤝', '👥', '📞', '✉️',
+]
+export const DEFAULT_EVENT_EMOJI = '📌'
+
 export const CATEGORY_BY_VALUE = new Map(CATEGORIES.map((c) => [c.value, c]))
 
 export const SORTS = [
