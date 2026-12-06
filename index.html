@@ -202,6 +202,7 @@
             <label><span>Имя</span><input id="profile-first-name" type="text" maxlength="60" autocomplete="given-name" placeholder="Имя"></label>
             <label><span>Фамилия</span><input id="profile-last-name" type="text" maxlength="60" autocomplete="family-name" placeholder="Фамилия"></label>
             <label><span>Дата рождения</span><input id="profile-birth-date" type="date" autocomplete="bday"></label>
+            <label><span>Пол</span><select id="profile-sex"><option value="">Не указан</option><option value="male">Мужской</option><option value="female">Женский</option></select></label>
             <label><span>Рост, см</span><input id="profile-height" type="number" min="50" max="250" step="1" inputmode="numeric" placeholder="Например, 176"></label>
             <label><span>Вес, кг</span><input id="profile-weight" type="number" min="20" max="400" step="0.1" inputmode="decimal" placeholder="Например, 70"></label>
           </div>
@@ -329,7 +330,6 @@
           <article class="panel-card nutrition-target-card">
             <div class="panel-heading"><div><p class="eyebrow">ТВОЯ ЦЕЛЬ</p><h3>Норма на день</h3></div><span class="nutrition-target-icon">◎</span></div>
             <form id="nutrition-profile-form" class="nutrition-profile-form">
-              <label>Пол<select id="nutrition-sex" required><option value="">Выбрать</option><option value="male">Мужской</option><option value="female">Женский</option></select></label>
               <label>Возраст, лет<input id="nutrition-age" type="number" min="14" max="100" required placeholder="Например, 26"></label>
               <label>Рост, см<input id="nutrition-height" type="number" min="100" max="250" required placeholder="176"></label>
               <label>Вес, кг<input id="nutrition-weight" type="number" min="30" max="300" step="0.1" required placeholder="65"></label>
