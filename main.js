@@ -1211,6 +1211,7 @@ function setPage(page) {
   }
   closeSheets()
   setSidebar(false)
+  if (page === 'home') renderDashboard()
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
