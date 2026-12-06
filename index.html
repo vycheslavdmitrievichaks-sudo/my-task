@@ -439,13 +439,26 @@
       </section>
 
       <section class="page-section" data-page-content="finance" hidden>
-        <div class="page-heading"><p class="eyebrow">ДЕНЬГИ</p><h2>Финансы</h2><p>Платежи и доходы можно будет связать с общим календарём.</p></div>
-        <div class="finance-grid">
-          <article class="summary-card finance-card"><span>Доходы за месяц</span><strong>—</strong><small>Пока не заполнено</small></article>
-          <article class="summary-card finance-card"><span>Расходы за месяц</span><strong>—</strong><small>Пока не заполнено</small></article>
-          <article class="summary-card finance-card"><span>Ближайшие платежи</span><strong>—</strong><small>Добавим даты и суммы</small></article>
+        <div class="page-heading"><p class="eyebrow">ДЕНЬГИ</p><h2>Финансы</h2><p>Учитывай поступления, расходы и обязательные платежи.</p></div>
+        <div class="finance-actions">
+          <button type="button" class="btn-add" id="finance-add-income">＋ Добавить доход</button>
+          <button type="button" class="btn-add" id="finance-add-expense">＋ Добавить расход</button>
+          <button type="button" class="btn-secondary" id="finance-add-payment">＋ Добавить платёж</button>
         </div>
-        <article class="panel-card finance-note"><h3>План на месяц</h3><p>Здесь появятся доходы, расходы, даты платежей и расчёт необходимого дохода.</p></article>
+        <div class="finance-grid">
+          <article class="summary-card finance-card finance-hover-card" tabindex="0" id="finance-income-card">
+            <span>Доходы за месяц</span><strong id="finance-income-total">0 ₽</strong><small id="finance-income-count">0 записей · наведи для списка</small>
+            <div class="finance-hover-list" id="finance-income-list"></div>
+          </article>
+          <article class="summary-card finance-card finance-hover-card" tabindex="0" id="finance-expense-card">
+            <span>Расходы за месяц</span><strong id="finance-expense-total">0 ₽</strong><small id="finance-expense-count">0 записей · наведи для списка</small>
+            <div class="finance-hover-list" id="finance-expense-list"></div>
+          </article>
+          <article class="summary-card finance-card">
+            <span>Ближайшие платежи</span><strong id="finance-payment-total">0 ₽</strong><small id="finance-payment-count">Нет предстоящих платежей</small>
+          </article>
+        </div>
+        <article class="panel-card finance-note"><div class="panel-heading"><div><p class="eyebrow">ОБЯЗАТЕЛЬСТВА</p><h3>Ближайшие платежи</h3></div></div><ul class="finance-payment-list" id="finance-payment-list"></ul><p class="empty-state" id="finance-payment-empty">Платежей пока нет.</p></article>
       </section>
 
       <section class="page-section" data-page-content="habits" hidden>
@@ -540,6 +553,26 @@
       <div class="sheet-body" id="event-sheet-body"></div>
     </section>
 
+ 
+    <dialog class="nutrition-dialog" id="finance-entry-dialog">
+      <form method="dialog" class="finance-dialog-form" id="finance-entry-form">
+        <div class="sheet-head"><h2 id="finance-entry-title">Добавить запись</h2><button class="sheet-close" type="button" id="finance-entry-close" aria-label="Закрыть">×</button></div>
+        <label class="form-field"><span>Название</span><input id="finance-entry-name" required maxlength="100" placeholder="Например, зарплата"/></label>
+        <label class="form-field"><span>Сумма, ₽</span><input id="finance-entry-amount" type="number" min="0.01" step="0.01" required placeholder="0"/></label>
+        <label class="form-field"><span>Дата</span><input id="finance-entry-date" type="date" required/></label>
+        <div class="finance-dialog-actions"><button type="button" class="btn-secondary" id="finance-entry-cancel">Отмена</button><button type="submit" class="btn-add">Сохранить</button></div>
+      </form>
+    </dialog>
+    <dialog class="nutrition-dialog" id="finance-payment-dialog">
+      <form method="dialog" class="finance-dialog-form" id="finance-payment-form">
+        <div class="sheet-head"><h2>Добавить платёж</h2><button class="sheet-close" type="button" id="finance-payment-close" aria-label="Закрыть">×</button></div>
+        <label class="form-field"><span>Название платежа</span><input id="finance-payment-name" required maxlength="100" placeholder="Например, аренда"/></label>
+        <label class="form-field"><span>Сумма, ₽</span><input id="finance-payment-amount" type="number" min="0.01" step="0.01" required placeholder="0"/></label>
+        <label class="form-field"><span>Дата платежа</span><input id="finance-payment-date" type="date" required/></label>
+        <label class="form-field"><span>Приоритет</span><select id="finance-payment-priority"><option value="urgent">Срочный</option><option value="important" selected>Важный</option><option value="later">Может подождать</option></select></label>
+        <div class="finance-dialog-actions"><button type="button" class="btn-secondary" id="finance-payment-cancel">Отмена</button><button type="submit" class="btn-add">Сохранить</button></div>
+      </form>
+    </dialog>
     <script type="module" src="/main.js"></script>
   </body>
 </html>
