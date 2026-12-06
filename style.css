@@ -2502,3 +2502,9 @@ html[data-theme="light"] textarea {
 .profile-password-form h3 { margin: 0; }
 .profile-feedback, .profile-password-feedback { min-height: 1.4em; margin: 10px 0 0; color: var(--text-muted); font-size: .88rem; }
 @media (max-width: 600px) { .profile-fields-grid { grid-template-columns: 1fr; } .profile-details-form, .profile-account-card { padding: 16px; } }
+
+
+/* User-selected emoji markers for events */
+.task-event-icon { min-width: 34px; min-height: 30px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; line-height: 1; }
+#task-category, .task-edit-category { font-size: 1.2rem; letter-spacing: .12em; }
+.cal-category-icons > span { font-size: 1rem; line-height: 1.1; }
