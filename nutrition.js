@@ -76,7 +76,7 @@ export function initNutrition() {
     } catch { return {} }
   }
   const basics = readProfileBasics()
-  if (basics.sex) profile.sex = basics.sex
+  profile.sex = basics.sex || ''
   if (!profile.age && basics.birthDate) {
     const birth = new Date(basics.birthDate + 'T12:00:00')
     if (!Number.isNaN(birth.getTime())) profile.age = Math.max(1, Math.floor((Date.now() - birth.getTime()) / 31557600000))
@@ -251,6 +251,21 @@ export function initNutrition() {
     save()
     renderDay()
   }
+
+
+  window.addEventListener('mytasks:profile-updated', (event) => {
+    const data = event.detail || {}
+    profile.sex = data.sex || ''
+    if (data.birthDate) {
+      const birth = new Date(data.birthDate + 'T12:00:00')
+      if (!Number.isNaN(birth.getTime())) profile.age = Math.max(1, Math.floor((Date.now() - birth.getTime()) / 31557600000))
+    }
+    if (data.height) profile.height = Number(data.height)
+    if (data.weight) profile.weight = Number(data.weight)
+    save()
+    renderTargets()
+    renderDay()
+  })
 
   profileForm.addEventListener('submit', (event) => {
     event.preventDefault()
