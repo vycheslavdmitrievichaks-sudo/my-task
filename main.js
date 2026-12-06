@@ -110,6 +110,23 @@ const financePaymentName = document.querySelector('#finance-payment-name')
 const financePaymentAmount = document.querySelector('#finance-payment-amount')
 const financePaymentDate = document.querySelector('#finance-payment-date')
 const financePaymentPriority = document.querySelector('#finance-payment-priority')
+const financeBalanceTotal = document.querySelector('#finance-balance-total')
+const financeBalanceIncome = document.querySelector('#finance-balance-income')
+const financeBalanceExpenses = document.querySelector('#finance-balance-expenses')
+const financeObligationsToggle = document.querySelector('#finance-obligations-toggle')
+const financeObligationAdd = document.querySelector('#finance-obligation-add')
+const financeObligationsSection = document.querySelector('#finance-obligations-section')
+const financeObligationsList = document.querySelector('#finance-obligations-list')
+const financeObligationsEmpty = document.querySelector('#finance-obligations-empty')
+const financeObligationDialog = document.querySelector('#finance-obligation-dialog')
+const financeObligationForm = document.querySelector('#finance-obligation-form')
+const financeObligationName = document.querySelector('#finance-obligation-name')
+const financeObligationDue = document.querySelector('#finance-obligation-due')
+const financeObligationRate = document.querySelector('#finance-obligation-rate')
+const financeObligationInitial = document.querySelector('#finance-obligation-initial')
+const financeObligationCurrent = document.querySelector('#finance-obligation-current')
+const financeObligationMonthly = document.querySelector('#finance-obligation-monthly')
+const financeObligationLast = document.querySelector('#finance-obligation-last')
 let financeMode = 'income'
 let financeData = loadFinanceData()
 const sidebar = document.querySelector('#sidebar')
@@ -842,8 +859,8 @@ function financeStorageKey() {
 function loadFinanceData() {
   try {
     const data = JSON.parse(localStorage.getItem(financeStorageKey()) || '{}')
-    return { entries: Array.isArray(data.entries) ? data.entries : [], payments: Array.isArray(data.payments) ? data.payments : [] }
-  } catch { return { entries: [], payments: [] } }
+    return { entries: Array.isArray(data.entries) ? data.entries : [], payments: Array.isArray(data.payments) ? data.payments : [], obligations: Array.isArray(data.obligations) ? data.obligations : [] }
+  } catch { return { entries: [], payments: [], obligations: [] } }
 }
 function saveFinanceData() {
   localStorage.setItem(financeStorageKey(), JSON.stringify(financeData))
@@ -873,6 +890,10 @@ function renderFinance() {
   renderFinanceHoverList(financeExpenseList,[...expenses,...monthPayments.map(x=>({...x,type:'payment'}))])
   financePaymentTotal.textContent = formatMoney(sum(upcoming))
   financePaymentCount.textContent = upcoming.length ? upcoming.length+' предстоящих платежей' : 'Нет предстоящих платежей'
+  financeBalanceIncome.textContent=formatMoney(sum(income))
+  financeBalanceExpenses.textContent=formatMoney(sum(expenses)+sum(monthPayments))
+  financeBalanceTotal.textContent=formatMoney(sum(income)-sum(expenses)-sum(monthPayments))
+  renderFinanceObligations()
   financePaymentList.innerHTML = ''
   financePaymentEmpty.hidden = upcoming.length>0
   for(const payment of upcoming){
@@ -881,6 +902,38 @@ function renderFinance() {
     const meta=document.createElement('span');meta.textContent=new Date(payment.date+'T12:00:00').toLocaleDateString('ru-RU')+' · '+({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority]||'Важный')
     const amount=document.createElement('b');amount.textContent=formatMoney(payment.amount)
     li.append(title,meta,amount);financePaymentList.append(li)
+  }
+}
+function renderFinanceObligations() {
+  const items=financeData.obligations||[]
+  financeObligationsList.innerHTML=''
+  financeObligationsEmpty.hidden=items.length>0
+  for(const item of items){
+    const card=document.createElement('article');card.className='finance-obligation-card'
+    const title=document.createElement('h4');title.textContent=item.name
+    const details=document.createElement('div');details.className='finance-obligation-details'
+    const fields=[
+      ['Срок погашения',item.dueDate?new Date(item.dueDate+'T12:00:00').toLocaleDateString('ru-RU'):'Не указан'],
+      ['Процентная ставка',item.rate===null||item.rate===undefined?'Не указана':item.rate+'%'],
+      ['Ежемесячный платёж',formatMoney(item.monthlyPayment||0)],
+      ['Дата последнего платежа',item.lastPaymentDate?new Date(item.lastPaymentDate+'T12:00:00').toLocaleDateString('ru-RU'):'Не указана'],
+      ['Первоначальная сумма',formatMoney(item.initialAmount)],
+      ['Остаток долга',formatMoney(item.currentBalance)]
+    ]
+    for(const [label,value] of fields){
+      const row=document.createElement('div');row.className='finance-obligation-detail'
+      const key=document.createElement('span');key.textContent=label
+      const val=document.createElement('strong');val.textContent=value
+      row.append(key,val);details.append(row)
+    }
+    const progress=Math.max(0,Math.min(100,(1-(Number(item.currentBalance)||0)/(Number(item.initialAmount)||1))*100))
+    const progressHead=document.createElement('div');progressHead.className='finance-obligation-progress-head'
+    const progressLabel=document.createElement('span');progressLabel.textContent='Погашено'
+    const progressValue=document.createElement('strong');progressValue.textContent=progress.toFixed(1).replace('.',',')+'%'
+    progressHead.append(progressLabel,progressValue)
+    const track=document.createElement('div');track.className='finance-obligation-track';track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(progress))
+    const fill=document.createElement('span');fill.style.width=progress+'%';track.append(fill)
+    card.append(title,details,progressHead,track);financeObligationsList.append(card)
   }
 }
 function renderFinanceHoverList(container,items) {
@@ -908,6 +961,31 @@ document.querySelector('#finance-entry-close').addEventListener('click',()=>fina
 document.querySelector('#finance-entry-cancel').addEventListener('click',()=>financeEntryDialog.close())
 document.querySelector('#finance-payment-close').addEventListener('click',()=>financePaymentDialog.close())
 document.querySelector('#finance-payment-cancel').addEventListener('click',()=>financePaymentDialog.close())
+financeObligationsToggle.addEventListener('click',()=>{
+  const opening=financeObligationsSection.hidden
+  financeObligationsSection.hidden=!opening
+  financeObligationAdd.hidden=!opening
+  financeObligationsToggle.textContent=opening?'Скрыть финансовые обязательства':'Финансовые обязательства'
+})
+financeObligationAdd.addEventListener('click',()=>{
+  financeObligationForm.reset()
+  financeObligationDialog.showModal()
+})
+document.querySelector('#finance-obligation-close').addEventListener('click',()=>financeObligationDialog.close())
+document.querySelector('#finance-obligation-cancel').addEventListener('click',()=>financeObligationDialog.close())
+financeObligationForm.addEventListener('submit',event=>{
+  event.preventDefault()
+  const initial=Number(financeObligationInitial.value), current=Number(financeObligationCurrent.value)
+  const rate=financeObligationRate.value===''?null:Number(financeObligationRate.value)
+  const monthly=financeObligationMonthly.value===''?0:Number(financeObligationMonthly.value)
+  if(!financeObligationName.value.trim()||!Number.isFinite(initial)||initial<=0||!Number.isFinite(current)||current<0||current>initial||(rate!==null&&(!Number.isFinite(rate)||rate<0))||!Number.isFinite(monthly)||monthly<0)return
+  financeData.obligations.push({id:createTaskId(),name:financeObligationName.value.trim(),dueDate:financeObligationDue.value,rate,initialAmount:initial,currentBalance:current,monthlyPayment:monthly,lastPaymentDate:financeObligationLast.value})
+  saveFinanceData()
+  financeObligationsSection.hidden=false
+  financeObligationAdd.hidden=false
+  financeObligationsToggle.textContent='Скрыть финансовые обязательства'
+  financeObligationDialog.close()
+})
 financeEntryForm.addEventListener('submit',event=>{
   event.preventDefault()
   const amount=Number(financeEntryAmount.value)
