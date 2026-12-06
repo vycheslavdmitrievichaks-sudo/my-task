@@ -136,13 +136,28 @@ const calendarUpcoming = document.querySelector('#cal-upcoming')
 const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
 let activePage = 'home'
 
-const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', language: 'my-tasks-language' }
+const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', fontFamily: 'my-tasks-font-family', language: 'my-tasks-language' }
+const BACKGROUND_KEY = 'my-tasks-app-background'
+const BACKGROUND_CUSTOM_KEY = 'my-tasks-custom-background'
+const BACKGROUND_OVERLAY_KEY = 'my-tasks-background-overlay'
+const backgroundPresets = document.querySelector('#background-presets')
+const backgroundUpload = document.querySelector('#background-upload')
+const backgroundUploadStatus = document.querySelector('#background-upload-status')
+const backgroundReset = document.querySelector('#background-reset')
+const backgroundOverlay = document.querySelector('#background-overlay')
+const backgroundOverlayValue = document.querySelector('#background-overlay-value')
+const BACKGROUND_IMAGES = {
+  'photo-lake': 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=85',
+  'photo-sea': 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=2000&q=85',
+  'photo-mountain': 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=2000&q=85',
+}
 const settingTheme = document.querySelector('#setting-theme')
 const settingFont = document.querySelector('#setting-font')
+const settingFontFamily = document.querySelector('#setting-font-family')
 const settingLanguage = document.querySelector('#setting-language')
 const UI_TEXT = {
-  ru: { navHome:'Обзор',navTasks:'Задачи',navCalendar:'Календарь',navFinance:'Финансы',navNutrition:'Питание',navTraining:'Тренировки',navHabits:'Привычки',navGoals:'Цели',navAnalytics:'Аналитика',navSettings:'Настройки',settingsTitle:'Настройки',settingsDescription:'Персонализируй внешний вид и язык приложения.',themeLabel:'Цветовая тема',themeDescription:'Выбери оформление приложения.',darkTheme:'Тёмная',lightTheme:'Светлая',fontLabel:'Размер шрифта',fontDescription:'Настрой размер текста во всём приложении.',smallFont:'Мелкий',mediumFont:'Средний',largeFont:'Крупный',languageLabel:'Язык интерфейса',languageDescription:'Выбери язык приложения.' },
-  en: { navHome:'Overview',navTasks:'Tasks',navCalendar:'Calendar',navFinance:'Finance',navNutrition:'Nutrition',navTraining:'Workouts',navHabits:'Habits',navGoals:'Goals',navAnalytics:'Analytics',navSettings:'Settings',settingsTitle:'Settings',settingsDescription:'Personalize the appearance and language of the app.',themeLabel:'Color theme',themeDescription:'Choose the app appearance.',darkTheme:'Dark',lightTheme:'Light',fontLabel:'Font size',fontDescription:'Adjust text size throughout the app.',smallFont:'Small',mediumFont:'Medium',largeFont:'Large',languageLabel:'Interface language',languageDescription:'Choose the app language.' }
+  ru: { navHome:'Обзор',navTasks:'Задачи',navCalendar:'Календарь',navFinance:'Финансы',navNutrition:'Питание',navTraining:'Тренировки',navHabits:'Привычки',navGoals:'Цели',navAnalytics:'Аналитика',navSettings:'Настройки',settingsTitle:'Настройки',settingsDescription:'Персонализируй внешний вид и язык приложения.',fontFamilyLabel:'Шрифт приложения',fontFamilyDescription:'Выбери стиль текста для всех разделов.',themeLabel:'Цветовая тема',themeDescription:'Выбери оформление приложения.',darkTheme:'Тёмная',lightTheme:'Светлая',fontLabel:'Размер шрифта',fontDescription:'Настрой размер текста во всём приложении.',smallFont:'Мелкий',mediumFont:'Средний',largeFont:'Крупный',languageLabel:'Язык интерфейса',languageDescription:'Выбери язык приложения.' },
+  en: { navHome:'Overview',navTasks:'Tasks',navCalendar:'Calendar',navFinance:'Finance',navNutrition:'Nutrition',navTraining:'Workouts',navHabits:'Habits',navGoals:'Goals',navAnalytics:'Analytics',navSettings:'Settings',settingsTitle:'Settings',settingsDescription:'Personalize the appearance and language of the app.',fontFamilyLabel:'App font',fontFamilyDescription:'Choose a text style for every section.',themeLabel:'Color theme',themeDescription:'Choose the app appearance.',darkTheme:'Dark',lightTheme:'Light',fontLabel:'Font size',fontDescription:'Adjust text size throughout the app.',smallFont:'Small',mediumFont:'Medium',largeFont:'Large',languageLabel:'Interface language',languageDescription:'Choose the app language.' }
 }
 function applyLanguage(language) {
   const dictionary = UI_TEXT[language] || UI_TEXT.ru
@@ -158,19 +173,110 @@ function applyLanguage(language) {
   const settingsButton = document.querySelector('#sidebar-settings')
   if (settingsButton) { settingsButton.setAttribute('aria-label', dictionary.navSettings); settingsButton.dataset.tooltip = dictionary.navSettings }
 }
+function applyAppBackground() {
+  const selected = localStorage.getItem(BACKGROUND_KEY) || 'default'
+  document.body.dataset.appBackground = selected
+  const overlay = Number(localStorage.getItem(BACKGROUND_OVERLAY_KEY) || 55)
+  document.documentElement.style.setProperty('--app-background-overlay', String(Math.min(90, Math.max(35, overlay)) / 100))
+  if (backgroundOverlay) backgroundOverlay.value = String(overlay)
+  if (backgroundOverlayValue) backgroundOverlayValue.value = `${overlay}%`
+  if (backgroundPresets) {
+    backgroundPresets.querySelectorAll('[data-background]').forEach((button) => {
+      const active = button.dataset.background === selected
+      button.classList.toggle('is-selected', active)
+      button.setAttribute('aria-pressed', String(active))
+    })
+  }
+  if (selected === 'custom') {
+    const dataUrl = localStorage.getItem(BACKGROUND_CUSTOM_KEY)
+    if (dataUrl) document.documentElement.style.setProperty('--custom-app-background', `url("${dataUrl}")`)
+    else {
+      localStorage.setItem(BACKGROUND_KEY, 'default')
+      document.body.dataset.appBackground = 'default'
+    }
+  } else {
+    document.documentElement.style.removeProperty('--custom-app-background')
+  }
+}
+function selectAppBackground(value) {
+  localStorage.setItem(BACKGROUND_KEY, value)
+  applyAppBackground()
+  if (backgroundUploadStatus && value !== 'custom') backgroundUploadStatus.textContent = 'Фон применён.'
+}
+backgroundPresets?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-background]')
+  if (!button) return
+  selectAppBackground(button.dataset.background)
+})
+backgroundReset?.addEventListener('click', () => {
+  selectAppBackground('default')
+  backgroundUploadStatus.textContent = 'Стандартный фон восстановлен.'
+})
+backgroundOverlay?.addEventListener('input', () => {
+  const value = Number(backgroundOverlay.value)
+  localStorage.setItem(BACKGROUND_OVERLAY_KEY, String(value))
+  document.documentElement.style.setProperty('--app-background-overlay', String(value / 100))
+  if (backgroundOverlayValue) backgroundOverlayValue.value = `${value}%`
+})
+backgroundUpload?.addEventListener('change', () => {
+  const file = backgroundUpload.files?.[0]
+  if (!file) return
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    backgroundUploadStatus.textContent = 'Выбери JPG, PNG или WebP.'
+    backgroundUpload.value = ''
+    return
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    backgroundUploadStatus.textContent = 'Файл слишком большой. Максимальный размер — 12 МБ.'
+    backgroundUpload.value = ''
+    return
+  }
+  backgroundUploadStatus.textContent = 'Обрабатываем изображение…'
+  const reader = new FileReader()
+  reader.onload = () => {
+    const image = new Image()
+    image.onload = () => {
+      const scale = Math.min(1, 1800 / Math.max(image.width, image.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(image.width * scale)
+      canvas.height = Math.round(image.height * scale)
+      const context = canvas.getContext('2d')
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78)
+      try {
+        localStorage.setItem(BACKGROUND_CUSTOM_KEY, dataUrl)
+        selectAppBackground('custom')
+        backgroundUploadStatus.textContent = 'Твой фон сохранён на этом устройстве.'
+      } catch {
+        backgroundUploadStatus.textContent = 'Не удалось сохранить изображение. Попробуй файл меньшего размера.'
+      }
+      backgroundUpload.value = ''
+    }
+    image.onerror = () => { backgroundUploadStatus.textContent = 'Не удалось прочитать изображение.' }
+    image.src = reader.result
+  }
+  reader.onerror = () => { backgroundUploadStatus.textContent = 'Не удалось открыть файл.' }
+  reader.readAsDataURL(file)
+})
+
 function applyAppearance() {
   const theme = localStorage.getItem(SETTINGS_KEYS.theme) || 'dark'
   const font = localStorage.getItem(SETTINGS_KEYS.font) || 'medium'
+  const fontFamily = localStorage.getItem(SETTINGS_KEYS.fontFamily) || 'system'
   document.documentElement.dataset.theme = theme
   document.documentElement.dataset.fontSize = font
+  document.documentElement.dataset.fontFamily = fontFamily
   if (settingTheme) settingTheme.value = theme
   if (settingFont) settingFont.value = font
+  if (settingFontFamily) settingFontFamily.value = fontFamily
   if (settingLanguage) settingLanguage.value = localStorage.getItem(SETTINGS_KEYS.language) || 'ru'
   applyLanguage(localStorage.getItem(SETTINGS_KEYS.language) || 'ru')
+  applyAppBackground()
 }
 for (const [control, key, apply] of [
   [settingTheme, SETTINGS_KEYS.theme, applyAppearance],
   [settingFont, SETTINGS_KEYS.font, applyAppearance],
+  [settingFontFamily, SETTINGS_KEYS.fontFamily, applyAppearance],
   [settingLanguage, SETTINGS_KEYS.language, () => applyLanguage(settingLanguage.value)],
 ]) {
   control?.addEventListener('change', () => {

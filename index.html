@@ -9,6 +9,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Nunito:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>My Tasks</title>
     <meta property="og:image" content="https://bolt.new/static/og_default.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -114,6 +117,33 @@
               </select>
             </label>
           </article>
+          <article class="panel-card settings-card background-settings-card">
+            <div class="background-settings-heading">
+              <div><h3>Фон приложения</h3><p>Выбери стиль или фотографию. Фон будет отображаться позади карточек и рабочих элементов.</p></div>
+              <button type="button" class="background-reset" id="background-reset">Вернуть стандартный</button>
+            </div>
+            <div class="background-presets" id="background-presets">
+              <button type="button" class="background-preset is-selected" data-background="default" aria-pressed="true"><span class="background-swatch swatch-default"></span><span>Стандартный</span></button>
+              <button type="button" class="background-preset" data-background="aurora" aria-pressed="false"><span class="background-swatch swatch-aurora"></span><span>Северное сияние</span></button>
+              <button type="button" class="background-preset" data-background="sunset" aria-pressed="false"><span class="background-swatch swatch-sunset"></span><span>Закат</span></button>
+              <button type="button" class="background-preset" data-background="ocean" aria-pressed="false"><span class="background-swatch swatch-ocean"></span><span>Океан</span></button>
+              <button type="button" class="background-preset" data-background="forest" aria-pressed="false"><span class="background-swatch swatch-forest"></span><span>Лес</span></button>
+              <button type="button" class="background-preset" data-background="lavender" aria-pressed="false"><span class="background-swatch swatch-lavender"></span><span>Лаванда</span></button>
+              <button type="button" class="background-preset" data-background="photo-lake" aria-pressed="false"><span class="background-swatch swatch-photo-lake"></span><span>Горное озеро</span></button>
+              <button type="button" class="background-preset" data-background="photo-sea" aria-pressed="false"><span class="background-swatch swatch-photo-sea"></span><span>Морской берег</span></button>
+              <button type="button" class="background-preset" data-background="photo-mountain" aria-pressed="false"><span class="background-swatch swatch-photo-mountain"></span><span>Горы</span></button>
+            </div>
+            <div class="background-upload-row">
+              <label class="background-upload-button" for="background-upload">Загрузить свою картинку</label>
+              <input id="background-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+              <p id="background-upload-status" aria-live="polite">Изображение сохранится на этом устройстве.</p>
+            </div>
+            <label class="background-overlay-control" for="background-overlay">
+              <span>Затемнение фона</span>
+              <input id="background-overlay" type="range" min="35" max="90" value="55" step="5" />
+              <output id="background-overlay-value">55%</output>
+            </label>
+          </article>
           <article class="panel-card settings-card">
             <div><h3 data-i18n="fontLabel">Размер шрифта</h3><p data-i18n="fontDescription">Настрой размер текста во всём приложении.</p></div>
             <label class="settings-control"><span class="sr-only" data-i18n="fontLabel">Размер шрифта</span>
@@ -123,6 +153,23 @@
                 <option value="large" data-i18n="largeFont">Крупный</option>
               </select>
             </label>
+          </article>
+          <article class="panel-card settings-card font-family-settings-card">
+            <div><h3 data-i18n="fontFamilyLabel">Шрифт приложения</h3><p data-i18n="fontFamilyDescription">Выбери стиль текста для всех разделов.</p></div>
+            <label class="settings-control"><span class="sr-only" data-i18n="fontFamilyLabel">Шрифт приложения</span>
+              <select id="setting-font-family">
+                <option value="system">Системный</option>
+                <option value="inter">Inter — современный</option>
+                <option value="roboto">Roboto — нейтральный</option>
+                <option value="nunito">Nunito — округлый</option>
+                <option value="lora">Lora — книжный</option>
+                <option value="mono">JetBrains Mono — технический</option>
+              </select>
+            </label>
+            <div class="font-preview" id="font-preview" aria-live="polite">
+              <strong>My Tasks — всё под контролем</strong>
+              <span>Пример отображения текста в выбранном шрифте</span>
+            </div>
           </article>
           <article class="panel-card settings-card">
             <div><h3 data-i18n="languageLabel">Язык интерфейса</h3><p data-i18n="languageDescription">Выбери язык приложения.</p></div>
