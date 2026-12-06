@@ -3072,3 +3072,45 @@ html[data-theme="light"][data-sidebar-color] .sidebar-nav button.is-active { bac
     width: 100%;
   }
 }
+
+
+/* Единая прокрутка в стиле My Tasks */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #465064 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  background: #465064;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* В окне задач полоса прокрутки не должна отнимать место у содержимого */
+.task-manager-sheet,
+.task-manager-sheet .sheet-body,
+.task-manager-sheet .task-list {
+  scrollbar-gutter: stable;
+}
