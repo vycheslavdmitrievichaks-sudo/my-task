@@ -709,13 +709,7 @@ syncSignup.addEventListener('click', async () => {
 syncLogout.addEventListener('click', () => {
   syncSession = null
   localStorage.removeItem(SESSION_KEY)
-  tasks = loadTasks()
-  dayMarks = loadDayMarks()
-  financeData = loadFinanceData()
-  render()
-  renderProfileData()
-  window.dispatchEvent(new CustomEvent('mytasks:account-changed', { detail: { userId: null } }))
-  updateSyncUI('Вышли из аккаунта. Локальные данные сохранены отдельно.', false)
+  window.location.reload()
 })
 
 document.querySelector('#sidebar-profile')?.addEventListener('click', () => {
@@ -1256,6 +1250,7 @@ async function authenticate(mode) {
     }
     localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
     await pullTasks()
+    window.location.reload()
     financeData = loadFinanceData()
     render()
     renderProfileData()
