@@ -1,4 +1,5 @@
 import './style.css'
+import { initNutrition } from './nutrition.js'
 import { Capacitor } from '@capacitor/core'
 import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
 
@@ -2081,6 +2082,7 @@ sortSelect.append(
 sortSelect.value = sort
 
 moveFormToSheet()
+initNutrition()
 render()
 if (!configured()) {
   updateSyncUI('Синхронизация пока не настроена. Пока задачи хранятся на этом устройстве.', false)
