@@ -81,5 +81,6 @@ export function initAnalytics(root){
  }
  root.addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;period=b.dataset.period;root.querySelectorAll('[data-period]').forEach(x=>x.classList.toggle('is-active',x===b));fromInput.value='';toInput.value='';render()})
  fromInput.addEventListener('change',render);toInput.addEventListener('change',render)
+ ;['mytasks:tasks-changed','mytasks:finance-changed','mytasks:nutrition-changed','mytasks:training-data-changed','mytasks:productivity-changed'].forEach(name=>window.addEventListener(name,render))
  render()
 }
