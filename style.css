@@ -4092,3 +4092,107 @@ input[type="number"]::-webkit-outer-spin-button {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Nutrition dashboard: use the available canvas instead of leaving a short card and a narrow rail */
+.nutrition-dashboard-layout {
+  grid-template-columns: minmax(0, 1.65fr) minmax(330px, .85fr);
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+}
+.nutrition-dashboard-layout .nutrition-main-grid {
+  display: flex;
+  align-items: stretch;
+  min-height: 100%;
+}
+.nutrition-dashboard-layout .nutrition-progress-card {
+  min-height: 455px;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  padding: 24px 28px 20px;
+}
+.nutrition-dashboard-layout .nutrition-progress-card .nutrition-ring {
+  align-self: center;
+  width: 154px;
+  height: 154px;
+  flex-basis: 154px;
+}
+.nutrition-dashboard-layout .nutrition-progress-card .nutrition-calorie-remaining {
+  align-self: start;
+  margin-top: 9px;
+}
+.nutrition-dashboard-layout .nutrition-progress-card .nutrition-macro-progress {
+  align-self: center;
+  gap: clamp(22px, 3.2vh, 34px);
+  max-width: none;
+  padding: 10px 0;
+}
+.nutrition-dashboard-layout .nutrition-progress-card .nutrition-macro-row > div:first-child {
+  font-size: .9rem;
+  margin-bottom: 9px;
+}
+.nutrition-dashboard-layout .nutrition-progress-card .nutrition-macro-row > div:first-child b {
+  font-size: .84rem;
+}
+.nutrition-dashboard-layout .nutrition-progress-card .nutrition-progress-track {
+  height: 9px;
+}
+.nutrition-dashboard-layout .nutrition-progress-card .nutrition-progress-note {
+  align-self: end;
+  margin-top: 18px;
+}
+.nutrition-dashboard-layout .nutrition-meals-card {
+  height: 100%;
+  min-height: 455px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+.nutrition-dashboard-layout .nutrition-meals-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, minmax(76px, 1fr));
+  gap: 10px;
+}
+.nutrition-dashboard-layout .nutrition-meal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 76px;
+  padding: 12px 14px;
+}
+.nutrition-dashboard-layout .nutrition-meal-items {
+  min-height: 18px;
+}
+@media (max-width: 1050px) {
+  .nutrition-dashboard-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, .9fr);
+  }
+}
+@media (max-width: 900px) {
+  .nutrition-dashboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .nutrition-dashboard-layout .nutrition-progress-card,
+  .nutrition-dashboard-layout .nutrition-meals-card {
+    min-height: 0;
+    height: auto;
+  }
+  .nutrition-dashboard-layout .nutrition-meals-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .nutrition-dashboard-layout .nutrition-meal {
+    min-height: 90px;
+  }
+}
+@media (max-width: 560px) {
+  .nutrition-dashboard-layout .nutrition-meals-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
