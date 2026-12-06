@@ -16,7 +16,9 @@ const timeNow = () => {
 }
 function load() {
   try {
-    const data = JSON.parse(localStorage.getItem(storageKey()) || '{}')
+    let raw = localStorage.getItem(storageKey())
+    if (raw === null && accountId() === ':local') { raw = localStorage.getItem(STORAGE_KEY); if (raw !== null) localStorage.setItem(storageKey(), raw) }
+    const data = JSON.parse(raw || '{}')
     return { plans:Array.isArray(data.plans)?data.plans:[], workouts:Array.isArray(data.workouts)?data.workouts:[], measurements:Array.isArray(data.measurements)?data.measurements:[] }
   } catch { return {plans:[],workouts:[]} }
 }
