@@ -38,6 +38,8 @@ if (isNativeApp) {
 import {
   PRIORITIES,
   CATEGORIES,
+  EVENT_EMOJIS,
+  DEFAULT_EVENT_EMOJI,
   SORTS,
   DEFAULT_PRIORITY,
   DEFAULT_CATEGORY,
@@ -381,11 +383,12 @@ form.addEventListener('submit', (event) => {
     createdAt: Date.now(),
     due: dueInput.value ? new Date(dueInput.value).getTime() : null,
     priority: prioritySelect.value,
-    category: categorySelect.value,
+    category: DEFAULT_CATEGORY,
+    icon: categorySelect.value,
   })
   input.value = ''
   dueInput.value = ''
-  categorySelect.value = DEFAULT_CATEGORY
+  categorySelect.value = DEFAULT_EVENT_EMOJI
   prioritySelect.value = DEFAULT_PRIORITY
   saveTasks()
   render()
@@ -486,8 +489,9 @@ function loadTasks() {
             : t.due == null
               ? null
               : new Date(t.due).getTime() || null,
-        priority: PRIORITY_BY_VALUE.has(t.priority) ? t.priority : DEFAULT_PRIORITY,
+        priority: PRIORITY_BY_VALUE.has(String(t.priority)) ? String(t.priority) : ({ low: '2', medium: '3', high: '5' }[t.priority] || DEFAULT_PRIORITY),
         category: CATEGORY_BY_VALUE.has(t.category) ? t.category : DEFAULT_CATEGORY,
+        icon: EVENT_EMOJIS.includes(t.icon) ? t.icon : null,
         reminder: normalizeReminder(t.reminder),
       }))
   } catch {
@@ -1047,13 +1051,16 @@ function buildDayTaskCard(task) {
   const prioBadge = document.createElement('span')
   prioBadge.className = `badge prio ${priority.className}`
   prioBadge.textContent = priority.label
+  prioBadge.title = `Приоритет: ${priority.title}`
+  prioBadge.setAttribute('aria-label', `Приоритет: ${priority.title}`)
   top.append(text, prioBadge)
 
   const meta = document.createElement('div')
   meta.className = 'task-meta'
   const catBadge = document.createElement('span')
-  catBadge.className = `badge cat ${category.className}`
-  catBadge.textContent = category.label
+  catBadge.className = 'badge cat task-event-icon'
+  catBadge.textContent = task.icon || categoryIconFallback(task.category)
+  catBadge.setAttribute('aria-label', 'Значок события')
   meta.append(catBadge)
 
   const due = document.createElement('span')
@@ -1177,13 +1184,13 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
       cell.append(count)
       const dots = document.createElement('span')
       dots.className = 'cal-dots'
-      const byPriority = { high: 0, medium: 0, low: 0 }
+      const byPriority = Object.fromEntries(PRIORITIES.map((priority) => [priority.value, 0]))
       for (const t of dayTasks) {
         if (t.done) continue
         const p = PRIORITY_BY_VALUE.get(t.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
         if (byPriority[p.value] !== undefined) byPriority[p.value]++
       }
-      for (const value of ['high', 'medium', 'low']) {
+      for (const value of PRIORITIES.map((priority) => priority.value)) {
         if (byPriority[value] > 0) {
           const dot = document.createElement('i')
           dot.className = `cal-dot prio-${value}`
@@ -1191,14 +1198,13 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
         }
       }
       cell.append(dots)
-      const categories = [...new Set(dayTasks.map((task) => task.category))]
-      const categoryIcons = { work: '💼', training: '🏋️', learning: '📚', finance: '₽', personal: '•', other: '·' }
+      const eventIcons = [...new Set(dayTasks.map((task) => task.icon || categoryIconFallback(task.category)))]
       const markers = document.createElement('span')
       markers.className = 'cal-category-icons'
-      for (const category of categories) {
+      for (const emoji of eventIcons) {
         const marker = document.createElement('span')
-        marker.textContent = categoryIcons[category] || '·'
-        marker.setAttribute('aria-label', CATEGORY_BY_VALUE.get(category)?.label || 'Категория')
+        marker.textContent = emoji
+        marker.setAttribute('aria-label', 'Значок события')
         markers.append(marker)
       }
       cell.append(markers)
@@ -1321,6 +1327,11 @@ document.querySelector('#cal-add').addEventListener('click', () => {
   }
 })
 
+function categoryIconFallback(category) {
+  const icons = { work: '💼', training: '🏋️', learning: '📚', finance: '💰', personal: '❤️', other: '📌' }
+  return icons[category] || DEFAULT_EVENT_EMOJI
+}
+
 function renderView(item, body, task) {
   const priority = PRIORITY_BY_VALUE.get(task.priority) ?? PRIORITY_BY_VALUE.get(DEFAULT_PRIORITY)
   const category = CATEGORY_BY_VALUE.get(task.category) ?? CATEGORY_BY_VALUE.get(DEFAULT_CATEGORY)
@@ -1335,6 +1346,8 @@ function renderView(item, body, task) {
   const priorityBadge = document.createElement('span')
   priorityBadge.className = 'badge prio ' + priority.className
   priorityBadge.textContent = priority.label
+  priorityBadge.title = `Приоритет: ${priority.title}`
+  priorityBadge.setAttribute('aria-label', `Приоритет: ${priority.title}`)
 
   top.append(text, priorityBadge)
 
@@ -1342,8 +1355,9 @@ function renderView(item, body, task) {
   meta.className = 'task-meta'
 
   const categoryBadge = document.createElement('span')
-  categoryBadge.className = 'badge cat ' + category.className
-  categoryBadge.textContent = category.label
+  categoryBadge.className = 'badge cat task-event-icon'
+  categoryBadge.textContent = task.icon || categoryIconFallback(task.category)
+  categoryBadge.setAttribute('aria-label', 'Значок события')
 
   meta.append(categoryBadge)
 
@@ -1415,9 +1429,9 @@ function renderEditing(item, body, task) {
   row.className = 'task-edit-row'
 
   const priorityEdit = buildSelect(PRIORITIES, task.priority, 'task-edit-priority')
-  const categoryEdit = buildSelect(CATEGORIES, task.category, 'task-edit-category')
+  const categoryEdit = buildSelect(EVENT_EMOJIS.map((emoji) => ({ value: emoji, label: emoji })), task.icon || categoryIconFallback(task.category), 'task-edit-category')
 
-  row.append(wrapWithLabel(priorityEdit, 'Приоритет'), wrapWithLabel(categoryEdit, 'Категория'))
+  row.append(wrapWithLabel(priorityEdit, 'Приоритет'), wrapWithLabel(categoryEdit, 'Значок'))
 
   const actions = document.createElement('div')
   actions.className = 'task-actions'
@@ -1665,7 +1679,7 @@ function finishEditing(id) {
     task.text = text
     task.due = dueEl && dueEl.value ? new Date(dueEl.value).getTime() : null
     if (priorityEl) task.priority = priorityEl.value
-    if (categoryEl) task.category = categoryEl.value
+    if (categoryEl) task.icon = categoryEl.value
   }
   editingId = null
   saveTasks()
@@ -1683,14 +1697,14 @@ prioritySelect.append(
 prioritySelect.value = DEFAULT_PRIORITY
 
 categorySelect.append(
-  ...CATEGORIES.map((c) => {
+  ...EVENT_EMOJIS.map((emoji) => {
     const option = document.createElement('option')
-    option.value = c.value
-    option.textContent = c.label
+    option.value = emoji
+    option.textContent = emoji
     return option
   }),
 )
-categorySelect.value = DEFAULT_CATEGORY
+categorySelect.value = DEFAULT_EVENT_EMOJI
 
 sortSelect.append(
   ...SORTS.map((s) => {
