@@ -414,14 +414,8 @@ function createTaskId() {
 }
 
 function moveFormToSheet() {
-  if (isMobile() && formSlotTop.contains(form)) {
-    addSheetBody.append(form)
-    formSlotTop.hidden = true
-  } else if (!isMobile() && addSheetBody.contains(form)) {
-    formSlotTop.append(form)
-    formSlotTop.hidden = false
-    closeSheets()
-  }
+  if (!addSheetBody.contains(form)) addSheetBody.append(form)
+  formSlotTop.hidden = true
 }
 
 function openSheet(sheet) {
@@ -432,7 +426,7 @@ function openSheet(sheet) {
     sheet.classList.add('is-open')
     backdrop.classList.add('is-open')
   })
-  const focusable = sheet.querySelector('input, select, button:not(.sheet-close)')
+  const focusable = sheet.querySelector('input, select, textarea, button:not(.sheet-close)')
   if (focusable) {
     focusable.focus()
     focusable.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -492,14 +486,9 @@ window.addEventListener('resize', () => {
   moveFormToSheet()
 })
 
-fabAdd.addEventListener('click', () => {
-  if (isMobile()) {
-    moveFormToSheet()
-    openSheet(addSheet)
-  } else {
-    setPage('tasks')
-    input.focus()
-  }
+document.querySelector('#cal-add')?.addEventListener('click', () => {
+  moveFormToSheet()
+  openSheet(addSheet)
 })
 
 syncForm.addEventListener('submit', async (event) => {
@@ -584,7 +573,7 @@ form.addEventListener('submit', (event) => {
   prioritySelect.value = DEFAULT_PRIORITY
   saveTasks()
   render()
-  if (isMobile()) closeSheets()
+  closeSheets()
 })
 
 list.addEventListener('click', (event) => {
