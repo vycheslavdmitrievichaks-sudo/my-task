@@ -3673,3 +3673,94 @@ input[type="number"]::-webkit-outer-spin-button {
   .nutrition-picker-controls input { flex: 1; width: auto; }
   .nutrition-meal-add { width: 100%; }
 }
+
+
+/* Nutrition: compact action bar and focused daily dashboard */
+.nutrition-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 18px;
+}
+.nutrition-action-bar .secondary-action {
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 11px;
+}
+.nutrition-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 18px;
+}
+.nutrition-progress-card {
+  min-height: 330px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid rgba(46, 169, 239, .45);
+  background: linear-gradient(135deg, rgba(33, 155, 225, .13), var(--surface) 48%);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .14), inset 0 1px rgba(255,255,255,.035);
+}
+.nutrition-progress-card .panel-heading h3 {
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+}
+.nutrition-progress-card .nutrition-calorie-progress {
+  padding: 18px 0 22px;
+}
+.nutrition-progress-card .nutrition-ring {
+  width: clamp(145px, 18vw, 190px);
+  height: clamp(145px, 18vw, 190px);
+}
+.nutrition-progress-card .nutrition-calorie-remaining strong {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+}
+.nutrition-dialog {
+  width: min(680px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88vh, 900px);
+  padding: 20px;
+  overflow: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.45);
+}
+.nutrition-dialog::backdrop {
+  background: rgba(5, 10, 18, .72);
+  backdrop-filter: blur(5px);
+}
+.nutrition-dialog-wide { width: min(900px, calc(100vw - 28px)); }
+.nutrition-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.nutrition-dialog-head h3 { margin: 0; }
+.nutrition-dialog-close {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--bg);
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+.nutrition-dialog .nutrition-target-card,
+.nutrition-dialog .nutrition-add-card,
+.nutrition-dialog .nutrition-library-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.nutrition-dialog .nutrition-target-card > .panel-heading,
+.nutrition-dialog .nutrition-add-card > .panel-heading,
+.nutrition-dialog .nutrition-library-card > .panel-heading { display: none; }
+@media (max-width: 640px) {
+  .nutrition-action-bar { display: grid; grid-template-columns: 1fr; }
+  .nutrition-action-bar .secondary-action { width: 100%; }
+  .nutrition-progress-card { min-height: 0; }
+}
