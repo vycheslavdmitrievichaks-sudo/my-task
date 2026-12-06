@@ -44,7 +44,7 @@ export function initNutrition() {
   let targets = null
 
   const profileFields = {
-    sex: '#nutrition-sex', age: '#nutrition-age', height: '#nutrition-height',
+    age: '#nutrition-age', height: '#nutrition-height',
     weight: '#nutrition-weight', activity: '#nutrition-activity', goal: '#nutrition-goal',
   }
   const profileForm = $('#nutrition-profile-form')
@@ -76,6 +76,7 @@ export function initNutrition() {
     } catch { return {} }
   }
   const basics = readProfileBasics()
+  if (basics.sex) profile.sex = basics.sex
   if (!profile.age && basics.birthDate) {
     const birth = new Date(basics.birthDate + 'T12:00:00')
     if (!Number.isNaN(birth.getTime())) profile.age = Math.max(1, Math.floor((Date.now() - birth.getTime()) / 31557600000))
@@ -121,7 +122,7 @@ export function initNutrition() {
     const result = $('#nutrition-target-result')
     result.hidden = !targets
     if (!targets) {
-      $('#nutrition-progress-note').textContent = 'Заполни пол, возраст, рост и вес, затем рассчитай дневную норму.'
+      $('#nutrition-progress-note').textContent = 'Заполни пол в профиле, а также возраст, рост и вес, затем рассчитай дневную норму.'
       return
     }
     $('#nutrition-target-kcal').textContent = fmt(targets.calories)
