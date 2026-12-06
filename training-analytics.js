@@ -25,7 +25,7 @@ export function initTrainingAnalytics(root){
  $('[data-ta-strength]',strength).innerHTML=ex.length?ex.map(([n,x])=>'<div class="training-strength-row"><strong>'+esc(n)+'</strong><span>Лучший вес: '+x.best+' кг</span><span>'+x.sets+' подходов</span><span>'+Math.round(x.volume).toLocaleString('ru-RU')+' кг × повторы</span></div>').join(''):'<p class="empty-state">Записывай вес и повторения — здесь появится динамика по упражнениям.</p>';
  }
  section.addEventListener('click',e=>{if(e.target.closest('[data-ta-add]')){form.reset();form.elements.date.value=new Date().toISOString().slice(0,10);dialog.showModal()}});
- dialog.addEventListener('click',e=>{if(e.target.closest('[data-ta-close']))dialog.close()});
+ dialog.addEventListener('click',e=>{if(e.target.closest('[data-ta-close]'))dialog.close()});
  form.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(form),x={id:uid(),date:String(fd.get('date'))};['chest','back','waist','biceps','legs'].forEach(k=>{const v=String(fd.get(k)||'').trim();x[k]=v===''?null:Number(v)});if(!['chest','back','waist','biceps','legs'].some(k=>x[k]!=null)){alert('Укажи хотя бы один замер.');return}data.measurements.push(x);save();render();dialog.close()});
  render();
 }
