@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-tasks-shell-v6'
+const CACHE_NAME = 'my-tasks-shell-v7'
 const APP_ROOT = self.registration.scope
 const APP_SHELL = [
   APP_ROOT,

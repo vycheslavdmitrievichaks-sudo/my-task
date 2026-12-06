@@ -126,6 +126,13 @@ body {
 }
 
 .sidebar-profile {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2480,3 +2487,18 @@ html[data-theme="light"] textarea {
 @media (max-width: 420px) {
   .reminder-daily-fields { grid-template-columns: 1fr; }
 }
+
+
+/* Profile page */
+.profile-page { max-width: 900px; margin: 0 auto; }
+.profile-details-form, .profile-account-card { padding: 22px; margin-bottom: 16px; }
+.profile-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+.profile-fields-grid label, .profile-email-field, .profile-password-form label { display: flex; flex-direction: column; gap: 7px; color: var(--text-muted); font-size: .88rem; }
+.profile-fields-grid input, .profile-email-field input, .profile-password-form input { width: 100%; min-height: 44px; padding: 10px 12px; color: var(--text); font: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; }
+.profile-fields-grid input:focus, .profile-email-field input:focus, .profile-password-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.profile-email-field { max-width: 520px; margin: 18px 0; }
+.profile-email-field input[readonly] { opacity: .8; }
+.profile-password-form { display: grid; gap: 14px; max-width: 520px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.profile-password-form h3 { margin: 0; }
+.profile-feedback, .profile-password-feedback { min-height: 1.4em; margin: 10px 0 0; color: var(--text-muted); font-size: .88rem; }
+@media (max-width: 600px) { .profile-fields-grid { grid-template-columns: 1fr; } .profile-details-form, .profile-account-card { padding: 16px; } }
