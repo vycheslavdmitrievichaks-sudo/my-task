@@ -314,6 +314,101 @@
         </div>
       </section>
 
+
+      <section class="page-section nutrition-page" data-page-content="nutrition" hidden>
+        <div class="page-heading nutrition-heading">
+          <div><p class="eyebrow">ЗДОРОВЬЕ И ФОРМА</p><h2>Питание</h2><p>Дневник питания и контроль КБЖУ</p></div>
+          <div class="nutrition-date-controls">
+            <button type="button" class="nutrition-icon-button" id="nutrition-prev-day" aria-label="Предыдущий день">‹</button>
+            <input type="date" id="nutrition-date" aria-label="Дата дневника">
+            <button type="button" class="nutrition-icon-button" id="nutrition-next-day" aria-label="Следующий день">›</button>
+          </div>
+        </div>
+
+        <div class="nutrition-profile-grid">
+          <article class="panel-card nutrition-target-card">
+            <div class="panel-heading"><div><p class="eyebrow">ТВОЯ ЦЕЛЬ</p><h3>Норма на день</h3></div><span class="nutrition-target-icon">◎</span></div>
+            <form id="nutrition-profile-form" class="nutrition-profile-form">
+              <label>Пол<select id="nutrition-sex" required><option value="">Выбрать</option><option value="male">Мужской</option><option value="female">Женский</option></select></label>
+              <label>Возраст, лет<input id="nutrition-age" type="number" min="14" max="100" required placeholder="Например, 26"></label>
+              <label>Рост, см<input id="nutrition-height" type="number" min="100" max="250" required placeholder="176"></label>
+              <label>Вес, кг<input id="nutrition-weight" type="number" min="30" max="300" step="0.1" required placeholder="65"></label>
+              <label class="nutrition-wide-field">Активность<select id="nutrition-activity"><option value="1.2">Минимальная — почти нет активности</option><option value="1.375">Низкая — 1–3 тренировки в неделю</option><option value="1.55" selected>Средняя — 3–5 тренировок в неделю</option><option value="1.725">Высокая — 6–7 тренировок в неделю</option><option value="1.9">Очень высокая — физическая работа и тренировки</option></select></label>
+              <label class="nutrition-wide-field">Цель<select id="nutrition-goal"><option value="gain">Набор массы</option><option value="maintain">Поддержание веса</option><option value="lose">Снижение веса</option></select></label>
+              <button type="submit" class="primary-action nutrition-calculate">Рассчитать норму</button>
+              <p class="nutrition-feedback" id="nutrition-profile-feedback" aria-live="polite"></p>
+            </form>
+            <div class="nutrition-target-result" id="nutrition-target-result" hidden>
+              <div><span>Калории в день</span><strong id="nutrition-target-kcal">—</strong><small>ккал</small></div>
+              <div class="nutrition-target-macros"><span>Белки <b id="nutrition-target-protein">—</b></span><span>Жиры <b id="nutrition-target-fat">—</b></span><span>Углеводы <b id="nutrition-target-carbs">—</b></span></div>
+              <p id="nutrition-bmr-note"></p>
+            </div>
+          </article>
+
+          <article class="panel-card nutrition-progress-card">
+            <div class="panel-heading"><div><p class="eyebrow">СЕГОДНЯ</p><h3>Съедено и осталось</h3></div><span class="nutrition-day-label" id="nutrition-day-label">—</span></div>
+            <div class="nutrition-calorie-progress">
+              <div class="nutrition-ring" id="nutrition-calorie-ring"><div><strong id="nutrition-total-kcal">0</strong><span>из <b id="nutrition-ring-target">—</b> ккал</span></div></div>
+              <div class="nutrition-calorie-remaining"><span>Осталось</span><strong id="nutrition-remaining-kcal">—</strong><small>ккал</small></div>
+            </div>
+            <div class="nutrition-macro-progress">
+              <div class="nutrition-macro-row"><div><span>Белки</span><b id="nutrition-protein-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-protein-bar"></i></div></div>
+              <div class="nutrition-macro-row"><div><span>Жиры</span><b id="nutrition-fat-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-fat-bar"></i></div></div>
+              <div class="nutrition-macro-row"><div><span>Углеводы</span><b id="nutrition-carbs-value">0 / — г</b></div><div class="nutrition-progress-track"><i id="nutrition-carbs-bar"></i></div></div>
+            </div>
+            <p class="nutrition-progress-note" id="nutrition-progress-note">Заполни параметры и рассчитай дневную норму.</p>
+          </article>
+        </div>
+
+        <article class="panel-card nutrition-meals-card">
+          <div class="panel-heading"><div><p class="eyebrow">ДНЕВНИК</p><h3>Приёмы пищи</h3></div><button type="button" class="primary-action" id="nutrition-open-add">+ Добавить продукт</button></div>
+          <div class="nutrition-meals-grid" id="nutrition-meals">
+            <section class="nutrition-meal" data-meal="breakfast"><div class="nutrition-meal-heading"><h4>Завтрак</h4><span id="nutrition-meal-breakfast-total">0 ккал</span></div><div class="nutrition-meal-items" id="nutrition-meal-breakfast"><p class="nutrition-empty">Пока пусто</p></div></section>
+            <section class="nutrition-meal" data-meal="lunch"><div class="nutrition-meal-heading"><h4>Обед</h4><span id="nutrition-meal-lunch-total">0 ккал</span></div><div class="nutrition-meal-items" id="nutrition-meal-lunch"><p class="nutrition-empty">Пока пусто</p></div></section>
+            <section class="nutrition-meal" data-meal="dinner"><div class="nutrition-meal-heading"><h4>Ужин</h4><span id="nutrition-meal-dinner-total">0 ккал</span></div><div class="nutrition-meal-items" id="nutrition-meal-dinner"><p class="nutrition-empty">Пока пусто</p></div></section>
+            <section class="nutrition-meal" data-meal="snack"><div class="nutrition-meal-heading"><h4>Перекусы</h4><span id="nutrition-meal-snack-total">0 ккал</span></div><div class="nutrition-meal-items" id="nutrition-meal-snack"><p class="nutrition-empty">Пока пусто</p></div></section>
+          </div>
+        </article>
+
+        <div class="nutrition-tools-grid">
+          <article class="panel-card nutrition-add-card" id="nutrition-add-card">
+            <div class="panel-heading"><div><p class="eyebrow">ДОБАВЛЕНИЕ</p><h3>Продукт в дневник</h3></div></div>
+            <form id="nutrition-food-form" class="nutrition-food-form">
+              <label class="nutrition-wide-field">Название продукта<input id="nutrition-food-name" type="text" maxlength="100" required placeholder="Например, куриная грудка"></label>
+              <div class="nutrition-search-row"><input id="nutrition-search-query" type="search" placeholder="Найти продукт в базе Open Food Facts"><button type="button" class="text-action" id="nutrition-search-button">Найти</button></div>
+              <div id="nutrition-search-results" class="nutrition-search-results" aria-live="polite"></div>
+              <div class="nutrition-nutrients-grid">
+                <label>Ккал / 100 г<input id="nutrition-food-kcal" type="number" min="0" max="1000" step="0.1" required placeholder="165"></label>
+                <label>Белки, г<input id="nutrition-food-protein" type="number" min="0" max="100" step="0.1" required placeholder="31"></label>
+                <label>Жиры, г<input id="nutrition-food-fat" type="number" min="0" max="100" step="0.1" required placeholder="3.6"></label>
+                <label>Углеводы, г<input id="nutrition-food-carbs" type="number" min="0" max="100" step="0.1" required placeholder="0"></label>
+              </div>
+              <div class="nutrition-add-controls">
+                <label>Вес, г<input id="nutrition-food-grams" type="number" min="1" max="5000" step="1" value="100" required></label>
+                <label>Приём пищи<select id="nutrition-food-meal"><option value="breakfast">Завтрак</option><option value="lunch">Обед</option><option value="dinner">Ужин</option><option value="snack">Перекус</option></select></label>
+              </div>
+              <label class="nutrition-save-choice"><input type="checkbox" id="nutrition-save-food" checked> Сохранить продукт в моей базе</label>
+              <button type="submit" class="primary-action">Добавить в дневник</button>
+              <p class="nutrition-feedback" id="nutrition-food-feedback" aria-live="polite"></p>
+            </form>
+          </article>
+
+          <article class="panel-card nutrition-library-card">
+            <div class="panel-heading"><div><p class="eyebrow">МОЯ БАЗА</p><h3>Продукты и блюда</h3></div><button type="button" class="text-action" id="nutrition-open-recipe">+ Создать блюдо</button></div>
+            <div id="nutrition-library" class="nutrition-library"><p class="nutrition-empty">Сохраняй продукты и свои рецепты — они появятся здесь.</p></div>
+            <div class="nutrition-recipe-builder" id="nutrition-recipe-builder" hidden>
+              <h4>Новое блюдо</h4>
+              <label>Название блюда<input id="nutrition-recipe-name" type="text" maxlength="100" placeholder="Например, рис с курицей"></label>
+              <div class="nutrition-recipe-ingredient-row"><label>Ингредиент<select id="nutrition-recipe-food"></select></label><label>Вес, г<input id="nutrition-recipe-grams" type="number" min="1" max="5000" value="100"></label><button type="button" class="text-action" id="nutrition-recipe-add">Добавить</button></div>
+              <div id="nutrition-recipe-ingredients" class="nutrition-recipe-ingredients"></div>
+              <p id="nutrition-recipe-total" class="nutrition-feedback">Добавь ингредиенты.</p>
+              <button type="button" class="primary-action" id="nutrition-recipe-save">Сохранить блюдо</button>
+            </div>
+          </article>
+        </div>
+        <p class="nutrition-source-note">Пищевая ценность продуктов из внешней базы может быть неполной или ошибочной. Проверяй данные на упаковке. Расчёт нормы является ориентировочным.</p>
+      </section>
+
       <section class="page-section" data-page-content="finance" hidden>
         <div class="page-heading"><p class="eyebrow">ДЕНЬГИ</p><h2>Финансы</h2><p>Платежи и доходы можно будет связать с общим календарём.</p></div>
         <div class="finance-grid">
