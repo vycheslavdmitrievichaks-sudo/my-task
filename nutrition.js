@@ -82,6 +82,7 @@ export function initNutrition() {
       localStorage.setItem(storageKey(NUTRITION_PROFILE_KEY), JSON.stringify(profile))
       localStorage.setItem(storageKey(NUTRITION_FOODS_KEY), JSON.stringify(foods))
       localStorage.setItem(storageKey(NUTRITION_DAYS_KEY), JSON.stringify(days))
+      window.dispatchEvent(new CustomEvent('mytasks:nutrition-changed'))
     } catch {
       $('#nutrition-food-feedback').textContent = 'Не удалось сохранить данные: возможно, закончилось место в хранилище.'
     }
