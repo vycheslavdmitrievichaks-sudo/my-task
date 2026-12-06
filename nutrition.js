@@ -52,6 +52,25 @@ export function initNutrition() {
   const dateInput = $('#nutrition-date')
   const recipeBuilder = $('#nutrition-recipe-builder')
 
+  const openNutritionDialog = (id) => {
+    const dialog = $('#' + id)
+    if (dialog && !dialog.open) dialog.showModal()
+  }
+  $('#nutrition-open-target').addEventListener('click', () => openNutritionDialog('nutrition-target-dialog'))
+  $('#nutrition-open-food').addEventListener('click', () => openNutritionDialog('nutrition-food-dialog'))
+  $('#nutrition-open-library').addEventListener('click', () => {
+    renderLibrary()
+    openNutritionDialog('nutrition-library-dialog')
+  })
+  page.querySelectorAll('[data-close-dialog]').forEach((button) => {
+    button.addEventListener('click', () => button.closest('dialog')?.close())
+  })
+  page.querySelectorAll('.nutrition-dialog').forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close()
+    })
+  })
+
   const currentDay = () => {
     const key = dateKey(selectedDate)
     if (!days[key]) days[key] = { entries: [] }
