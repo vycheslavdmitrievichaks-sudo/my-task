@@ -148,7 +148,6 @@ const BACKGROUND_CUSTOM_KEY = 'my-tasks-custom-background'
 const BACKGROUND_OVERLAY_KEY = 'my-tasks-background-overlay'
 const SIDEBAR_COLOR_KEY = 'my-tasks-sidebar-color'
 const sidebarColorOptions = document.querySelector('#sidebar-color-options')
-const CALENDAR_COLOR_PRESETS = ['#64748b', '#3b82f6', '#14b8a6', '#22c55e', '#8b5cf6', '#f43f5e']
 const backgroundPresets = document.querySelector('#background-presets')
 const backgroundUpload = document.querySelector('#background-upload')
 const backgroundUploadStatus = document.querySelector('#background-upload-status')
@@ -1090,7 +1089,7 @@ function renderDashboard() {
 
 function renderCalendar() {
   renderDayColorControls()
-  calendarDayColor.closest('.cal-day-color-controls').hidden = !calDaySelectionMade
+  calendarColorOptions.closest('.cal-day-color-controls').hidden = !calDaySelectionMade
   calendarLayout.classList.toggle('is-period-view', calView !== 'month')
   calendarSide.hidden = calView !== 'month'
   renderCalendarHeader()
