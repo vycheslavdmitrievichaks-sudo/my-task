@@ -28,9 +28,14 @@ export function initTraining(root) {
       <article class="summary-card"><span>За эту неделю</span><strong data-stat="week">0</strong><small>Выполненных тренировок</small></article>
       <article class="summary-card"><span>Последняя тренировка</span><strong data-stat="last">—</strong><small data-stat="last-name">Пока нет записей</small></article>
     </div>
-    <section class="training-section panel-card"><div class="panel-heading"><div><p class="eyebrow">РАСПИСАНИЕ</p><h3>План на неделю</h3></div></div><div class="training-week" data-list="schedule"></div></section>
-    <section class="training-section panel-card"><div class="panel-heading"><div><p class="eyebrow">МОИ ПРОГРАММЫ</p><h3>Тренировочные планы</h3></div></div><div class="training-plans" data-list="plans"></div></section>
-    <section class="training-section panel-card"><div class="panel-heading"><div><p class="eyebrow">ИСТОРИЯ</p><h3>Последние тренировки</h3></div></div><div class="training-history" data-list="history"></div></section>
+    <div class="training-shortcut-grid">
+      <button type="button" class="training-shortcut-card" data-open-panel="schedule"><span class="training-shortcut-icon">📅</span><strong>Расписание на неделю</strong><small>Посмотреть план тренировок по дням</small><span class="training-shortcut-arrow">Открыть →</span></button>
+      <button type="button" class="training-shortcut-card" data-open-panel="plans"><span class="training-shortcut-icon">📋</span><strong>Мои программы</strong><small>Все сохранённые тренировочные планы</small><span class="training-shortcut-arrow">Открыть →</span></button>
+      <button type="button" class="training-shortcut-card" data-open-panel="history"><span class="training-shortcut-icon">🕘</span><strong>История</strong><small>Ранее выполненные тренировки</small><span class="training-shortcut-arrow">Открыть →</span></button>
+    </div>
+    <dialog class="nutrition-dialog training-dialog training-list-dialog" data-dialog="schedule"><div class="training-dialog-form"><div class="sheet-head"><h2>Расписание на неделю</h2><button type="button" class="sheet-close" data-action="close-panel">×</button></div><div class="training-week" data-list="schedule"></div></div></dialog>
+    <dialog class="nutrition-dialog training-dialog training-list-dialog" data-dialog="plans"><div class="training-dialog-form"><div class="sheet-head"><h2>Мои программы</h2><button type="button" class="sheet-close" data-action="close-panel">×</button></div><div class="training-plans" data-list="plans"></div></div></dialog>
+    <dialog class="nutrition-dialog training-dialog training-list-dialog" data-dialog="history"><div class="training-dialog-form"><div class="sheet-head"><h2>История тренировок</h2><button type="button" class="sheet-close" data-action="close-panel">×</button></div><div class="training-history" data-list="history"></div></div></dialog>
     <dialog class="nutrition-dialog training-dialog" data-dialog="plan">
       <form class="training-dialog-form" data-form="plan">
         <div class="sheet-head"><h2>Новая программа</h2><button type="button" class="sheet-close" data-action="close">×</button></div>
@@ -105,6 +110,9 @@ export function initTraining(root) {
   root.addEventListener('click',event=>{
     const action=event.target.closest('[data-action]')?.dataset.action
     if(action==='new-plan'){planForm.reset();planDialog.showModal()}
+    if(action==='close-panel')event.target.closest('dialog')?.close()
+    const panel=event.target.closest('[data-open-panel]')
+    if(panel)root.querySelector('[data-dialog="'+panel.dataset.openPanel+'"]').showModal()
     if(action==='start')openSession()
     if(action==='close'){planDialog.close();sessionDialog.close()}
     if(action==='add-exercise')addExercise()
