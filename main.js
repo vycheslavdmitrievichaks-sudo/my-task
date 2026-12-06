@@ -85,6 +85,9 @@ const menuBtn = document.querySelector('#menu-btn')
 const profileName = document.querySelector('#profile-name')
 const profileStatus = document.querySelector('#profile-status')
 const profileAvatar = document.querySelector('#profile-avatar')
+const profileNameForm = document.querySelector('#profile-name-form')
+const profileNameInput = document.querySelector('#profile-name-input')
+const profileNameFeedback = document.querySelector('#profile-name-feedback')
 const fabAdd = document.querySelector('#fab-add')
 const backdrop = document.querySelector('#sheet-backdrop')
 const addSheet = document.querySelector('#add-sheet')
@@ -214,7 +217,13 @@ function setSidebarCollapsed(collapsed) {
   }
 }
 
-setSidebarCollapsed(localStorage.getItem('sidebar-collapsed') === '1')
+// На компьютере панель по умолчанию компактная и раскрывается при наведении.
+const desktopSidebar = window.matchMedia('(min-width: 768px)')
+setSidebarCollapsed(desktopSidebar.matches)
+
+desktopSidebar.addEventListener('change', (event) => {
+  setSidebarCollapsed(event.matches)
+})
 
 sidebarToggle.addEventListener('click', () => {
   setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'))
@@ -440,16 +449,63 @@ function updateSyncUI(message, connected = Boolean(syncSession)) {
   updateProfileUI(message, connected)
 }
 
+function profileNameStorageKey() {
+  return syncSession?.user?.id
+    ? `my-tasks-profile-name:${syncSession.user.id}`
+    : 'my-tasks-profile-name:local'
+}
+
+function getAccountDisplayName() {
+  const metadataName = syncSession?.user?.user_metadata?.display_name
+  if (typeof metadataName === 'string' && metadataName.trim()) return metadataName.trim()
+  try {
+    return localStorage.getItem(profileNameStorageKey())?.trim() || ''
+  } catch {
+    return ''
+  }
+}
+
 function updateProfileUI(message, connected = Boolean(syncSession)) {
-  const email = syncSession?.user?.email
-  if (email) {
-    profileName.textContent = email
-    profileAvatar.textContent = email.slice(0, 1).toUpperCase()
+  const email = syncSession?.user?.email || ''
+  const displayName = getAccountDisplayName() || email || 'Пользователь'
+  profileName.textContent = displayName
+  profileAvatar.textContent = displayName.slice(0, 1).toUpperCase()
+  if (document.activeElement !== profileNameInput) {
+    profileNameInput.value = getAccountDisplayName()
   }
   profileStatus.textContent = connected
     ? 'Синхронизация включена'
     : message || 'Локальный режим'
 }
+
+profileNameForm.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const displayName = profileNameInput.value.trim()
+  if (!displayName) {
+    profileNameFeedback.textContent = 'Введи имя, чтобы сохранить его.'
+    profileNameInput.focus()
+    return
+  }
+
+  profileNameFeedback.textContent = 'Сохраняем…'
+  try {
+    if (syncSession && configured()) {
+      const response = await supabaseRequest('/auth/v1/user', {
+        method: 'PUT',
+        body: JSON.stringify({ data: { ...(syncSession.user?.user_metadata || {}), display_name: displayName } }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.msg || result.message || 'Не удалось сохранить имя')
+      syncSession.user = result
+      localStorage.setItem(SESSION_KEY, JSON.stringify(syncSession))
+    }
+    localStorage.setItem(profileNameStorageKey(), displayName)
+    updateProfileUI(syncStatus.textContent)
+    profileNameFeedback.textContent = 'Имя сохранено.'
+  } catch (error) {
+    profileNameFeedback.textContent = error.message || 'Не удалось сохранить имя.'
+  }
+})
 
 async function authenticate(mode) {
   if (!configured()) {

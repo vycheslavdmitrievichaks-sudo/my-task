@@ -34,6 +34,14 @@
             </div>
             <span class="sync-indicator" id="sync-indicator" aria-hidden="true"></span>
           </div>
+          <form class="profile-name-form" id="profile-name-form">
+            <label class="sync-field">
+              <span>Имя аккаунта</span>
+              <input id="profile-name-input" type="text" maxlength="40" placeholder="Как к тебе обращаться" autocomplete="nickname" />
+            </label>
+            <button type="submit" class="profile-name-save">Сохранить имя</button>
+            <p class="profile-name-feedback" id="profile-name-feedback" aria-live="polite"></p>
+          </form>
           <p class="account-sync-status" id="sync-status">Проверяем синхронизацию…</p>
           <form class="sync-form" id="sync-form">
             <label class="sync-field">
