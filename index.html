@@ -9,6 +9,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Nunito:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <title>My Tasks</title>
     <meta property="og:image" content="https://bolt.new/static/og_default.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -150,6 +153,23 @@
                 <option value="large" data-i18n="largeFont">Крупный</option>
               </select>
             </label>
+          </article>
+          <article class="panel-card settings-card font-family-settings-card">
+            <div><h3 data-i18n="fontFamilyLabel">Шрифт приложения</h3><p data-i18n="fontFamilyDescription">Выбери стиль текста для всех разделов.</p></div>
+            <label class="settings-control"><span class="sr-only" data-i18n="fontFamilyLabel">Шрифт приложения</span>
+              <select id="setting-font-family">
+                <option value="system">Системный</option>
+                <option value="inter">Inter — современный</option>
+                <option value="roboto">Roboto — нейтральный</option>
+                <option value="nunito">Nunito — округлый</option>
+                <option value="lora">Lora — книжный</option>
+                <option value="mono">JetBrains Mono — технический</option>
+              </select>
+            </label>
+            <div class="font-preview" id="font-preview" aria-live="polite">
+              <strong>My Tasks — всё под контролем</strong>
+              <span>Пример отображения текста в выбранном шрифте</span>
+            </div>
           </article>
           <article class="panel-card settings-card">
             <div><h3 data-i18n="languageLabel">Язык интерфейса</h3><p data-i18n="languageDescription">Выбери язык приложения.</p></div>
