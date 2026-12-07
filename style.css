@@ -324,9 +324,9 @@ body {
   }
 
   .menu-btn {
-    position: absolute;
-    top: calc(18px + env(safe-area-inset-top, 0px));
+    position: fixed;
     left: 16px;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
     z-index: 120;
     display: grid;
     place-items: center;
