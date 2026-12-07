@@ -63,13 +63,10 @@ async function checkAppUpdates() {
     if (!installedVersion) {
       localStorage.setItem(APP_VERSION_KEY, latestWebVersion)
       updateStatus.textContent = 'Установлена последняя версия.'
-      updateButton.textContent = 'Проверить обновления'
     } else if (installedVersion !== latestWebVersion) {
       updateStatus.textContent = 'Доступна новая версия. Данные и настройки останутся на месте.'
-      updateButton.textContent = 'Обновить до последней версии'
     } else {
       updateStatus.textContent = 'Установлена последняя версия.'
-      updateButton.textContent = 'Проверить обновления'
     }
   } catch (error) {
     updateStatus.textContent = 'Не удалось проверить обновления. Проверь подключение к интернету.'
