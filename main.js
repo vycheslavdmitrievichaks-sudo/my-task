@@ -716,6 +716,7 @@ window.addEventListener('resize', closeCalendarPopover)
 
 function setSidebar(open) {
   const wasOpen = sidebar.classList.contains('is-open')
+  if (isMobile()) document.body.classList.remove('sidebar-collapsed')
   sidebar.classList.toggle('is-open', open)
   sidebarBackdrop.classList.toggle('is-open', open)
   sidebarBackdrop.hidden = !open
@@ -1673,6 +1674,14 @@ function renderDashboard() {
     const session = JSON.parse(localStorage.getItem('my-tasks-session') || 'null')
     const suffix = session?.user?.id ? ':' + session.user.id : ':local'
     const profile = JSON.parse(localStorage.getItem('my-tasks-nutrition-profile' + suffix) || '{}')
+    const accountProfile = JSON.parse(localStorage.getItem('my-tasks-profile-data' + suffix) || '{}')
+    const metadataProfile = session?.user?.user_metadata?.profile_data || {}
+    // Fall back to the account profile if the nutrition module has not yet copied its basics.
+    profile.sex = profile.sex || accountProfile.sex || metadataProfile.sex || ''
+    profile.height = profile.height || accountProfile.height || metadataProfile.height || 0
+    profile.weight = profile.weight || accountProfile.weight || metadataProfile.weight || 0
+    profile.age = profile.age || (accountProfile.birthDate || metadataProfile.birthDate
+      ? Math.max(1, Math.floor((Date.now() - new Date((accountProfile.birthDate || metadataProfile.birthDate) + 'T12:00:00').getTime()) / 31557600000)) : 0)
     const days = JSON.parse(localStorage.getItem('my-tasks-nutrition-days' + suffix) || '{}')
     const dayEntries = Array.isArray(days?.[todayKey]?.entries) ? days[todayKey].entries : []
     const weight = Number(profile.weight) || 0
