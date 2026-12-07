@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-tasks-shell-v56'
+const CACHE_NAME = 'my-tasks-shell-v57'
 const APP_ROOT = self.registration.scope
 const APP_SHELL = [
   APP_ROOT,
@@ -33,6 +33,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url)
 
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(fetch(request, { cache: 'no-store' }))
+    return
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(
