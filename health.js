@@ -49,6 +49,8 @@ function sleepMinutes(start, end) {
 }
 
 export function initHealth(view, onChange = () => {}) {
+  if (view.dataset.healthInitialized === '1') return
+  view.dataset.healthInitialized = '1'
   let data = readData()
   const today = localDateKey()
   const todayData = () => data.days[today] || {}
