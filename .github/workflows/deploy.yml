@@ -28,6 +28,16 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Generate web app icons
+        run: |
+          convert -background none icon.svg -resize 1024x1024 app-icon.png
+          convert -background none icon.svg -resize 512x512 icon-512.png
+          convert -background none icon.svg -resize 192x192 icon-192.png
+          convert -background none icon.svg -resize 180x180 apple-touch-icon.png
+
       - name: Install dependencies
         run: npm ci
 
