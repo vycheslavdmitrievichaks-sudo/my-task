@@ -20,3 +20,7 @@ create policy "Users can update their own tasks"
   with check (auth.uid() = user_id);
 
 grant select, insert, update on public.my_tasks_data to authenticated;
+
+
+-- Read-only MCP access does not require new tables or service-role credentials.
+-- Existing my_tasks_data RLS policies already restrict rows to auth.uid() = user_id.
