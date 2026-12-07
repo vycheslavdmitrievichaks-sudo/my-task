@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>Доступ к My Tasks</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#111318;color:#eef0f5;font:16px system-ui,sans-serif;display:grid;place-items:center;padding:24px}
+    main{width:min(100%,480px);background:#1a1e27;border:1px solid #343b49;border-radius:22px;padding:26px}
+    h1{font-size:25px;margin:0 0 10px}p{color:#aab1bf;line-height:1.5}label{display:block;margin:16px 0 6px;color:#cbd1dc}
+    input{width:100%;padding:14px;border:1px solid #414958;border-radius:12px;background:#111318;color:white;font:inherit}
+    button{width:100%;padding:14px;border:0;border-radius:12px;background:#3d82ed;color:white;font:600 16px system-ui;margin-top:16px}
+    button.secondary{background:#303846}button:disabled{opacity:.5}#status{min-height:24px;color:#aab1bf}.hidden{display:none}
+    ul{padding-left:22px;color:#d4d9e2;line-height:1.8}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Подключение ChatGPT к My Tasks</h1>
+  <p>Войди в тот же аккаунт My Tasks. Здесь можно отдельно разрешить или отклонить доступ к облачным данным.</p>
+  <section id="login">
+    <label for="email">Электронная почта</label><input id="email" type="email" autocomplete="username">
+    <label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password">
+    <button id="login-button">Войти</button>
+  </section>
+  <section id="consent" class="hidden">
+    <p id="client-name"></p>
+    <p>Запрашиваемый доступ:</p>
+    <ul><li>Просмотр задач и календаря</li><li>Просмотр финансов, питания и тренировок</li><li>Просмотр привычек, целей и аналитики</li></ul>
+    <p>На этом этапе доступ только для чтения. Изменение и удаление записей не разрешены.</p>
+    <button id="approve">Разрешить доступ</button>
+    <button id="deny" class="secondary">Отклонить</button>
+  </section>
+  <p id="status" role="status"></p>
+</main>
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+  const SUPABASE_URL = 'https://rlyztpzwmbkbqyyggdpm.supabase.co'
+  const SUPABASE_KEY = 'sb_publishable_dlxM1AYQqMeD2IoQOQA37w_v0zakvVW'
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY)
+  const params = new URLSearchParams(location.search)
+  const authorizationId = params.get('authorization_id')
+  const status = document.querySelector('#status')
+  const login = document.querySelector('#login')
+  const consent = document.querySelector('#consent')
+  const showError = (error) => { status.textContent = error?.message || String(error) }
+  async function loadRequest() {
+    if (!authorizationId) { status.textContent = 'Не найден идентификатор запроса авторизации.'; return }
+    const { data: sessionData } = await supabase.auth.getSession()
+    if (!sessionData.session) { login.classList.remove('hidden'); consent.classList.add('hidden'); return }
+    login.classList.add('hidden')
+    const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId)
+    if (error) { showError(error); return }
+    if (!('authorization_id' in data)) { location.assign(data.redirect_url); return }
+    document.querySelector('#client-name').textContent = 'Приложение запрашивает доступ: ' + (data.client?.name || 'неизвестный клиент')
+    consent.classList.remove('hidden')
+  }
+  document.querySelector('#login-button').addEventListener('click', async () => {
+    status.textContent = 'Выполняется вход…'
+    const { error } = await supabase.auth.signInWithPassword({
+      email: document.querySelector('#email').value,
+      password: document.querySelector('#password').value,
+    })
+    if (error) { showError(error); return }
+    await loadRequest()
+  })
+  document.querySelector('#approve').addEventListener('click', async () => {
+    status.textContent = 'Сохраняем разрешение…'
+    const { data, error } = await supabase.auth.oauth.approveAuthorization(authorizationId)
+    if (error) { showError(error); return }
+    location.assign(data.redirect_url)
+  })
+  document.querySelector('#deny').addEventListener('click', async () => {
+    const { data, error } = await supabase.auth.oauth.denyAuthorization(authorizationId)
+    if (error) { showError(error); return }
+    location.assign(data.redirect_url)
+  })
+  await loadRequest()
+</script>
+</body>
+</html>
