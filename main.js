@@ -1326,40 +1326,115 @@ async function supabaseRequest(path, options = {}) {
   })
 }
 
+const SYNC_MODULE_BASES = [
+  'my-tasks', 'my-tasks-calendar-day-marks', 'my-tasks-finance',
+  'my-tasks-nutrition-profile', 'my-tasks-nutrition-foods', 'my-tasks-nutrition-days',
+  'my-tasks-training-v1', 'my-tasks-habits', 'my-tasks-goals',
+  'my-tasks-profile-data', 'my-tasks-profile-name',
+]
+
+function readStoredJson(key) {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw === null ? null : JSON.parse(raw)
+  } catch { return null }
+}
+
+// Cloud values win on conflicting IDs/dates; unique local records are retained.
+function mergeSyncValue(cloudValue, localValue) {
+  if (cloudValue == null) return localValue
+  if (localValue == null) return cloudValue
+  if (Array.isArray(cloudValue) && Array.isArray(localValue)) {
+    if (cloudValue.every(x => x && typeof x === 'object' && !Array.isArray(x) && x.id != null) &&
+        localValue.every(x => x && typeof x === 'object' && !Array.isArray(x) && x.id != null)) {
+      const merged = new Map(localValue.map(x => [String(x.id), x]))
+      cloudValue.forEach(x => merged.set(String(x.id), x))
+      return [...merged.values()]
+    }
+    const values = [...localValue]
+    for (const item of cloudValue) if (!values.some(x => JSON.stringify(x) === JSON.stringify(item))) values.push(item)
+    return values
+  }
+  if (cloudValue && localValue && typeof cloudValue === 'object' && typeof localValue === 'object' &&
+      !Array.isArray(cloudValue) && !Array.isArray(localValue)) {
+    const result = { ...localValue }
+    for (const [key, value] of Object.entries(cloudValue)) {
+      result[key] = key in result ? mergeSyncValue(value, result[key]) : value
+    }
+    return result
+  }
+  return cloudValue
+}
+
+function collectLocalModules() {
+  const modules = {}
+  for (const base of SYNC_MODULE_BASES) {
+    const accountValue = readStoredJson(base + accountSuffix())
+    const localValue = accountSuffix() === ':local' ? null : readStoredJson(base + ':local')
+    const value = mergeSyncValue(accountValue, localValue)
+    if (value !== null) modules[base] = value
+  }
+  modules['my-tasks'] = Array.isArray(modules['my-tasks']) ? modules['my-tasks'] : tasks
+  modules['my-tasks-calendar-day-marks'] = normalizeDayMarks(modules['my-tasks-calendar-day-marks'] || dayMarks)
+  return modules
+}
+
+function applyCloudModules(modules) {
+  let changed = false
+  for (const base of SYNC_MODULE_BASES) {
+    if (!(base in modules)) continue
+    const key = base + accountSuffix()
+    const serialized = JSON.stringify(modules[base])
+    if (localStorage.getItem(key) !== serialized) {
+      localStorage.setItem(key, serialized)
+      changed = true
+    }
+  }
+  tasks = Array.isArray(modules['my-tasks']) ? modules['my-tasks'] : []
+  dayMarks = normalizeDayMarks(modules['my-tasks-calendar-day-marks'] || {})
+  financeData = loadFinanceData()
+  return changed
+}
+
 async function pullTasks() {
   if (!syncSession || !configured() || syncBusy) return
   syncBusy = true
+  let shouldReload = false
   try {
-    updateSyncUI('Загружаем задачи из облака…', false)
+    updateSyncUI('Загружаем данные аккаунта из облака…', false)
     const response = await supabaseRequest(`/rest/v1/my_tasks_data?select=payload&user_id=eq.${encodeURIComponent(syncSession.user.id)}&limit=1`)
     const rows = await response.json()
-    if (!response.ok) throw new Error(rows.message || 'Не удалось загрузить задачи')
+    if (!response.ok) throw new Error(rows.message || 'Не удалось загрузить данные аккаунта')
     const payload = rows.length ? rows[0].payload : null
-    if (localStorage.getItem(scopedKey(PENDING_SYNC_KEY)) === '1') {
-      await writeTasks()
-    } else if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
-      tasks = Array.isArray(payload.tasks) ? payload.tasks : []
-      dayMarks = normalizeDayMarks(payload.dayMarks || {})
-      localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(tasks))
-      localStorage.setItem(scopedKey(DAY_MARKS_KEY), JSON.stringify(dayMarks))
-      localStorage.removeItem(scopedKey(PENDING_SYNC_KEY))
-      render()
+    let cloudModules = {}
+    if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+      if (payload.modules && typeof payload.modules === 'object') cloudModules = payload.modules
+      else {
+        if (Array.isArray(payload.tasks)) cloudModules['my-tasks'] = payload.tasks
+        if (payload.dayMarks) cloudModules['my-tasks-calendar-day-marks'] = payload.dayMarks
+      }
     } else if (Array.isArray(payload)) {
-      tasks = payload
-      dayMarks = {}
-      localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(tasks))
-      localStorage.setItem(scopedKey(DAY_MARKS_KEY), JSON.stringify(dayMarks))
-      await writeTasks()
-      render()
-    } else {
-      await writeTasks()
+      cloudModules['my-tasks'] = payload
     }
-    updateSyncUI('Синхронизация включена', true)
+
+    const localModules = collectLocalModules()
+    const mergedModules = { ...localModules }
+    for (const [key, value] of Object.entries(cloudModules)) {
+      mergedModules[key] = mergeSyncValue(value, localModules[key])
+    }
+    shouldReload = applyCloudModules(mergedModules)
+    const cloudSnapshot = JSON.stringify(cloudModules)
+    const mergedSnapshot = JSON.stringify(mergedModules)
+    if (!payload || cloudSnapshot !== mergedSnapshot) await writeTasks(mergedModules)
+    localStorage.removeItem(scopedKey(PENDING_SYNC_KEY))
+    render()
+    updateSyncUI('Все разделы синхронизированы', true)
   } catch (error) {
     updateSyncUI(error.message || 'Ошибка синхронизации.', false)
   } finally {
     syncBusy = false
     drainQueuedSync()
+    if (shouldReload) window.setTimeout(() => window.location.reload(), 150)
   }
 }
 
@@ -1367,15 +1442,19 @@ function saveDayMarksLocalOnly() {
   try { localStorage.setItem(scopedKey(DAY_MARKS_KEY), JSON.stringify(dayMarks)) } catch {}
 }
 
-async function writeTasks() {
+async function writeTasks(modules = collectLocalModules()) {
   const response = await supabaseRequest('/rest/v1/my_tasks_data?on_conflict=user_id', {
     method: 'POST',
     headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ user_id: syncSession.user.id, payload: { version: 2, tasks, dayMarks }, updated_at: new Date().toISOString() }),
+    body: JSON.stringify({
+      user_id: syncSession.user.id,
+      payload: { version: 3, modules, tasks: modules['my-tasks'] || [], dayMarks: modules['my-tasks-calendar-day-marks'] || {} },
+      updated_at: new Date().toISOString(),
+    }),
   })
   if (!response.ok) {
     const result = await response.json()
-    throw new Error(result.message || 'Не удалось сохранить задачи в облако')
+    throw new Error(result.message || 'Не удалось сохранить данные в облако')
   }
   localStorage.removeItem(scopedKey(PENDING_SYNC_KEY))
 }
@@ -1387,10 +1466,10 @@ async function pushTasks() {
     return
   }
   syncBusy = true
-  updateSyncUI('Сохраняем изменения…', false)
+  updateSyncUI('Сохраняем изменения всех разделов…', false)
   try {
     await writeTasks()
-    updateSyncUI('Синхронизация включена', true)
+    updateSyncUI('Все разделы синхронизированы', true)
   } catch (error) {
     updateSyncUI(error.message || 'Ошибка синхронизации.', false)
   } finally {
@@ -2476,6 +2555,15 @@ sortSelect.value = sort
 moveFormToSheet()
 initNutrition()
 render()
+;['mytasks:finance-changed','mytasks:nutrition-changed','mytasks:training-data-changed','mytasks:productivity-changed','mytasks:profile-updated'].forEach((name) => {
+  window.addEventListener(name, () => {
+    if (syncSession && configured()) {
+      localStorage.setItem(scopedKey(PENDING_SYNC_KEY), '1')
+      void pushTasks()
+    }
+  })
+})
+
 if (!configured()) {
   updateSyncUI('Синхронизация пока не настроена. Пока задачи хранятся на этом устройстве.', false)
 } else if (syncSession) {
