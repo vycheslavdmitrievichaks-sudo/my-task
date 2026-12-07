@@ -28,6 +28,9 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
       - name: Install dependencies
         run: npm ci
 
@@ -41,10 +44,10 @@ jobs:
         run: npx cap sync android
 
       - name: Prepare app icon
-        run: mkdir -p assets && cp app-icon.png assets/icon.png
+        run: mkdir -p assets && convert -background none icon.svg -resize 1024x1024 assets/icon.png
 
       - name: Generate Android app assets
-        run: npx capacitor-assets generate --android --iconBackgroundColor '#0f1115' --splashBackgroundColor '#0f1115'
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#031b20' --splashBackgroundColor '#031b20'
 
       - name: Build installable APK
         working-directory: android
