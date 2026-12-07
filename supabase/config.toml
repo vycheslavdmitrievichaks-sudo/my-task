@@ -1,0 +1,6 @@
+project_id = "my-task"
+
+[functions.mcp]
+# OAuth discovery must be reachable before the user has a token.
+# The MCP middleware validates Supabase OAuth access tokens itself.
+verify_jwt = false
