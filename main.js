@@ -1418,14 +1418,18 @@ async function pullTasks() {
     }
 
     const localModules = collectLocalModules()
+    const migrationKey = `my-tasks-sync-v3-migrated:${syncSession.user.id}`
+    const pendingLocalChanges = localStorage.getItem(scopedKey(PENDING_SYNC_KEY)) === '1'
+    const shouldMergeLocal = pendingLocalChanges || localStorage.getItem(migrationKey) !== '1' || !payload
     const mergedModules = { ...localModules }
     for (const [key, value] of Object.entries(cloudModules)) {
-      mergedModules[key] = mergeSyncValue(value, localModules[key])
+      mergedModules[key] = shouldMergeLocal ? mergeSyncValue(value, localModules[key]) : value
     }
     shouldReload = applyCloudModules(mergedModules)
     const cloudSnapshot = JSON.stringify(cloudModules)
     const mergedSnapshot = JSON.stringify(mergedModules)
     if (!payload || cloudSnapshot !== mergedSnapshot) await writeTasks(mergedModules)
+    localStorage.setItem(migrationKey, '1')
     localStorage.removeItem(scopedKey(PENDING_SYNC_KEY))
     render()
     updateSyncUI('Все разделы синхронизированы', true)
