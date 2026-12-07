@@ -30,15 +30,79 @@ if (isNativeApp) {
     installButton.hidden = true
     if (outcome === 'accepted') installStatus.textContent = 'Приложение установлено. Ищи My Tasks на главном экране.'
   })
+}
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
-        console.error('Не удалось включить режим приложения:', error)
-      })
+// Android uses the hosted web build, so the same service-worker update flow
+// updates its interface without reinstalling the APK.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch((error) => {
+      console.error('Не удалось включить режим обновлений:', error)
     })
+  })
+}
+
+const updateButton = document.querySelector('#app-update-button')
+const updateStatus = document.querySelector('#app-update-status')
+const APP_VERSION_KEY = 'my-tasks-web-version'
+let latestWebVersion = null
+
+async function readLatestWebVersion() {
+  const response = await fetch(`${import.meta.env.BASE_URL}version.json?check=${Date.now()}`, { cache: 'no-store' })
+  if (!response.ok) throw new Error('Не удалось получить версию приложения')
+  return (await response.json()).version
+}
+
+async function checkAppUpdates() {
+  if (!updateButton || !updateStatus) return
+  updateButton.disabled = true
+  updateStatus.textContent = 'Проверяем наличие обновлений…'
+  try {
+    latestWebVersion = await readLatestWebVersion()
+    const installedVersion = localStorage.getItem(APP_VERSION_KEY)
+    if (!installedVersion) {
+      localStorage.setItem(APP_VERSION_KEY, latestWebVersion)
+      updateStatus.textContent = 'Установлена последняя версия.'
+      updateButton.textContent = 'Проверить обновления'
+    } else if (installedVersion !== latestWebVersion) {
+      updateStatus.textContent = 'Доступна новая версия. Данные и настройки останутся на месте.'
+      updateButton.textContent = 'Обновить до последней версии'
+    } else {
+      updateStatus.textContent = 'Установлена последняя версия.'
+      updateButton.textContent = 'Проверить обновления'
+    }
+  } catch (error) {
+    updateStatus.textContent = 'Не удалось проверить обновления. Проверь подключение к интернету.'
+    console.warn('Проверка обновлений не удалась:', error)
+  } finally {
+    updateButton.disabled = false
   }
 }
+
+updateButton?.addEventListener('click', async () => {
+  updateButton.disabled = true
+  updateStatus.textContent = 'Проверяем обновления…'
+  try {
+    const remoteVersion = await readLatestWebVersion()
+    const installedVersion = localStorage.getItem(APP_VERSION_KEY)
+    if (remoteVersion === installedVersion) {
+      updateStatus.textContent = 'У тебя уже установлена последняя версия.'
+      updateButton.textContent = 'Проверить обновления'
+      return
+    }
+    updateStatus.textContent = 'Загружаем обновление…'
+    const registration = await navigator.serviceWorker?.getRegistration()
+    if (registration) await registration.update()
+    localStorage.setItem(APP_VERSION_KEY, remoteVersion)
+    window.location.replace(`${import.meta.env.BASE_URL}?updated=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`)
+  } catch (error) {
+    console.error('Не удалось обновить приложение:', error)
+    updateStatus.textContent = 'Не удалось обновить приложение. Попробуй ещё раз при стабильном интернете.'
+    updateButton.disabled = false
+  }
+})
+
+void checkAppUpdates()
 
 import {
   PRIORITIES,
