@@ -374,8 +374,19 @@ body {
     transform: scale(0.94);
   }
 
+  .sidebar {
+    width: min(280px, 86vw);
+    transform: translateX(-105%);
+    touch-action: pan-y;
+  }
+
   .sidebar.is-open {
-    transform: none;
+    transform: translateX(0) !important;
+  }
+
+  .sidebar-backdrop.is-open {
+    display: block;
+    pointer-events: auto;
   }
 }
 
