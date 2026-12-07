@@ -38,7 +38,7 @@ body {
   position: relative;
   max-width: 560px;
   margin: 0 auto;
-  padding: 20px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px));
 }
 
 .app-header {
