@@ -88,6 +88,7 @@ updateButton?.addEventListener('click', async () => {
     if (remoteVersion === installedVersion) {
       updateStatus.textContent = 'У тебя уже установлена последняя версия.'
       updateButton.textContent = 'Проверить обновления'
+      updateButton.disabled = false
       return
     }
     updateStatus.textContent = 'Загружаем обновление…'
