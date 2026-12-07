@@ -2,5 +2,9 @@
   "appId": "com.vycheslav.mytasks",
   "appName": "My Tasks",
   "webDir": "dist",
-  "backgroundColor": "#0f1115"
+  "backgroundColor": "#0f1115",
+  "server": {
+    "url": "https://vycheslavdmitrievichaks-sudo.github.io/my-task/",
+    "cleartext": false
+  }
 }
