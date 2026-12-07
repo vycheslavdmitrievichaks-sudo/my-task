@@ -96,13 +96,16 @@ export function initNutrition() {
     } catch { return {} }
   }
   const basics = readProfileBasics()
-  profile.sex = basics.sex || ''
+  // Keep the nutrition profile's saved sex when account metadata has no value.
+  if (basics.sex) profile.sex = basics.sex
   if (!profile.age && basics.birthDate) {
     const birth = new Date(basics.birthDate + 'T12:00:00')
     if (!Number.isNaN(birth.getTime())) profile.age = Math.max(1, Math.floor((Date.now() - birth.getTime()) / 31557600000))
   }
   if (!profile.height && basics.height) profile.height = basics.height
   if (!profile.weight && basics.weight) profile.weight = basics.weight
+  // Persist imported account basics so the nutrition module and Overview read one stable profile.
+  try { localStorage.setItem(storageKey(NUTRITION_PROFILE_KEY), JSON.stringify(profile)) } catch {}
   for (const [key, selector] of Object.entries(profileFields)) {
     if (profile[key] !== undefined && profile[key] !== '') $(selector).value = String(profile[key])
   }
