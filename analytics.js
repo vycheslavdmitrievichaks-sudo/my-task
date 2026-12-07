@@ -23,7 +23,7 @@ export function initAnalytics(root){
  </div>
  <section class="panel-card analytics-panel"><div class="panel-heading"><div><p class="eyebrow">ТРЕНИРОВКИ</p><h3>Объём выполненной работы</h3></div></div><div class="analytics-training-stats" data-training-stats></div></section>
  <section class="panel-card analytics-panel"><div class="panel-heading"><div><p class="eyebrow">ФИНАНСЫ</p><h3>Доходы и расходы</h3></div></div><div class="analytics-finance" data-finance></div><p class="analytics-note">Показатели считаются по датам записей и платежей в выбранном периоде.</p></section>
- <p class="analytics-note">Аналитика использует данные, уже сохранённые в My Tasks на этом устройстве. Пустые разделы не подменяются примерными значениями.</p>`
+ <p class="analytics-note">Аналитика использует данные всех разделов текущего аккаунта. Пустые разделы не подменяются примерными значениями.</p>`
  let period='week'
  const fromInput=$ (root,'[data-date="from"]'),toInput=$(root,'[data-date="to"]')
  function range(){
