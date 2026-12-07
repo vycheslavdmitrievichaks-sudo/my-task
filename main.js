@@ -4,6 +4,7 @@ import { initTraining } from './training.js'
 import { initTrainingAnalytics } from './training-analytics.js'
 import { initAnalytics } from './analytics.js'
 import { initProductivity } from './productivity.js'
+import { initHealth } from './health.js'
 import { Capacitor } from '@capacitor/core'
 import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js'
 
@@ -801,6 +802,7 @@ document.querySelectorAll('[data-open-calendar]').forEach((button) => {
 
 const MODULE_PAGES = {
   habits: ['Привычки', 'Ежедневные действия и регулярность.'],
+  health: ['Здоровье', 'Дневник активности и режима сна.'],
   nutrition: ['Питание', 'Дневник питания и учёт КБЖУ.'],
   training: ['Тренировки', 'План занятий и отслеживание прогресса.'],
   analytics: ['Аналитика', 'Сводка по задачам, привычкам и целям.'],
@@ -825,6 +827,7 @@ function openModulePage(page) {
   }
   if ((page === 'habits' || page === 'goals') && view) initProductivity(view)
   if (page === 'training' && view) { initTraining(view); initTrainingAnalytics(view) }
+  if (page === 'health' && view) initHealth(view, () => writeTasks())
   if (page === 'analytics' && view) initAnalytics(view)
   setPage(page)
 }
@@ -1392,7 +1395,7 @@ async function supabaseRequest(path, options = {}) {
 const SYNC_MODULE_BASES = [
   'my-tasks', 'my-tasks-calendar-day-marks', 'my-tasks-finance',
   'my-tasks-nutrition-profile', 'my-tasks-nutrition-foods', 'my-tasks-nutrition-days',
-  'my-tasks-training-v1', 'my-tasks-habits', 'my-tasks-goals',
+  'my-tasks-training-v1', 'my-tasks-habits', 'my-tasks-goals', 'my-tasks-health',
   'my-tasks-profile-data', 'my-tasks-profile-name',
 ]
 
