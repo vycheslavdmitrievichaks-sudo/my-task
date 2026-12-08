@@ -1668,7 +1668,9 @@ function setPage(page) {
     btn.classList.toggle('is-active', btn.dataset.page === page)
   }
   closeSheets()
-  setSidebar(false)
+  // Не закрываем боковую панель из setPage: эта функция вызывается
+  // фоновыми обновлениями и после авторизации. Закрытие меню выполняется
+  // только явными обработчиками пользовательских действий.
   if (page === 'home') renderDashboard()
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
