@@ -1494,7 +1494,6 @@ function applyCloudModules(modules) {
 async function pullTasks() {
   if (!syncSession || !configured() || syncBusy) return
   syncBusy = true
-  let shouldReload = false
   try {
     updateSyncUI('Загружаем данные аккаунта из облака…', false)
     const response = await supabaseRequest(`/rest/v1/my_tasks_data?select=payload&user_id=eq.${encodeURIComponent(syncSession.user.id)}&limit=1`)
@@ -1520,7 +1519,7 @@ async function pullTasks() {
     for (const [key, value] of Object.entries(cloudModules)) {
       mergedModules[key] = shouldMergeLocal ? mergeSyncValue(value, localModules[key]) : value
     }
-    shouldReload = applyCloudModules(mergedModules)
+    applyCloudModules(mergedModules)
     const cloudSnapshot = JSON.stringify(cloudModules)
     const mergedSnapshot = JSON.stringify(mergedModules)
     if (!payload || cloudSnapshot !== mergedSnapshot) await writeTasks(mergedModules)
@@ -1533,7 +1532,6 @@ async function pullTasks() {
   } finally {
     syncBusy = false
     drainQueuedSync()
-    if (shouldReload) window.setTimeout(() => window.location.reload(), 150)
   }
 }
 
