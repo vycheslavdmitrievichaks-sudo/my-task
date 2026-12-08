@@ -433,7 +433,10 @@ for (const [control, key, apply] of [
     else apply()
   })
 }
-document.querySelector('#sidebar-settings')?.addEventListener('click', () => setPage('settings'))
+document.querySelector('#sidebar-settings')?.addEventListener('click', () => {
+  setPage('settings')
+  setSidebar(false, true)
+})
 applyAppearance()
 
 
@@ -715,12 +718,18 @@ backdrop.addEventListener('click', closeSheets)
 window.addEventListener('scroll', closeCalendarPopover, true)
 window.addEventListener('resize', closeCalendarPopover)
 
-function setSidebar(open) {
+let mobileSidebarPinned = false
+
+function setSidebar(open, forceClose = false) {
   const wasOpen = sidebar.classList.contains('is-open')
   const mobile = isMobile()
 
-  // На телефоне состояние панели меняется только по явному действию
-  // пользователя: кнопка меню, выбор раздела, Escape или нажатие на фон.
+  // После открытия на телефоне панель остаётся закреплённой.
+  // Фон/кнопка раздела/Escape могут закрыть её явно; фоновые обновления
+  // интерфейса после синхронизации не должны менять состояние меню.
+  if (mobile && !open && mobileSidebarPinned && !forceClose) return
+  if (mobile && open) mobileSidebarPinned = true
+  if (mobile && !open && forceClose) mobileSidebarPinned = false
   if (mobile) document.body.classList.remove('sidebar-collapsed')
 
   sidebar.classList.toggle('is-open', Boolean(open))
@@ -766,13 +775,13 @@ menuBtn.addEventListener('click', (event) => {
 // Это исключает случайное закрытие из-за всплытия событий внутри интерфейса.
 sidebarBackdrop.addEventListener('click', (event) => {
   if (event.target !== sidebarBackdrop) return
-  setSidebar(false)
+  setSidebar(false, true)
 })
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     if (!addSheet.hidden) closeSheets()
-    else if (sidebar.classList.contains('is-open')) setSidebar(false)
+    else if (sidebar.classList.contains('is-open')) setSidebar(false, true)
   }
 })
 
@@ -803,12 +812,14 @@ syncLogout.addEventListener('click', () => {
 document.querySelector('#sidebar-profile')?.addEventListener('click', () => {
   renderProfileData()
   setPage('profile')
+  setSidebar(false, true)
 })
 
 sidebarNav.addEventListener('click', (event) => {
   const btn = event.target.closest('[data-page]')
   if (!btn) return
   openModulePage(btn.dataset.page)
+  setSidebar(false, true)
 })
 
 document.querySelectorAll('[data-open-tasks]').forEach((button) => {
