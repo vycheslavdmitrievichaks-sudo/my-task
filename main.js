@@ -717,11 +717,19 @@ window.addEventListener('resize', closeCalendarPopover)
 
 function setSidebar(open) {
   const wasOpen = sidebar.classList.contains('is-open')
-  if (isMobile()) document.body.classList.remove('sidebar-collapsed')
-  sidebar.classList.toggle('is-open', open)
-  sidebarBackdrop.classList.toggle('is-open', open)
+  const mobile = isMobile()
+
+  // На телефоне состояние панели меняется только по явному действию
+  // пользователя: кнопка меню, выбор раздела, Escape или нажатие на фон.
+  if (mobile) document.body.classList.remove('sidebar-collapsed')
+
+  sidebar.classList.toggle('is-open', Boolean(open))
+  sidebarBackdrop.classList.toggle('is-open', Boolean(open))
   sidebarBackdrop.hidden = !open
-  if (wasOpen && !open && isMobile()) menuBtn.focus()
+  sidebar.setAttribute('aria-hidden', String(!open))
+  menuBtn.setAttribute('aria-expanded', String(Boolean(open)))
+
+  if (wasOpen && !open && mobile) menuBtn.focus()
 }
 
 function setSidebarCollapsed(collapsed) {
@@ -748,8 +756,18 @@ sidebarToggle.addEventListener('click', () => {
   setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'))
 })
 
-menuBtn.addEventListener('click', () => setSidebar(true))
-sidebarBackdrop.addEventListener('click', () => setSidebar(false))
+menuBtn.addEventListener('click', (event) => {
+  event.preventDefault()
+  event.stopPropagation()
+  setSidebar(true)
+})
+
+// Закрываем панель только при непосредственном нажатии на затемнённый фон.
+// Это исключает случайное закрытие из-за всплытия событий внутри интерфейса.
+sidebarBackdrop.addEventListener('click', (event) => {
+  if (event.target !== sidebarBackdrop) return
+  setSidebar(false)
+})
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
