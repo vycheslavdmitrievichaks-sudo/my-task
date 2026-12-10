@@ -4677,3 +4677,200 @@ dialog.training-dialog .training-dialog-form{
 
 .finance-entry-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
 .finance-entry-actions button{padding:5px 10px;font-size:.75rem;min-height:30px}
+
+
+/* Finance mobile layout: keep all three lists inside the viewport. */
+@media (max-width: 700px) {
+  .page-section[data-page-content="finance"] {
+    min-width: 0;
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  .page-section[data-page-content="finance"] .page-heading {
+    margin: 18px 0 14px;
+  }
+
+  .finance-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    min-width: 0;
+    margin-bottom: 12px;
+  }
+
+  .finance-actions .btn-add {
+    min-width: 0;
+    width: 100%;
+    min-height: 42px;
+    padding: 7px 3px;
+    font-size: clamp(.66rem, 2.8vw, .78rem);
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .finance-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .finance-grid > .finance-card {
+    min-width: 0;
+    width: 100%;
+    padding: 9px 7px;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .finance-card > span {
+    display: block;
+    min-width: 0;
+    min-height: 2.5em;
+    font-size: clamp(.62rem, 2.65vw, .72rem);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .finance-card > strong {
+    display: block;
+    min-width: 0;
+    margin-top: 5px;
+    font-size: clamp(.88rem, 3.8vw, 1.08rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .finance-card > small {
+    display: block;
+    min-width: 0;
+    margin-top: 5px;
+    font-size: clamp(.58rem, 2.35vw, .68rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep lists visible in their own columns; no sideways carousel/scroll. */
+  .finance-hover-card {
+    cursor: default;
+  }
+
+  .finance-hover-list,
+  .finance-hover-card.is-expanded .finance-hover-list {
+    display: block;
+    position: static;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    max-height: none;
+    margin-top: 9px;
+    padding: 7px 5px;
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    box-shadow: none;
+  }
+
+  .finance-hover-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 0;
+    font-size: .68rem;
+  }
+
+  .finance-hover-row > span,
+  .finance-hover-row > strong,
+  .finance-hover-row small {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    font-size: clamp(.62rem, 2.55vw, .72rem);
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .finance-hover-row > strong {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .finance-entry-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 4px;
+  }
+
+  .finance-entry-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    padding: 5px 2px;
+    font-size: clamp(.6rem, 2.45vw, .7rem);
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .finance-payment-list {
+    min-width: 0;
+    width: 100%;
+    gap: 6px;
+  }
+
+  .finance-payment-item {
+    min-width: 0;
+    width: 100%;
+    padding: 7px 5px;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  .finance-payment-item strong,
+  .finance-payment-item span,
+  .finance-payment-item b {
+    min-width: 0;
+    font-size: clamp(.62rem, 2.55vw, .72rem);
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .finance-payment-item button,
+  .finance-payment-item .finance-entry-actions button {
+    max-width: 100%;
+  }
+
+  .finance-balance-card {
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .finance-balance-card > strong {
+    font-size: clamp(1.45rem, 6vw, 1.9rem);
+    overflow-wrap: anywhere;
+  }
+
+  .finance-balance-breakdown {
+    display: grid;
+    gap: 7px;
+  }
+}
+
+@media (max-width: 360px) {
+  .finance-grid { gap: 5px; }
+  .finance-grid > .finance-card { padding: 7px 5px; }
+  .finance-hover-list { padding: 6px 4px; }
+  .finance-entry-actions button { font-size: .58rem; }
+}
