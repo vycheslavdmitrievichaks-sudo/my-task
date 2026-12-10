@@ -4670,3 +4670,6 @@ dialog.training-dialog .training-dialog-form{
   .health-columns { grid-template-columns: 1fr; }
   .health-stat-card:last-child { grid-column: 1 / -1; }
 }
+
+.finance-entry-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.finance-entry-actions button{padding:5px 10px;font-size:.75rem;min-height:30px}
