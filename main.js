@@ -1010,10 +1010,10 @@ function renderFinance() {
   financePaymentEmpty.hidden = upcoming.length>0
   for(const payment of upcoming){
     const li=document.createElement('li');li.className='finance-payment-item'
-    const title=document.createElement('strong');title.textContent=payment.name
+    const title=document.createElement('strong');title.className='finance-payment-name';title.textContent=payment.name
+    const amount=document.createElement('b');amount.className='finance-payment-amount';amount.textContent=formatMoney(payment.amount)
     const meta=document.createElement('span');meta.textContent=new Date(payment.date+'T12:00:00').toLocaleDateString('ru-RU')+' · '+({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority]||'Важный')
-    const amount=document.createElement('b');amount.textContent=formatMoney(payment.amount)
-    li.append(title,meta,amount);financePaymentList.append(li)
+    li.append(title,amount,meta);financePaymentList.append(li)
   }
 }
 function renderFinanceObligations() {
