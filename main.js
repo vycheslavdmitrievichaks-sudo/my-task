@@ -197,6 +197,7 @@ const financeObligationCurrent = document.querySelector('#finance-obligation-cur
 const financeObligationMonthly = document.querySelector('#finance-obligation-monthly')
 const financeObligationLast = document.querySelector('#finance-obligation-last')
 let financeMode = 'income'
+let financeEditingId = null
 let financeData = loadFinanceData()
 const sidebar = document.querySelector('#sidebar')
 const sidebarNav = document.querySelector('#sidebar-nav')
@@ -1055,16 +1056,35 @@ function renderFinanceHoverList(container,items) {
     const title=document.createElement('span');title.textContent=entry.name
     const amount=document.createElement('strong');amount.textContent=formatMoney(entry.amount)
     const date=document.createElement('small');date.textContent=new Date(entry.date+'T12:00:00').toLocaleDateString('ru-RU')
-    row.append(title,amount,date);container.append(row)
+    row.append(title,amount,date)
+    if(entry.type==='income'||entry.type==='expense'){
+      const actions=document.createElement('div');actions.className='finance-entry-actions'
+      const edit=document.createElement('button');edit.type='button';edit.className='btn-secondary';edit.dataset.financeEdit=entry.id;edit.textContent='Изменить'
+      const remove=document.createElement('button');remove.type='button';remove.className='btn-danger';remove.dataset.financeDelete=entry.id;remove.textContent='Удалить'
+      actions.append(edit,remove);row.append(actions)
+    }
+    container.append(row)
   }
 }
-function openFinanceEntry(type) {
+function openFinanceEntry(type, entryId=null) {
   financeMode=type
-  financeEntryTitle.textContent=type==='income'?'Добавить доход':'Добавить расход'
-  financeEntryForm.reset();financeEntryDate.value=financeDateInput()
+  financeEditingId=entryId
+  const entry=entryId?financeData.entries.find(item=>item.id===entryId):null
+  financeEntryTitle.textContent=entry?(type==='income'?'Изменить доход':'Изменить расход'):(type==='income'?'Добавить доход':'Добавить расход')
+  financeEntryForm.reset()
   financeEntryName.placeholder=type==='income'?'Например, зарплата':'Например, покупка продуктов'
+  financeEntryDate.value=entry?.date||financeDateInput()
+  if(entry){financeEntryName.value=entry.name;financeEntryAmount.value=String(entry.amount)}
   financeEntryDialog.showModal()
 }
+function handleFinanceEntryAction(event, container) {
+  const edit=event.target.closest('[data-finance-edit]')
+  const remove=event.target.closest('[data-finance-delete]')
+  if(edit){event.preventDefault();event.stopPropagation();const entry=financeData.entries.find(item=>item.id===edit.dataset.financeEdit);if(entry)openFinanceEntry(entry.type,entry.id)}
+  if(remove){event.preventDefault();event.stopPropagation();const id=remove.dataset.financeDelete;const entry=financeData.entries.find(item=>item.id===id);if(!entry)return;if(!window.confirm(`Удалить запись «${entry.name}»?`))return;financeData.entries=financeData.entries.filter(item=>item.id!==id);saveFinanceData()}
+}
+financeIncomeList.addEventListener('click',event=>handleFinanceEntryAction(event,financeIncomeList))
+financeExpenseList.addEventListener('click',event=>handleFinanceEntryAction(event,financeExpenseList))
 document.querySelectorAll('.finance-hover-card').forEach(card=>{
   card.setAttribute('aria-expanded','false')
   card.addEventListener('click',event=>{
@@ -1115,9 +1135,15 @@ financeEntryForm.addEventListener('submit',event=>{
   event.preventDefault()
   const amount=Number(financeEntryAmount.value)
   if(!financeEntryName.value.trim()||!Number.isFinite(amount)||amount<=0||!financeEntryDate.value)return
-  financeData.entries.push({id:createTaskId(),type:financeMode,name:financeEntryName.value.trim(),amount,date:financeEntryDate.value})
+  const values={name:financeEntryName.value.trim(),amount,date:financeEntryDate.value}
+  if(financeEditingId){
+    const entry=financeData.entries.find(item=>item.id===financeEditingId)
+    if(entry)Object.assign(entry,values)
+  }else financeData.entries.push({id:createTaskId(),type:financeMode,...values})
+  financeEditingId=null
   saveFinanceData();financeEntryDialog.close()
 })
+financeEntryDialog.addEventListener('close',()=>{financeEditingId=null})
 financePaymentForm.addEventListener('submit',event=>{
   event.preventDefault()
   const amount=Number(financePaymentAmount.value)
