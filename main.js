@@ -198,6 +198,7 @@ const financeObligationMonthly = document.querySelector('#finance-obligation-mon
 const financeObligationLast = document.querySelector('#finance-obligation-last')
 let financeMode = 'income'
 let financeEditingId = null
+let financePaymentEditingId = null
 let financeData = loadFinanceData()
 const sidebar = document.querySelector('#sidebar')
 const sidebarNav = document.querySelector('#sidebar-nav')
@@ -1013,7 +1014,11 @@ function renderFinance() {
     const title=document.createElement('strong');title.className='finance-payment-name';title.textContent=payment.name
     const amount=document.createElement('b');amount.className='finance-payment-amount';amount.textContent=formatMoney(payment.amount)
     const meta=document.createElement('span');meta.textContent=new Date(payment.date+'T12:00:00').toLocaleDateString('ru-RU')+' · '+({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority]||'Важный')
-    li.append(title,amount,meta);financePaymentList.append(li)
+    const actions=document.createElement('div');actions.className='finance-entry-actions'
+    const edit=document.createElement('button');edit.type='button';edit.className='btn-secondary';edit.dataset.paymentEdit=payment.id;edit.textContent='Изменить'
+    const remove=document.createElement('button');remove.type='button';remove.className='btn-danger';remove.dataset.paymentDelete=payment.id;remove.textContent='Удалить'
+    actions.append(edit,remove)
+    li.append(title,amount,meta,actions);financePaymentList.append(li)
   }
 }
 function renderFinanceObligations() {
@@ -1101,7 +1106,23 @@ document.querySelectorAll('.finance-hover-card').forEach(card=>{
 })
 document.querySelector('#finance-add-income').addEventListener('click',()=>openFinanceEntry('income'))
 document.querySelector('#finance-add-expense').addEventListener('click',()=>openFinanceEntry('expense'))
-document.querySelector('#finance-add-payment').addEventListener('click',()=>{financePaymentForm.reset();financePaymentDate.value=financeDateInput();financePaymentPriority.value='important';financePaymentDialog.showModal()})
+function openFinancePayment(entryId=null) {
+  financePaymentEditingId=entryId
+  const payment=entryId?financeData.payments.find(item=>item.id===entryId):null
+  financePaymentForm.reset()
+  financePaymentName.value=payment?.name||''
+  financePaymentAmount.value=payment?String(payment.amount):''
+  financePaymentDate.value=payment?.date||financeDateInput()
+  financePaymentPriority.value=payment?.priority||'important'
+  financePaymentDialog.showModal()
+}
+financePaymentList.addEventListener('click',event=>{
+  const edit=event.target.closest('[data-payment-edit]')
+  const remove=event.target.closest('[data-payment-delete]')
+  if(edit){event.preventDefault();event.stopPropagation();openFinancePayment(edit.dataset.paymentEdit);return}
+  if(remove){event.preventDefault();event.stopPropagation();const payment=financeData.payments.find(item=>item.id===remove.dataset.paymentDelete);if(!payment)return;if(!window.confirm(`Удалить платёж «${payment.name}»?`))return;financeData.payments=financeData.payments.filter(item=>item.id!==payment.id);saveFinanceData()}
+})
+document.querySelector('#finance-add-payment').addEventListener('click',()=>openFinancePayment())
 document.querySelector('#finance-entry-close').addEventListener('click',()=>financeEntryDialog.close())
 document.querySelector('#finance-entry-cancel').addEventListener('click',()=>financeEntryDialog.close())
 document.querySelector('#finance-payment-close').addEventListener('click',()=>financePaymentDialog.close())
@@ -1148,9 +1169,15 @@ financePaymentForm.addEventListener('submit',event=>{
   event.preventDefault()
   const amount=Number(financePaymentAmount.value)
   if(!financePaymentName.value.trim()||!Number.isFinite(amount)||amount<=0||!financePaymentDate.value)return
-  financeData.payments.push({id:createTaskId(),name:financePaymentName.value.trim(),amount,date:financePaymentDate.value,priority:financePaymentPriority.value,paid:false})
+  const values={name:financePaymentName.value.trim(),amount,date:financePaymentDate.value,priority:financePaymentPriority.value}
+  if(financePaymentEditingId){
+    const payment=financeData.payments.find(item=>item.id===financePaymentEditingId)
+    if(payment)Object.assign(payment,values)
+  }else financeData.payments.push({id:createTaskId(),...values,paid:false})
+  financePaymentEditingId=null
   saveFinanceData();financePaymentDialog.close()
 })
+financePaymentDialog.addEventListener('close',()=>{financePaymentEditingId=null})
 function paymentsForDay(dayStart) {
   const key=financeDateInput(new Date(dayStart))
   return financeData.payments.filter(x=>!x.paid&&x.date===key)
