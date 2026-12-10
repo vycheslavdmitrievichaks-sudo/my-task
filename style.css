@@ -4339,17 +4339,17 @@ input[type="number"]::-webkit-outer-spin-button {
 .finance-hover-card:hover .finance-hover-list,.finance-hover-card:focus .finance-hover-list,.finance-hover-card:focus-within .finance-hover-list{display:block}
 .finance-hover-row{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:11px 2px;border-bottom:1px solid var(--border);font-size:.84rem}
 .finance-hover-row:last-child{border-bottom:0}
-.finance-hover-row>span{display:block;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.35;color:var(--text)}
-.finance-hover-row>strong{display:block;max-width:100%;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.finance-hover-row>span,.finance-hover-row>strong,.finance-hover-row small{display:block;width:100%;min-width:0;font-size:.84rem;font-weight:400;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:normal;color:var(--text)}
+.finance-hover-row>strong{font-variant-numeric:tabular-nums}
 .finance-hover-row small{color:var(--muted)}
 .finance-entry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
-.finance-entry-actions button{padding:6px 11px;font-size:.78rem;min-height:34px}
+.finance-entry-actions button{padding:6px 11px;font-size:.84rem;min-height:34px}
 .finance-note{margin-top:18px}
 .finance-payment-list{display:grid;gap:8px;padding:0;margin:0;list-style:none}
-.finance-payment-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px}
-.finance-payment-item strong{display:block;width:100%;min-width:0;overflow-wrap:anywhere;line-height:1.35}
-.finance-payment-item span{color:var(--muted);font-size:.78rem}
-.finance-payment-item b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.finance-payment-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:.84rem}
+.finance-payment-item strong,.finance-payment-item span,.finance-payment-item b{display:block;width:100%;min-width:0;font-size:.84rem;font-weight:400;line-height:1.35;white-space:normal;overflow-wrap:anywhere;color:var(--text)}
+.finance-payment-item span{color:var(--muted)}
+.finance-payment-item b{font-variant-numeric:tabular-nums}
 .finance-dialog-form{display:grid;gap:14px;padding:20px;min-width:min(420px,85vw)}
 .finance-dialog-form .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .finance-dialog-form .form-field{display:grid;gap:6px}
