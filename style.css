@@ -4677,3 +4677,16 @@ dialog.training-dialog .training-dialog-form{
 
 .finance-entry-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
 .finance-entry-actions button{padding:5px 10px;font-size:.75rem;min-height:30px}
+
+
+/* Emoji-only calendar day markers */
+.cal-day-emoji-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;padding-top:8px;border-top:1px solid var(--border)}
+.cal-day-emoji-picker>span{font-size:.82rem;color:var(--text-muted);white-space:nowrap}
+.cal-emoji-options{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cal-emoji-options button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:8px;background:var(--surface-hover);font-size:1.15rem;cursor:pointer}
+.cal-emoji-options button:hover,.cal-emoji-options button.is-selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.cal-day-emoji-mark{display:block;font-size:1.05rem;line-height:1.2}
+.cal-week-emoji-mark{display:block;font-size:1.15rem;line-height:1.2}
+.cal-week-emoji-chip{align-self:flex-start;padding:3px 7px;border-radius:8px;background:var(--surface-hover);font-size:1.2rem}
+.cal-day-emoji-detail{display:flex;align-items:center;justify-content:center;min-height:64px;margin:6px 0 12px;font-size:2.5rem}
+@media(max-width:520px){.cal-day-emoji-picker{align-items:flex-start}.cal-emoji-options{flex:1;min-width:0}.cal-emoji-options button{width:32px;height:32px}}
