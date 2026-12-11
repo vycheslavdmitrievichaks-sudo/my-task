@@ -127,6 +127,8 @@ const scopedKey = key => key + accountSuffix()
 const SESSION_KEY = 'my-tasks-session'
 const PENDING_SYNC_KEY = 'my-tasks-pending-sync'
 const DAY_MARKS_KEY = 'my-tasks-calendar-day-marks'
+const DAY_EMOJI_MARKS_KEY = 'my-tasks-calendar-day-emoji-marks'
+let dayEmojiMarks = loadDayEmojiMarks()
 const FINANCE_STORAGE_KEY = 'my-tasks-finance'
 let dayMarks = loadDayMarks()
 
@@ -265,6 +267,8 @@ const calendarUpcomingEmpty = document.querySelector('#cal-upcoming-empty')
 const calendarColorOptions = document.querySelector('#calendar-color-options')
 const calendarDayColorClear = document.querySelector('#cal-day-color-clear')
 const calendarDayColorDate = document.querySelector('#cal-day-color-date')
+const calendarEmojiOptions = document.querySelector('#calendar-emoji-options')
+const calendarDayEmojiClear = document.querySelector('#cal-day-emoji-clear')
 let activePage = 'home'
 
 const SETTINGS_KEYS = { theme: 'my-tasks-theme', font: 'my-tasks-font-size', fontFamily: 'my-tasks-font-family', language: 'my-tasks-language' }
@@ -513,6 +517,51 @@ function setSelectedDayMark(color) {
   saveDayMarks()
   renderCalendar()
 }
+
+const DAY_EMOJIS = ['🏂', '🎸', '❤️', '😴', '🍺', '💪', '🎮', '📚', '✈️', '🎉', '🏥', '🌧️', '☀️', '🧘', '🍿', '🚗']
+
+function normalizeDayEmojiMarks(saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
+  return Object.fromEntries(Object.entries(saved).filter(([key, value]) =>
+    /^\\d{4}-\\d{2}-\\d{2}$/.test(key) && typeof value === 'string' && DAY_EMOJIS.includes(value),
+  ))
+}
+
+function loadDayEmojiMarks() {
+  try {
+    return normalizeDayEmojiMarks(JSON.parse(localStorage.getItem(scopedKey(DAY_EMOJI_MARKS_KEY)) || '{}'))
+  } catch { return {} }
+}
+
+function saveDayEmojiMarks() {
+  try { localStorage.setItem(scopedKey(DAY_EMOJI_MARKS_KEY), JSON.stringify(dayEmojiMarks)) } catch {}
+  if (syncSession && configured()) localStorage.setItem(scopedKey(PENDING_SYNC_KEY), '1')
+  void pushTasks()
+}
+
+function setSelectedDayEmoji(emoji) {
+  const key = dayMarkKey(calSelected)
+  if (emoji) dayEmojiMarks[key] = emoji
+  else delete dayEmojiMarks[key]
+  saveDayEmojiMarks()
+  renderCalendar()
+}
+
+function renderDayEmojiControls() {
+  const emoji = dayEmojiMarks[dayMarkKey(calSelected)] || ''
+  calendarEmojiOptions?.querySelectorAll('[data-day-emoji]').forEach((button) => {
+    const active = button.dataset.dayEmoji === emoji
+    button.classList.toggle('is-selected', active)
+    button.setAttribute('aria-pressed', String(active))
+  })
+  if (calendarDayEmojiClear) calendarDayEmojiClear.disabled = !emoji
+}
+
+calendarEmojiOptions?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-day-emoji]')
+  if (button) setSelectedDayEmoji(button.dataset.dayEmoji)
+})
+calendarDayEmojiClear?.addEventListener('click', () => setSelectedDayEmoji(''))
 
 function renderDayColorControls() {
   const color = dayMarks[dayMarkKey(calSelected)] || ''
@@ -1475,7 +1524,7 @@ async function supabaseRequest(path, options = {}) {
 }
 
 const SYNC_MODULE_BASES = [
-  'my-tasks', 'my-tasks-calendar-day-marks', 'my-tasks-finance',
+  'my-tasks', 'my-tasks-calendar-day-marks', 'my-tasks-calendar-day-emoji-marks', 'my-tasks-finance',
   'my-tasks-nutrition-profile', 'my-tasks-nutrition-foods', 'my-tasks-nutrition-days',
   'my-tasks-training-v1', 'my-tasks-habits', 'my-tasks-goals', 'my-tasks-health',
   'my-tasks-profile-data', 'my-tasks-profile-name',
@@ -1524,6 +1573,7 @@ function collectLocalModules() {
   }
   modules['my-tasks'] = Array.isArray(modules['my-tasks']) ? modules['my-tasks'] : tasks
   modules['my-tasks-calendar-day-marks'] = normalizeDayMarks(modules['my-tasks-calendar-day-marks'] || dayMarks)
+  modules['my-tasks-calendar-day-emoji-marks'] = normalizeDayEmojiMarks(modules['my-tasks-calendar-day-emoji-marks'] || dayEmojiMarks)
   return modules
 }
 
@@ -1540,6 +1590,7 @@ function applyCloudModules(modules) {
   }
   tasks = Array.isArray(modules['my-tasks']) ? modules['my-tasks'] : []
   dayMarks = normalizeDayMarks(modules['my-tasks-calendar-day-marks'] || {})
+  dayEmojiMarks = normalizeDayEmojiMarks(modules['my-tasks-calendar-day-emoji-marks'] || {})
   financeData = loadFinanceData()
   return changed
 }
@@ -1559,6 +1610,7 @@ async function pullTasks() {
       else {
         if (Array.isArray(payload.tasks)) cloudModules['my-tasks'] = payload.tasks
         if (payload.dayMarks) cloudModules['my-tasks-calendar-day-marks'] = payload.dayMarks
+        if (payload.dayEmojiMarks) cloudModules['my-tasks-calendar-day-emoji-marks'] = payload.dayEmojiMarks
       }
     } else if (Array.isArray(payload)) {
       cloudModules['my-tasks'] = payload
@@ -1598,7 +1650,7 @@ async function writeTasks(modules = collectLocalModules()) {
     headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({
       user_id: syncSession.user.id,
-      payload: { version: 3, modules, tasks: modules['my-tasks'] || [], dayMarks: modules['my-tasks-calendar-day-marks'] || {} },
+      payload: { version: 3, modules, tasks: modules['my-tasks'] || [], dayMarks: modules['my-tasks-calendar-day-marks'] || {}, dayEmojiMarks: modules['my-tasks-calendar-day-emoji-marks'] || {} },
       updated_at: new Date().toISOString(),
     }),
   })
@@ -1835,6 +1887,7 @@ function renderDashboard() {
 function renderCalendar() {
   closeCalendarPopover()
   renderDayColorControls()
+  renderDayEmojiControls()
   calendarColorOptions.closest('.cal-day-color-controls').hidden = !calDaySelectionMade
   calendarLayout.classList.toggle('is-period-view', calView !== 'month')
   calendarSide.hidden = calView !== 'month'
@@ -1925,6 +1978,14 @@ function renderCalendarWeek() {
     head.innerHTML = `<span class="cal-week-col-name"></span><span class="cal-week-col-num"></span>`
     head.querySelector('.cal-week-col-name').textContent = CAL_WEEKDAYS[i]
     head.querySelector('.cal-week-col-num').textContent = date.getDate()
+    const dayEmoji = dayEmojiMarks[dayMarkKey(dayStart)]
+    if (dayEmoji) {
+      const emoji = document.createElement('span')
+      emoji.className = 'cal-week-emoji-mark'
+      emoji.textContent = dayEmoji
+      emoji.title = 'Отметка дня'
+      head.append(emoji)
+    }
     head.addEventListener('click', () => {
       calDaySelectionMade = true
       calSelected = dayStart
@@ -1937,7 +1998,15 @@ function renderCalendarWeek() {
 
     const body = document.createElement('div')
     body.className = 'cal-week-col-body'
-    if (!dayTasks.length && !dayPayments.length) {
+    const dayEmoji = dayEmojiMarks[dayMarkKey(dayStart)]
+    if (dayEmoji) {
+      const emoji = document.createElement('div')
+      emoji.className = 'cal-week-emoji-chip'
+      emoji.textContent = dayEmoji
+      emoji.title = 'Отметка дня'
+      body.append(emoji)
+    }
+    if (!dayTasks.length && !dayPayments.length && !dayEmoji) {
       const empty = document.createElement('span')
       empty.className = 'cal-week-empty'
       empty.textContent = 'Нет событий'
@@ -1969,7 +2038,15 @@ function renderCalendarDay() {
 
   const dayTasks = tasksForDay(calSelected).sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
   const dayPayments = paymentsForDay(calSelected)
-  if (!dayTasks.length && !dayPayments.length) {
+  const dayEmoji = dayEmojiMarks[dayMarkKey(calSelected)]
+  if (dayEmoji) {
+    const marker = document.createElement('div')
+    marker.className = 'cal-day-emoji-detail'
+    marker.textContent = dayEmoji
+    marker.setAttribute('aria-label', 'Отметка дня')
+    calendarDayView.append(marker)
+  }
+  if (!dayTasks.length && !dayPayments.length && !dayEmoji) {
     const empty = document.createElement('p')
     empty.className = 'empty-state'
     empty.textContent = 'Нет событий на этот день.'
@@ -2144,6 +2221,14 @@ function appendDayCell(grid, dayStart, { compact = false } = {}) {
   num.className = 'cal-day-num'
   num.textContent = String(date.getDate())
   cell.append(num)
+  const dayEmoji = dayEmojiMarks[dayMarkKey(dayStart)]
+  if (dayEmoji) {
+    const emoji = document.createElement('span')
+    emoji.className = 'cal-day-emoji-mark'
+    emoji.textContent = dayEmoji
+    emoji.title = 'Отметка дня'
+    cell.append(emoji)
+  }
 
   const dayTasks = tasksForDay(dayStart)
   const dayPayments = paymentsForDay(dayStart)
