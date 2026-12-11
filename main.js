@@ -523,7 +523,7 @@ const DAY_EMOJIS = ['🏂', '🎸', '❤️', '😴', '🍺', '💪', '🎮', '�
 function normalizeDayEmojiMarks(saved) {
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return {}
   return Object.fromEntries(Object.entries(saved).filter(([key, value]) =>
-    /^\\d{4}-\\d{2}-\\d{2}$/.test(key) && typeof value === 'string' && DAY_EMOJIS.includes(value),
+    /^\d{4}-\d{2}-\d{2}$/.test(key) && typeof value === 'string' && DAY_EMOJIS.includes(value),
   ))
 }
 
