@@ -168,6 +168,11 @@ const financeExpenseList = document.querySelector('#finance-expense-list')
 const financePaymentTotal = document.querySelector('#finance-payment-total')
 const financePaymentCount = document.querySelector('#finance-payment-count')
 const financePaymentList = document.querySelector('#finance-payment-list')
+const financeMonthLabel = document.querySelector('#finance-month-label')
+const financeMonthPrev = document.querySelector('#finance-month-prev')
+const financeMonthNext = document.querySelector('#finance-month-next')
+const financeMonthCurrent = document.querySelector('#finance-month-current')
+const financeObligationMonthTotal = document.querySelector('#finance-obligation-month-total')
 const financePaymentEmpty = document.querySelector('#finance-payment-empty')
 const financeEntryDialog = document.querySelector('#finance-entry-dialog')
 const financeEntryForm = document.querySelector('#finance-entry-form')
@@ -193,6 +198,7 @@ const financeObligationDialog = document.querySelector('#finance-obligation-dial
 const financeObligationForm = document.querySelector('#finance-obligation-form')
 const financeObligationName = document.querySelector('#finance-obligation-name')
 const financeObligationDue = document.querySelector('#finance-obligation-due')
+const financeObligationStart = document.querySelector('#finance-obligation-start')
 const financeObligationRate = document.querySelector('#finance-obligation-rate')
 const financeObligationInitial = document.querySelector('#finance-obligation-initial')
 const financeObligationCurrent = document.querySelector('#finance-obligation-current')
@@ -201,6 +207,7 @@ const financeObligationLast = document.querySelector('#finance-obligation-last')
 let financeMode = 'income'
 let financeEditingId = null
 let financePaymentEditingId = null
+let selectedFinanceMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1)
 let financeData = loadFinanceData()
 const sidebar = document.querySelector('#sidebar')
 const sidebarNav = document.querySelector('#sidebar-nav')
@@ -1036,42 +1043,80 @@ function financeDateInput(date = new Date()) {
 function formatMoney(value) {
   return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(value)
 }
+function financeMonthKey(date) {
+  return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0')
+}
+function financeMonthLabelText(date) {
+  return date.toLocaleDateString('ru-RU',{month:'long',year:'numeric'})
+}
+function financeDateInSelectedMonth(dateValue) {
+  return typeof dateValue === 'string' && dateValue.slice(0,7) === financeMonthKey(selectedFinanceMonth)
+}
+function changeFinanceMonth(offset) {
+  selectedFinanceMonth = new Date(selectedFinanceMonth.getFullYear(), selectedFinanceMonth.getMonth()+offset, 1)
+  renderFinance()
+}
+financeMonthPrev.addEventListener('click',()=>changeFinanceMonth(-1))
+financeMonthNext.addEventListener('click',()=>changeFinanceMonth(1))
+financeMonthCurrent.addEventListener('click',()=>{
+  const now=new Date()
+  selectedFinanceMonth=new Date(now.getFullYear(),now.getMonth(),1)
+  renderFinance()
+})
+
 function renderFinance() {
-  const now = new Date(), month = now.getMonth(), year = now.getFullYear()
-  const monthEntries = financeData.entries.filter(x => { const d = new Date(x.date+'T12:00:00'); return d.getMonth()===month && d.getFullYear()===year })
+  const monthEntries = financeData.entries.filter(x => financeDateInSelectedMonth(x.date))
   const income = monthEntries.filter(x=>x.type==='income')
   const expenses = monthEntries.filter(x=>x.type==='expense')
-  const monthPayments = financeData.payments.filter(x=>{const d=new Date(x.date+'T12:00:00');return d.getMonth()===month&&d.getFullYear()===year&&!x.paid})
+  const monthPayments = financeData.payments.filter(x=>financeDateInSelectedMonth(x.date)).sort((a,b)=>a.date.localeCompare(b.date))
+  const unpaidPayments = monthPayments.filter(x=>!x.paid)
   const sum = list=>list.reduce((n,x)=>n+Number(x.amount||0),0)
-  const upcoming = financeData.payments.filter(x=>!x.paid && x.date>=financeDateInput()).sort((a,b)=>a.date.localeCompare(b.date))
+  const monthKey=financeMonthKey(selectedFinanceMonth)
+  financeMonthLabel.textContent=financeMonthLabelText(selectedFinanceMonth)
+  financeMonthCurrent.hidden=monthKey===financeMonthKey(new Date())
   financeIncomeTotal.textContent = formatMoney(sum(income))
-  financeExpenseTotal.textContent = formatMoney(sum(expenses)+sum(monthPayments))
-  financeIncomeCount.textContent = income.length+' записей · наведи для списка'
-  financeExpenseCount.textContent = (expenses.length+monthPayments.length)+' записей и платежей · наведи для списка'
+  financeExpenseTotal.textContent = formatMoney(sum(expenses))
+  financeIncomeCount.textContent = income.length+' записей · нажми для списка'
+  financeExpenseCount.textContent = expenses.length+' записей · нажми для списка'
   renderFinanceHoverList(financeIncomeList,income)
-  renderFinanceHoverList(financeExpenseList,[...expenses,...monthPayments.map(x=>({...x,type:'payment'}))])
-  financePaymentTotal.textContent = formatMoney(sum(upcoming))
-  financePaymentCount.textContent = upcoming.length ? upcoming.length+' предстоящих платежей' : 'Нет предстоящих платежей'
+  renderFinanceHoverList(financeExpenseList,expenses)
+  financePaymentTotal.textContent = formatMoney(sum(unpaidPayments))
+  financePaymentCount.textContent = monthPayments.length
+    ? monthPayments.length+' платежей за месяц · '+unpaidPayments.length+' не оплачено'
+    : 'Нет платежей за этот месяц'
   financeBalanceIncome.textContent=formatMoney(sum(income))
-  financeBalanceExpenses.textContent=formatMoney(sum(expenses)+sum(monthPayments))
-  financeBalanceTotal.textContent=formatMoney(sum(income)-sum(expenses)-sum(monthPayments))
+  financeBalanceExpenses.textContent=formatMoney(sum(expenses)+sum(unpaidPayments))
+  const activeObligations=(financeData.obligations||[]).filter(item=>
+    (!item.startDate || item.startDate.slice(0,7)<=monthKey) &&
+    (!item.dueDate || item.dueDate.slice(0,7)>=monthKey) &&
+    Number(item.currentBalance)>0
+  )
+  const monthlyObligations=sum(activeObligations)
+  financeBalanceTotal.textContent=formatMoney(sum(income)-sum(expenses)-sum(unpaidPayments)-monthlyObligations)
+  financeObligationMonthTotal.textContent=formatMoney(monthlyObligations)
   renderFinanceObligations()
   financePaymentList.innerHTML = ''
-  financePaymentEmpty.hidden = upcoming.length>0
-  for(const payment of upcoming){
-    const li=document.createElement('li');li.className='finance-payment-item'
+  financePaymentEmpty.hidden = monthPayments.length>0
+  for(const payment of monthPayments){
+    const li=document.createElement('li');li.className='finance-payment-item'+(payment.paid?' is-paid':'')
     const title=document.createElement('strong');title.className='finance-payment-name';title.textContent=payment.name
     const amount=document.createElement('b');amount.className='finance-payment-amount';amount.textContent=formatMoney(payment.amount)
-    const meta=document.createElement('span');meta.textContent=new Date(payment.date+'T12:00:00').toLocaleDateString('ru-RU')+' · '+({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority]||'Важный')
+    const meta=document.createElement('span');meta.textContent=new Date(payment.date+'T12:00:00').toLocaleDateString('ru-RU')+' · '+({urgent:'Срочный',important:'Важный',later:'Может подождать'}[payment.priority]||'Важный')+' · '+(payment.paid?'Оплачен':'Ожидает оплаты')
     const actions=document.createElement('div');actions.className='finance-entry-actions'
+    const paid=document.createElement('button');paid.type='button';paid.className='btn-secondary';paid.dataset.paymentTogglePaid=payment.id;paid.textContent=payment.paid?'Вернуть в неоплаченные':'Отметить оплаченным'
     const edit=document.createElement('button');edit.type='button';edit.className='btn-secondary';edit.dataset.paymentEdit=payment.id;edit.textContent='Изменить'
     const remove=document.createElement('button');remove.type='button';remove.className='btn-danger';remove.dataset.paymentDelete=payment.id;remove.textContent='Удалить'
-    actions.append(edit,remove)
+    actions.append(paid,edit,remove)
     li.append(title,amount,meta,actions);financePaymentList.append(li)
   }
 }
 function renderFinanceObligations() {
-  const items=financeData.obligations||[]
+  const monthKey=financeMonthKey(selectedFinanceMonth)
+  const items=(financeData.obligations||[]).filter(item=>
+    (!item.startDate || item.startDate.slice(0,7)<=monthKey) &&
+    (!item.dueDate || item.dueDate.slice(0,7)>=monthKey) &&
+    Number(item.currentBalance)>0
+  )
   financeObligationsList.innerHTML=''
   financeObligationsEmpty.hidden=items.length>0
   for(const item of items){
@@ -1079,9 +1124,9 @@ function renderFinanceObligations() {
     const title=document.createElement('h4');title.textContent=item.name
     const details=document.createElement('div');details.className='finance-obligation-details'
     const fields=[
+      ['Ежемесячная нагрузка',formatMoney(item.monthlyPayment||0)],
       ['Срок погашения',item.dueDate?new Date(item.dueDate+'T12:00:00').toLocaleDateString('ru-RU'):'Не указан'],
       ['Процентная ставка',item.rate===null||item.rate===undefined?'Не указана':item.rate+'%'],
-      ['Ежемесячный платёж',formatMoney(item.monthlyPayment||0)],
       ['Дата последнего платежа',item.lastPaymentDate?new Date(item.lastPaymentDate+'T12:00:00').toLocaleDateString('ru-RU'):'Не указана'],
       ['Первоначальная сумма',formatMoney(item.initialAmount)],
       ['Остаток долга',formatMoney(item.currentBalance)]
@@ -1166,8 +1211,10 @@ function openFinancePayment(entryId=null) {
   financePaymentDialog.showModal()
 }
 financePaymentList.addEventListener('click',event=>{
+  const togglePaid=event.target.closest('[data-payment-toggle-paid]')
   const edit=event.target.closest('[data-payment-edit]')
   const remove=event.target.closest('[data-payment-delete]')
+  if(togglePaid){const payment=financeData.payments.find(item=>item.id===togglePaid.dataset.paymentTogglePaid);if(payment){payment.paid=!payment.paid;saveFinanceData()}return}
   if(edit){event.preventDefault();event.stopPropagation();openFinancePayment(edit.dataset.paymentEdit);return}
   if(remove){event.preventDefault();event.stopPropagation();const payment=financeData.payments.find(item=>item.id===remove.dataset.paymentDelete);if(!payment)return;if(!window.confirm(`Удалить платёж «${payment.name}»?`))return;financeData.payments=financeData.payments.filter(item=>item.id!==payment.id);saveFinanceData()}
 })
@@ -1194,7 +1241,7 @@ financeObligationForm.addEventListener('submit',event=>{
   const rate=financeObligationRate.value===''?null:Number(financeObligationRate.value)
   const monthly=financeObligationMonthly.value===''?0:Number(financeObligationMonthly.value)
   if(!financeObligationName.value.trim()||!Number.isFinite(initial)||initial<=0||!Number.isFinite(current)||current<0||current>initial||(rate!==null&&(!Number.isFinite(rate)||rate<0))||!Number.isFinite(monthly)||monthly<0)return
-  financeData.obligations.push({id:createTaskId(),name:financeObligationName.value.trim(),dueDate:financeObligationDue.value,rate,initialAmount:initial,currentBalance:current,monthlyPayment:monthly,lastPaymentDate:financeObligationLast.value})
+  financeData.obligations.push({id:createTaskId(),name:financeObligationName.value.trim(),startDate:financeObligationStart.value||financeDateInput(),dueDate:financeObligationDue.value,rate,initialAmount:initial,currentBalance:current,monthlyPayment:monthly,lastPaymentDate:financeObligationLast.value})
   saveFinanceData()
   financeObligationsSection.hidden=false
   financeObligationAdd.hidden=false
