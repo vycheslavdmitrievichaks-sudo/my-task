@@ -4690,3 +4690,14 @@ dialog.training-dialog .training-dialog-form{
 .cal-week-emoji-chip{align-self:flex-start;padding:3px 7px;border-radius:8px;background:var(--surface-hover);font-size:1.2rem}
 .cal-day-emoji-detail{display:flex;align-items:center;justify-content:center;min-height:64px;margin:6px 0 12px;font-size:2.5rem}
 @media(max-width:520px){.cal-day-emoji-picker{align-items:flex-start}.cal-emoji-options{flex:1;min-width:0}.cal-emoji-options button{width:32px;height:32px}}
+
+
+/* Finance month-by-month view */
+.finance-month-switcher{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 18px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.finance-month-switcher strong{min-width:150px;text-align:center;text-transform:capitalize;font-size:1.05rem}
+.finance-month-switcher button{min-height:36px}
+.finance-obligations-month-total{margin:12px 0 0;color:var(--text-muted);font-size:.9rem}
+.finance-obligations-month-total strong{color:var(--text);font-size:1.05rem}
+.finance-payment-item.is-paid{opacity:.68}
+.finance-payment-item.is-paid .finance-payment-name{text-decoration:line-through}
+@media(max-width:520px){.finance-month-switcher{gap:7px;padding:9px}.finance-month-switcher strong{min-width:0;flex:1;font-size:.95rem}.finance-month-switcher button{padding-inline:9px}}
