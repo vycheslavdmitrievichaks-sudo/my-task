@@ -189,6 +189,7 @@ const financePaymentPriority = document.querySelector('#finance-payment-priority
 const financeBalanceTotal = document.querySelector('#finance-balance-total')
 const financeBalanceIncome = document.querySelector('#finance-balance-income')
 const financeBalanceExpenses = document.querySelector('#finance-balance-expenses')
+const financeBalanceObligations = document.querySelector('#finance-balance-obligations')
 const financeObligationsToggle = document.querySelector('#finance-obligations-toggle')
 const financeObligationAdd = document.querySelector('#finance-obligation-add')
 const financeObligationsSection = document.querySelector('#finance-obligations-section')
@@ -1081,11 +1082,13 @@ function renderFinance() {
   renderFinanceHoverList(financeIncomeList,income)
   renderFinanceHoverList(financeExpenseList,expenses)
   financePaymentTotal.textContent = formatMoney(sum(unpaidPayments))
+  const paidPayments=monthPayments.filter(x=>x.paid)
   financePaymentCount.textContent = monthPayments.length
-    ? monthPayments.length+' платежей за месяц · '+unpaidPayments.length+' не оплачено'
+    ? monthPayments.length+' платежей · '+unpaidPayments.length+' не оплачено · '+paidPayments.length+' оплачено'
     : 'Нет платежей за этот месяц'
   financeBalanceIncome.textContent=formatMoney(sum(income))
   financeBalanceExpenses.textContent=formatMoney(sum(expenses)+sum(unpaidPayments))
+  financeBalanceObligations.textContent=formatMoney(monthlyObligations)
   const activeObligations=(financeData.obligations||[]).filter(item=>
     (!item.startDate || item.startDate.slice(0,7)<=monthKey) &&
     (!item.dueDate || item.dueDate.slice(0,7)>=monthKey) &&
